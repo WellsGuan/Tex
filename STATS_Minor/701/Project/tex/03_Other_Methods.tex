@@ -1,28 +1,19 @@
-\section{Other Methods for the SV Model}
-\label{sec:other-sv-methods}
+\section{Further Methods for the SV Model}
 
-We consider the three methods for the SV model discussed in
+In this section, we will introduce the three methods for the SV model discussed in
 Section 14.5 of Durbin and Koopman~\cite{durbin2012statespace}.
 We use the same model as in Definition~\ref{def: sv-model}, and keep
-our notation $H_t,R_t,\mu_h,\phi,q$. In the notation of the book,
-$H_t=\log\sigma^2+\theta_t$, $\mu_h=\log\sigma^2$, and
-$q=\sigma_\eta$. We assume that $\mu_r$ is given or has been estimated
-separately, and denote the remaining parameter vector by
+our notation $H_t,R_t,\mu_h,\phi,q$. We assume that $\mu_r$ is given or has been estimated
+separately, denote the remaining parameter vector by
 \[
     \vartheta=(\mu_h,\phi,q),\qquad |\phi|<1,\quad q>0.
 \]
-We take the stationary initial distribution
+and take the stationary initial distribution
 \[
     H_0\sim\mathcal N\left(\mu_h,\frac{q^2}{1-\phi^2}\right).
 \]
-The first method uses a Gaussian approximation after transforming the
-observations. The second method uses a Gaussian approximation for
-sampling and then corrects the samples by importance weights. The third
-method uses particles to approximate the filtering distribution at each
-time. The first two methods also give smoothed estimates using all
-observations, while the particle filters below use only $r_{1:t}$ at time $t$.
 
-\subsection{Data Transformation and Quasi-Maximum Likelihood}
+\subsection{Quasi-Maximum Likelihood}
 
 \begin{definition}[Gaussian Approximation after Data Transformation]
 For observations $r_t\ne\mu_r$, define
