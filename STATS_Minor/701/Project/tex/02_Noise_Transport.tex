@@ -1,180 +1,249 @@
-\section{A Noise-Transport Update for the SV Model}
+\section{Noise-Transport Update for the SV Model}
 
-The previous section uses the squared return as the observation in an
-EnKF-type update. We now consider a logarithmic transformation of that
-observation. This gives additive noise with a known distribution and
-allows us to describe a nonlinear update at the distributional level.
-The original squared-return update is kept as the starting point.
+\subsection{Update based on Optimal Linear Prediction} 
 
-\noindent
-The idea is to use the known observation-noise distribution to construct
-a nonlinear update of a forecast pair $(H^f,Y^f)$. The construction below
-gives an exact posterior draw if the conditional noise CDF is known.
-For an empirical predictive distribution, it reduces to inverse-CDF
-resampling. For a continuous predictive distribution, computing the
-conditional noise CDF remains a numerical step.
+\begin{definition}[EnKF for SV Model with Optimal Linear Prediction]
+We use the same assumptions as in Definition~\ref{def: general-EnKF},
+with $N\geq 2$. Motivated by
+Proposition~\ref{prop: gaussian-posterior-update}, we use an affine
+correction of the forecast ensemble.
 
-\subsection{The one-step filtering problem}
-
-Consider the SV model
-\begin{align*}
-H_t&=\mu_h+\phi(H_{t-1}-\mu_h)+qZ_{1,t},\\
-R_t&=\mu_r+\exp(H_t/2)Z_{2,t},
-\end{align*}
-where $|\phi|<1$, $q>0$, and the noises are mutually independent
-standard normal variables, independent of the initial state.
-The parameters are treated as known.
-
-Fix the past observations $r_{1:t-1}$ and denote the predictive law by
+Assume that the forecast ensemble
+$(\widetilde h_t^{(i)})_{i=1}^N$ has been obtained. Define the
+squared-return observation by
 \[
-\mu(dh)=\mathbb P(H_t\in dh\mid R_{1:t-1}=r_{1:t-1}).
+    S_t=(R_t-\mu_r)^2=\exp(H_t)Z_{2,t}^2,
+    \qquad s_t=(r_t-\mu_r)^2.
 \]
-In the following, the past is fixed and the time index is omitted.
-We allow $\mu$ to be any probability measure on $\mathbb R$.
-
-For an observed return $r\ne\mu_r$, set $y=\log(r-\mu_r)^2$. The
-transformed observation model is
+For each $i$, independently draw a new standard normal realization
+$z_{2,t}^{(i)}$, independently of the forecast ensemble, and set
 \[
-Y=H+\eta,\qquad \eta=\log Z^2,\qquad Z\sim N(0,1),\quad \eta\perp H.
+    s_t^{(i)}
+    =\exp(\widetilde h_t^{(i)})(z_{2,t}^{(i)})^2.
 \]
-Its noise CDF and density are
-\begin{equation}
-F_\eta(u)=2\Phi(e^{u/2})-1,\qquad
-g(u)=\frac{1}{\sqrt{2\pi}}
-\exp\left(\frac u2-\frac{e^u}{2}\right).
-\label{eq:noise-transport:noise}
-\end{equation}
-The CDF follows from $\mathbb P(\log Z^2\le u)=\mathbb P(|Z|\le e^{u/2})$;
-differentiating gives the density.
+Then $(\widetilde h_t^{(i)},s_t^{(i)})_{i=1}^N$ provides an
+approximation of the joint predictive law of $(H_t,S_t)$ given
+the past observations.
 
-In this model, the conditional density of $R$ given $H=h$ depends on
-$r$ only through $(r-\mu_r)^2$. Thus the transformed observation retains
-the information about $H$ in a nonzero centered return. Indeed,
+Denote the ensemble means by
 \[
-g\bigl(\log(r-\mu_r)^2-h\bigr)
-=|r-\mu_r|\,p_R(r\mid h),
+    \overline h_t=\frac{1}{N}\sum_{i=1}^N\widetilde h_t^{(i)},
+    \qquad
+    \overline s_t=\frac{1}{N}\sum_{i=1}^N s_t^{(i)},
 \]
-and the factor on the right does not depend on $h$.
-An exactly zero centered return is a null event in the continuous model.
-Rounded or censored observations would need their own observation model.
+and define the empirical covariances by
+\[
+\begin{aligned}
+    C_t^{hs}
+    &=\frac{1}{N-1}\sum_{i=1}^N
+    (\widetilde h_t^{(i)}-\overline h_t)
+    (s_t^{(i)}-\overline s_t),\\
+    C_t^{ss}
+    &=\frac{1}{N-1}\sum_{i=1}^N
+    (s_t^{(i)}-\overline s_t)^2.
+\end{aligned}
+\]
+The empirical gain is
+\[
+    K_t=
+    \begin{cases}
+        C_t^{hs}/C_t^{ss}, & C_t^{ss}>0,\\
+        0, & C_t^{ss}=0.
+    \end{cases}
+\]
+We update each forecast member by
+\[
+    h_t^{(i)}
+    =\widetilde h_t^{(i)}+K_t(s_t-s_t^{(i)}),
+    \qquad i=1,\ldots,N.
+\]
+The resulting approximation of the filtering distribution is
+\[
+    \widehat{\pi}_t^N
+    =\frac{1}{N}\sum_{i=1}^N\delta_{h_t^{(i)}}.
+\]
+\end{definition}
+\emph{Remark}. In particular, the updated ensemble mean satisfies
+\[
+    \frac{1}{N}\sum_{i=1}^N h_t^{(i)}
+    =\overline h_t+K_t(s_t-\overline s_t),
+\]
+which is the empirical optimal affine predictor evaluated at $s_t$.
+The update also retains the empirical regression residuals, since
+\[
+    h_t^{(i)}
+    =\overline h_t+K_t(s_t-\overline s_t)
+    +\bigl[
+        \widetilde h_t^{(i)}-\overline h_t
+        -K_t(s_t^{(i)}-\overline s_t)
+    \bigr].
+\]
+For the SV model, the joint predictive law of $(H_t,S_t)$ is
+generally not Gaussian, so this update gives an approximation
+rather than an exact posterior sample.
 
-We would like to construct a function $f_y$ such that
-\begin{equation}
-(H^f,Y^f)\sim\mathcal L(H,Y)
-\quad\Longrightarrow\quad
-\mathcal L\bigl(f_y(H^f,Y^f)\bigr)=\mathcal L(H\mid Y=y).
+\begin{algorithm}[htbp]
+\caption{EnKF for the SV Model Using Squared Returns}
+\label{alg:sv-enkf-squared-returns}
+\begin{algorithmic}[1]
+\Require Observed returns $r_{1:T}$; parameters
+$(\mu_r,\mu_h,\phi,q)$; ensemble size $N\geq 2$;
+initial ensemble $(h_0^{(i)})_{i=1}^N$.
+\Ensure Approximate filtering distributions
+$\widehat{\pi}_t^N$, $t=1,\ldots,T$.
+
+\For{$t=1,\ldots,T$}
+    \State $s_t\gets(r_t-\mu_r)^2$
+
+    \For{$i=1,\ldots,N$}
+        \State Draw independent
+        $z_{1,t}^{(i)},z_{2,t}^{(i)}\sim\mathcal N(0,1)$,
+        independently of the existing ensemble and all other new draws.
+        \State $\widetilde h_t^{(i)}
+        \gets\mu_h+\phi(h_{t-1}^{(i)}-\mu_h)+qz_{1,t}^{(i)}$
+        \State $s_t^{(i)}
+        \gets\exp(\widetilde h_t^{(i)})(z_{2,t}^{(i)})^2$
+    \EndFor
+
+    \State $\overline h_t
+    \gets N^{-1}\sum_{i=1}^N\widetilde h_t^{(i)}$
+    \State $\overline s_t
+    \gets N^{-1}\sum_{i=1}^N s_t^{(i)}$
+
+    \State $C_t^{hs}\gets
+    \dfrac{1}{N-1}\sum_{i=1}^N
+    (\widetilde h_t^{(i)}-\overline h_t)
+    (s_t^{(i)}-\overline s_t)$
+
+    \State $C_t^{ss}\gets
+    \dfrac{1}{N-1}\sum_{i=1}^N
+    (s_t^{(i)}-\overline s_t)^2$
+
+    \If{$C_t^{ss}>0$}
+        \State $K_t\gets C_t^{hs}/C_t^{ss}$
+    \Else
+        \State $K_t\gets 0$
+    \EndIf
+
+    \For{$i=1,\ldots,N$}
+        \State $h_t^{(i)}
+        \gets\widetilde h_t^{(i)}+K_t(s_t-s_t^{(i)})$
+    \EndFor
+
+    \State $\widehat{\pi}_t^N
+    \gets N^{-1}\sum_{i=1}^N\delta_{h_t^{(i)}}$
+\EndFor
+
+\State \Return $\{\widehat{\pi}_t^N\}_{t=1}^T$
+\end{algorithmic}
+\end{algorithm}
+
+The non-gaussian joint distribution update in the previous method is not satifying, and we are willing to seek for a new way of noise updating in this section.
+
+\subsection{Abstraction of Noise Updating Problem}
+
+Consider the SV model again and for the $(t-1)$-th step updating, we have the predictive distribution denoted by
+\[
+\mu(dh):=P(H_t\in dh\mid R_{1}=r_{1},R_2 = r_2,\cdots,R_{t-1} = r_{t-1}).
+\]
+We consider a transformed return
+\[Y_t := \ln\left(R_t-\mu_r\right)^2 = H_t + \eta_t\]
+for $\eta_t:=\ln(Z_{2,t}^2)$ with a finite density function $g$ and the aim is to construct a function $f_y$ such that for an independent version $(H^f_t,Y^f_t)$ of $(H_t,Y_t)$, we have
+\begin{equation*}
+f_y(H^f_t,Y^f_t)\overset{d}{=} (H_t\mid Y_t=y).
 \label{eq:noise-transport:target}
-\end{equation}
-Here $(H^f,Y^f)$ is an auxiliary simulated pair. Its noise
-$\eta^f=Y^f-H^f$ is independent of the actual observation, conditional
-on the fixed past. This is different from the noise $\eta$ that
-generated the actual $Y$: $\eta$ and $Y=H+\eta$ are not independent.
-
-\subsection{Why an affine update is only a starting point}
-
-Assume finite second moments and denote
-\[
-m=\mathbb E H,\quad P=\operatorname{Var}(H),\qquad
-b=\mathbb E\eta,\quad V=\operatorname{Var}(\eta)=\frac{\pi^2}{2}.
-\]
-The usual population EnKF-type update is
-\[
-H^a_{\mathrm{lin}}=H^f+K(y-Y^f),\qquad K=\frac{P}{P+V}.
-\]
-Its mean is the best affine estimate
-\[
-L(y)=m+K(y-m-b).
-\]
-If
-\[
-U=H^f-m-K(Y^f-m-b),
-\]
-then $H^a_{\mathrm{lin}}=L(y)+U$. But the actual conditional law satisfies
-\[
-\mathcal L(H\mid Y=y)=L(y)+\mathcal L(U\mid Y^f=y),
-\]
-where addition of a constant denotes a translation of a distribution.
-The affine update instead uses $L(y)+\mathcal L(U)$. Orthogonality of
-$U$ and $Y^f$ alone does not identify these two laws.
-
-For a jointly Gaussian pair, the residual is independent of the
-observation and this update is exact. For the transformed SV model,
-the log-$\chi_1^2$ observation noise is non-Gaussian, so this independence
-does not generally hold. We therefore look for a nonlinear update
-using the observation-noise distribution.
-
-\subsection{The conditional noise law}
-
-The identity $H=Y-\eta$ suggests first finding $\mathcal L(\eta\mid Y=y)$.
-Define the normalizing factor
+\end{equation*}
+as the Proposition \ref{prop: gaussian-posterior-update} in gaussian joint distribution case. 
+\begin{proposition}\label{prop: noise-condition-distribution}
+If $H,Y$ are random variables with
+\[Y = H+\eta\]
+where $\eta$ independent with $H$ has a finite density function $g$ and $\mu(dh)$ is the distribution of $H$. Define the normalizing factor
 \[
 c_\mu(y)=\int_\mathbb R g(y-h)\,\mu(dh).
 \]
-The density $g$ is strictly positive and bounded:
-$0<g(u)\le (2\pi e)^{-1/2}$. Thus
-$0<c_\mu(y)<\infty$ for every $y\in\mathbb R$ and every probability measure $\mu$.
-
-\begin{proposition}
-A version of the posterior law of $H$ is
+Then the distribution of $(H|Y=y)$ has a version:
 \[
 \pi_y(A)=\frac{\int_A g(y-h)\,\mu(dh)}{c_\mu(y)}.
 \]
-The corresponding conditional noise law is
-\begin{equation}
-\nu_y(B)
-=\frac{\int_\mathbb R
-\mathbf 1_{\{y-h\in B\}}g(y-h)\,\mu(dh)}{c_\mu(y)}.
-\label{eq:noise-transport:conditional-noise}
-\end{equation}
-In particular, $\nu_y$ is the image of $\pi_y$ under $h\mapsto y-h$.
+and we may also give
+\[
+\nu_y(B) = \dfrac{\int \chi_B(y-h)g(y-h)\mu(dh)}{c_{\mu}(y)}
+\]
+as a version of the distribution of $(\eta|Y=y)$.
 \end{proposition}
-
 \begin{proof}
-The joint law of $(H,Y)$ is $\mu(dh)g(y-h)\,dy$, which gives the
-formula for $\pi_y$. To check the formula for $\nu_y$ directly, let
-$B,C$ be Borel subsets of $\mathbb R$. By Fubini's theorem,
-\begin{align*}
-\int_C \nu_y(B)c_\mu(y)\,dy
-&=\int_\mathbb R\int_C
-\mathbf 1_{\{y-h\in B\}}g(y-h)\,dy\,\mu(dh)\\
-&=\int_\mathbb R\int_\mathbb R
-\mathbf 1_{\{u\in B,\ h+u\in C\}}g(u)\,du\,\mu(dh)\\
-&=\mathbb P(\eta\in B,Y\in C).
-\end{align*}
-This verifies the conditional distribution identity. The relation
-$H=y-\eta$ after conditioning gives the final statement.
-\end{proof}
+Since $H$ and $\eta$ are independent, for any Borel sets
+$A,C\subseteq\mathbb R$, we have
+\[
+\begin{aligned}
+    P(H\in A,Y\in C)
+    &=\int_A\int_{\mathbb R}
+    \mathbf 1_C(h+u)g(u)\,du\,\mu(dh)\\
+    &=\int_C\int_A g(y-h)\,\mu(dh)\,dy.
+\end{aligned}
+\]
+Taking $A=\mathbb R$, we know that $Y$ has density
+\[
+    c_\mu(y)=\int_{\mathbb R}g(y-h)\,\mu(dh).
+\]
+Thus, whenever $0<c_\mu(y)<\infty$, define
+\[
+    \pi_y(A)
+    =\frac{\int_A g(y-h)\,\mu(dh)}{c_\mu(y)}.
+\]
+Then
+\[
+    P(H\in A,Y\in C)
+    =\int_C\pi_y(A)c_\mu(y)\,dy,
+\]
+and hence $\pi_y$ is a version of the conditional distribution
+of $H$ given $Y=y$.
 
-Denote the conditional noise CDF by
-\begin{equation}
+Similarly, for any Borel sets $B,C\subseteq\mathbb R$,
+\[
+\begin{aligned}
+    P(\eta\in B,Y\in C)
+    &=\int_{\mathbb R}\int_{\mathbb R}
+    \mathbf 1_B(u)\mathbf 1_C(h+u)g(u)\,du\,\mu(dh)\\
+    &=\int_C\int_{\mathbb R}
+    \mathbf 1_B(y-h)g(y-h)\,\mu(dh)\,dy.
+\end{aligned}
+\]
+Therefore, defining
+\[
+    \nu_y(B)
+    =\frac{\int_{\mathbb R}
+    \mathbf 1_B(y-h)g(y-h)\,\mu(dh)}{c_\mu(y)},
+\]
+we obtain
+\[
+    P(\eta\in B,Y\in C)
+    =\int_C\nu_y(B)c_\mu(y)\,dy,
+\]
+so $\nu_y$ is a version of the conditional distribution
+of $\eta$ given $Y=y$.
+
+All changes in the order of integration are valid by Tonelli's
+theorem, since the integrands are nonnegative. Also,
+$\int_{\mathbb R}c_\mu(y)\,dy=1$, and hence
+$0<c_\mu(y)<\infty$ for $P_Y$-almost every $y$.
+On the exceptional set, both kernels may be defined as any fixed
+probability measure. If $g$ is strictly positive and bounded,
+there is no exceptional set.
+\end{proof}
+\begin{definition}
+Under the assumption in the Proposition \ref{prop: noise-condition-distribution}. Denote the conditional noise CDF by
+\begin{equation*}
 G_y(u)=\nu_y((-\infty,u])
 =\frac{\int_\mathbb R
 \mathbf 1_{\{y-h\le u\}}g(y-h)\,\mu(dh)}{c_\mu(y)}.
 \label{eq:noise-transport:conditional-cdf}
-\end{equation}
-This formula is valid even when the predictive law has atoms.
-
-If $\mu$ has a density $p_f$, we may instead write
+\end{equation*}
+and the noise CDF:
 \[
-G_y(u)=
-\frac{\int_{-\infty}^u g(v)p_f(y-v)\,dv}
-{\int_\mathbb R g(v)p_f(y-v)\,dv}.
+F_{\eta}(u) = \int_{-\infty}^u g(y)dy.
 \]
-For example, if $H^f\sim N(m,P)$ with $P>0$, then
-\[
-p_{\eta\mid Y=y}(u)
-\propto
-\exp\left\{-\frac{(y-u-m)^2}{2P}
-+\frac u2-\frac{e^u}{2}\right\}.
-\]
-Its log density has second derivative $-1/P-e^u/2<0$.
-Thus it is strictly log-concave, although it is generally not Gaussian.
-Knowing $g$ does not make $G_y$ equal to $F_\eta$; the predictive law
-still enters through $p_f(y-u)$.
-
-\subsection{An exact nonlinear update}
-
-For $v\in(0,1)$, let
+    For $v\in(0,1)$, let
 \[
 G_y^{-1}(v)=\inf\{u\in\mathbb R:G_y(u)\ge v\}.
 \]
@@ -183,6 +252,7 @@ This generalized inverse also applies when $G_y$ has jumps. Define
 T_y(u)=G_y^{-1}(F_\eta(u)).
 \label{eq:noise-transport:noise-map}
 \end{equation}
+\end{definition}
 
 \begin{theorem}[Noise-transport representation]
 Let $H^f\sim\mu$ and let $\eta^f$ be independent of $H^f$ with density $g$.
@@ -192,23 +262,21 @@ H^a=f_y(H^f,Y^f),\qquad
 f_y(h,z)=y-T_y(z-h).
 \label{eq:noise-transport:update}
 \end{equation}
-Then $\mathcal L(H^a)=\pi_y$, the posterior version specified above.
-No Gaussian assumption on $\mu$, and no moment assumption on $\mu$,
-is needed for this distributional statement.
+Then $H^a \sim \pi_y$, the posterior version specified in the Proposition \ref{prop: noise-condition-distribution}.
 \end{theorem}
 
 \begin{proof}
 By construction, $Y^f-H^f=\eta^f$. Since $F_\eta$ is continuous,
 \[
-V^f=F_\eta(Y^f-H^f)=F_\eta(\eta^f)\sim U(0,1).
+V^f:=F_\eta(Y^f-H^f)=F_\eta(\eta^f)\sim U(0,1).
 \]
 The inverse-CDF construction gives
 \[
 T_y(\eta^f)=G_y^{-1}(V^f)\sim\nu_y.
 \]
-For any Borel set $A$, formula \eqref{eq:noise-transport:conditional-noise} now gives
+For any Borel set $A$, the Proposition \ref{prop: noise-condition-distribution} gives
 \begin{align*}
-\mathbb P(H^a\in A)
+P(H^a\in A)
 &=\int_\mathbb R\mathbf 1_{\{y-u\in A\}}\,\nu_y(du)\\
 &=\frac{\int_\mathbb R
 \mathbf 1_{\{h\in A\}}g(y-h)\,\mu(dh)}{c_\mu(y)}
@@ -217,35 +285,15 @@ For any Borel set $A$, formula \eqref{eq:noise-transport:conditional-noise} now 
 and we are done.
 \end{proof}
 
-For the SV observation noise, the map is explicitly
-\[
-f_y(h,z)
-=y-G_y^{-1}\left(2\Phi(e^{(z-h)/2})-1\right).
-\]
-It can also be expressed as a correction of the forecast state:
-\[
-H^a
-=H^f+(y-Y^f)
-+\left\{\eta^f-T_y(\eta^f)\right\}.
-\]
-The last term adjusts the original noise into the noise distribution
-compatible with the actual observation.
 
-Notice that this particular construction depends on the forecast pair
-only through its noise $\eta^f$. Conditional on the supplied $\mu$ and
-the fixed $y$, the resulting $H^a$ is independent of $H^f$, since $\eta^f$
-is independent of $H^f$. Thus this is a way to sample the posterior;
-it does not preserve the location or rank of an individual forecast member.
-The conditional CDF $G_y$ carries the predictive information. Even in
-the Gaussian case, this coupling need not agree member by member with
-the usual EnKF correction, although both have the same posterior law.
+\subsection{Update based on Generalised Inverse}
 
-\subsection{What happens for a finite ensemble?}
-
-Suppose the predictive approximation is
+\begin{proposition}\label{prop: noise-update-formula}
+    Under the assumption of the Proposition \ref{prop: noise-condition-distribution}. Suppose the predictive approximation is
 \[
 \mu^N=\frac1N\sum_{i=1}^N\delta_{h_i}.
 \]
+for some discrete points $h_i$ on $\mathbb R$, without loss of generality, we let $h_1 \leq h_2 \leq \cdots \leq h_N$.
 Its exact update is
 \[
 \pi_y^N=\sum_{i=1}^N w_i\delta_{h_i},\qquad
@@ -256,73 +304,23 @@ The conditional noise law and CDF are
 \nu_y^N=\sum_{i=1}^N w_i\delta_{y-h_i},\qquad
 G_y^N(u)=\sum_{i=1}^N w_i\mathbf 1_{\{y-h_i\le u\}}.
 \]
-Generating independent noises $\eta_i^f$ and applying the map gives
+then
 \[
-h_i^a=y-(G_y^N)^{-1}(F_\eta(\eta_i^f)).
+H^a = h_(Y^f-H^f)
 \]
-Conditional on the fixed forecast ensemble, each output has distribution
-$\pi_y^N$. The outputs are independent if fresh independent noises are used.
-
-To see the computation, order the noise locations as
-$a_1\le\cdots\le a_N$, where $a_j=y-h_{\sigma(j)}$, and form
-$W_j=\sum_{k=1}^j w_{\sigma(k)}$. For $V\sim U(0,1)$, choose
-the smallest $j$ with $V\le W_j$. Then $T_y(\eta^f)=a_j$ and the
-updated state is $h_{\sigma(j)}$. Tied locations can be combined.
-This is inverse-CDF resampling from the weighted posterior.
-
-There are two separate approximations here. First, $\pi_y^N$ updates
-the empirical predictive law, which may differ from the true predictive
-law. Second, the equal-weight output measure
-$N^{-1}\sum_i\delta_{h_i^a}$ has resampling error relative to $\pi_y^N$.
-Exact distribution for each draw does not mean exact equality of
-these two finite measures. In general, arbitrary posterior weights
-cannot be represented by the same number of equal-weight atoms exactly.
-
-\subsection{A continuous predictive approximation for the SV model}
-
-The Gaussian state transition provides an alternative to replacing the
-predictive distribution by Dirac masses. If the previous filtering
-approximation is $N^{-1}\sum_i\delta_{h_{t-1}^{a,(i)}}$, then its exact
-one-step propagation is the mixture
-\[
-p_f^N(h)=\frac1N\sum_{i=1}^N
-\varphi_q(h-m_i),\qquad
-m_i=\mu_h+\phi(h_{t-1}^{a,(i)}-\mu_h),
-\]
-where $\varphi_q$ is the $N(0,q^2)$ density.
-
-Because $q>0$, this is a continuous positive density. We can use it in
-the integral formula for $G_y$ and compute its generalized inverse
-numerically. This gives continuous updated particles rather than
-resampling only the finitely many forecast locations. It is exact for
-the mixture predictive model if the integrals and inverses are exact.
-The previous filtering approximation and numerical errors still remain.
-
-\begin{algorithm}[htbp]
-\caption{One-step noise-transport update}
-\begin{algorithmic}[1]
-\Require Predictive law $\mu$; observed centered return $r-\mu_r\ne0$;
-ensemble size $N$.
-\State $y\gets\log(r-\mu_r)^2$.
-\State Construct $G_y$ from \eqref{eq:noise-transport:conditional-cdf}, or its
-density form if available.
-\For{$i=1,\ldots,N$}
-    \State Draw $\eta_i^f\sim g$ independently.
-    \State $v_i\gets F_\eta(\eta_i^f)$.
-    \State $\eta_i^a\gets G_y^{-1}(v_i)$.
-    \State $h_i^a\gets y-\eta_i^a$.
-\EndFor
-\State \Return $N^{-1}\sum_{i=1}^N\delta_{h_i^a}$.
-\end{algorithmic}
-\end{algorithm}
-
-At the population level, the theorem specifies an exact posterior
-representation. Its practical use still depends on computing $G_y$.
-Since $F_\eta(\eta_i^f)$ is uniform, one may equivalently generate
-$v_i$ directly from $U(0,1)$. The paired forecast representation is useful
-for expressing the update, but it is not required for inverse-CDF sampling.
-The construction does not remove the Bayesian conditioning step; it
-expresses that step as a nonlinear transformation of known noise.
-For this one-dimensional SV model, quadrature and inverse-CDF evaluation
-are possible directions to implement and check. No numerical performance
-or finite-ensemble convergence rate is claimed in this draft.
+\end{proposition}
+\begin{proof}
+    We know that $G_y^N$ is a step-function, with image:
+    \[
+    \{w_N,w_N+w_{N-1},\cdots,w_N+{w}_{N-1}+\cdots w_{1}\}
+    \]
+    with the jumps occur at
+    \[
+    (y-h_N,y-h_{N-1},\cdots,y-h_1)
+    \]
+    correspondently. Then we know that
+    \[
+    (G_y^N)^{-1}(v) = y-h_{N-k(v)}
+    \]
+    in an obvious way.
+\end{proof}

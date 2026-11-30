@@ -139,8 +139,8 @@ Under the assumptions and notation of
 Theorem~\ref{thm: optimal-linear-estimation}, assume further that
 $(X,Y)$ is jointly Gaussian. Then a version of the conditional law is
 \[
-    \mathcal L(X\mid Y=y)
-    =\mathcal N\bigl(\ell(y),C_U\bigr),
+    (X\mid Y=y)
+    \sim\mathcal N\bigl(\ell(y),C_U\bigr),
     \qquad y\in\mathbb R^m.
 \]
 Let $(X^f,Y^f)$ be an auxiliary pair with the same joint law as $(X,Y)$,
@@ -151,10 +151,8 @@ define
 \]
 Then
 \[
-    \mathcal L(X^a)=\mathcal L(X\mid Y=y).
+    X^a\overset{d}{=} (X\mid Y=y).
 \]
-Thus the update gives both the conditional mean and the conditional
-covariance, and in this case it gives the full posterior law.
 \end{proposition}
 
 \begin{proof}
@@ -177,16 +175,6 @@ This has distribution $\mathcal N(\ell(y),C_U)$, and hence it is a draw
 from the posterior law.
 \end{proof}
 
-The positive definiteness assumption above makes $C_{YY}^{-1}$
-well defined; the residual covariance $C_U$ may still be singular.
-Without joint Gaussianity, the first theorem still gives the best
-affine predictor, but the residual need not be independent of $Y$.
-The distributional conclusion in the proposition then need not hold.
-Also, the proposition uses the population covariance matrices and an
-exact joint forecast pair. Replacing these covariances by estimates
-from a finite ensemble introduces an approximation.
-
-
 \subsection{EnKF Algorithm and Pseudocode}
 
 \begin{definition}[Abstraction of Ensemble Kalman Filtering]
@@ -206,10 +194,12 @@ Denote the observed values by $y_{1},y_2,\cdots,y_t$ and we like to obtain the f
 \[
 \pi_t=P(X_t\mid Y_1=y_1,\cdots,Y_t = y_t).
 \]
+
 \end{definition}
 
 \begin{definition}
-    [Ensemble Kalman Filtering for SV Model]
+    [Ensemble Kalman Filtering for SV Model with a Generalized Update]
+    \label{def: general-EnKF}
     Assume for the SV model, the parameters $(\mu_r,\mu_h,\phi,q)$ are given, then for the model:
     \[
     \begin{aligned}
@@ -229,89 +219,44 @@ Denote the observed values by $y_{1},y_2,\cdots,y_t$ and we like to obtain the f
     \]
     where \[\tilde{h}_t^{(i)} = \mu_h + \phi(h_{t-1}^{(i)}-\mu_h)+qz_{1,t}^{(i)}\]
     for $z_{1,t}^{(i)}$ new standard normal realizations.\par
-    After we obtained the latest observation $r_t$ pf $R_t$, we would like to use the \ref{thm: optimal-linear-estimation} to adjust the ensemble set by
+    After we obtained the latest observation $r_t$ pf $R_t$, we would like to use it to make a rational adjustment of $\widehat{P}(H_t|R_1=r_1,\cdots,R_t = r_t)$ to obtain an estimation of the desired distribution, that is, i.e. for some function $\Phi_t:\mathbb{R}^{N+1}\to \mathbb R^{N}$, we have
     \[
-    h_t^{(i)} := \tilde{h}_t^{(i)}+\dfrac{\widehat{\text{Cov}}(H,S)(t)}{\widehat{\text{Cov}}(S,S)(t)}(s_t-s_t^{(i)})
+    (h_t^{(i)})_{i=1}^N = \Phi_t((\tilde{h}_{t}^{(i)})_{i=1}^N,r_t)
     \]
-    where
+    and then an estimation is
     \[
-    s_t:= (r_t-\mu_r)^2,\quad s_t^{(i)} :=\exp(\tilde{h}_t^{(i)})(z_{2,t}^{(i)})^2
-    \]
-    for $z_{2,t}^{(i)}$ new standard normal realizations, and
-    \[
-    \begin{aligned}
-        \widehat{\text{Cov}}(H,S)(t)&:= \dfrac{1}{N-1}\sum\limits_{i=1}^N(\tilde{h}_t^{(i)}-\bar{h}_t)(s_t^{(i)}-\overline{s}_t),\\
-        \widehat{\text{Cov}}(S,S)(t)&:= \dfrac{1}{N-1}\sum\limits_{i=1}^N(s_t^{(i)}-\overline{s}_t)(s_t^{(i)}-\overline{s}_t),
-    \end{aligned}
-    \]
-    with
-    \[\bar{h}_t:= \dfrac{1}{N}\sum\limits_{i=1}^N \tilde{h}_t^{(i)}, \quad
-        \bar{s}_t:= \dfrac{1}{N}\sum\limits_{i=1}^N {s}_t^{(i)},\]
-    then an approximation of filtering distribution for $h_t$ will be given as
-    \[
-    \widehat{\pi}_t^N: = \dfrac{1}{N}\sum\limits_{i=1}^N \delta_{h_t^{(i)}}.
+    \widehat{P}(H_t|R_1=r_1,\cdots,R_t = r_t) = \widehat{\pi}_t^N:=\dfrac{1}{N}\sum\limits_{i=1}^N\delta_{h_t^{(i)}}.
     \]
 \end{definition}
 
 \begin{algorithm}[htbp]
-\caption{EnKF-Type Filtering for the SV Model Using Squared Returns}
-\label{alg:sv-enkf}
+\caption{Ensemble Filtering for the SV Model with a Generalized Update}
+\label{alg:sv-generalized-update}
 \begin{algorithmic}[1]
 \Require Observed returns $r_{1:T}$; parameters
-$(\mu_r,\mu_h,\phi,q)$ with $|\phi|<1$, $q>0$;
-ensemble size $N\geq 2$.
+$(\mu_r,\mu_h,\phi,q)$; ensemble size $N$;
+initial ensemble $(h_0^{(i)})_{i=1}^N$;
+measurable update maps
+$\Phi_t:\mathbb R^{N+1}\to\mathbb R^N$.
 \Ensure Approximate filtering distributions
 $\widehat{\pi}_t^N$, $t=1,\ldots,T$.
 
-\State Independently sample
-$h_0^{(i)}\sim
-\mathcal{N}\!\left(\mu_h,q^2/(1-\phi^2)\right)$,
-$i=1,\ldots,N$.
-
 \For{$t=1,\ldots,T$}
-    \State $s_t\gets(r_t-\mu_r)^2$
-
     \For{$i=1,\ldots,N$}
-        \State Draw independent standard normal realizations
-        $z_{1,t}^{(i)}$ and $z_{2,t}^{(i)}$,
-        independently of the existing ensemble.
-        \State $\widetilde{h}_t^{(i)}
-        \gets \mu_h+\phi(h_{t-1}^{(i)}-\mu_h)
-        +qz_{1,t}^{(i)}$
-        \State $s_t^{(i)}
-        \gets \exp(\widetilde{h}_t^{(i)})
-        \bigl(z_{2,t}^{(i)}\bigr)^2$
+        \State Draw $z_{1,t}^{(i)}\sim\mathcal N(0,1)$
+        independently of the existing ensemble and all other new draws.
+        \State $\widetilde h_t^{(i)}
+        \gets \mu_h+\phi(h_{t-1}^{(i)}-\mu_h)+qz_{1,t}^{(i)}$
     \EndFor
 
-    \State $\overline{h}_t
-    \gets N^{-1}\sum_{i=1}^N\widetilde{h}_t^{(i)}$
-    \State $\overline{s}_t
-    \gets N^{-1}\sum_{i=1}^N s_t^{(i)}$
+    \State Obtain the observation $r_t$.
 
-    \State $C_t^{hs}\gets
-    \dfrac{1}{N-1}\sum_{i=1}^N
-    \bigl(\widetilde{h}_t^{(i)}-\overline{h}_t\bigr)
-    \bigl(s_t^{(i)}-\overline{s}_t\bigr)$
-
-    \State $C_t^{ss}\gets
-    \dfrac{1}{N-1}\sum_{i=1}^N
-    \bigl(s_t^{(i)}-\overline{s}_t\bigr)^2$
-
-    \If{$C_t^{ss}>0$}
-        \State $K_t\gets C_t^{hs}/C_t^{ss}$
-    \Else
-        \State $K_t\gets 0$
-        \Comment{Skip the update if the sample variance is zero}
-    \EndIf
-
-    \For{$i=1,\ldots,N$}
-        \State $h_t^{(i)}
-        \gets \widetilde{h}_t^{(i)}
-        +K_t\bigl(s_t-s_t^{(i)}\bigr)$
-    \EndFor
+    \State $(h_t^{(i)})_{i=1}^N
+    \gets \Phi_t\bigl(
+    (\widetilde h_t^{(i)})_{i=1}^N,r_t\bigr)$
 
     \State $\widehat{\pi}_t^N
-    \gets N^{-1}\sum_{i=1}^N\delta_{h_t^{(i)}}$
+    \gets \dfrac{1}{N}\sum_{i=1}^N\delta_{h_t^{(i)}}$
 \EndFor
 
 \State \Return $\{\widehat{\pi}_t^N\}_{t=1}^T$
