@@ -140,6 +140,24 @@ $\widehat{\pi}_t^N$, $t=1,\ldots,T$.
 
 The non-gaussian joint distribution update in the previous method is not satifying, and we are willing to seek for a new way of noise updating in this section.
 
+\subsection{Gaussian Noise Assumption Model}
+
+This part is a realization of the first method mentioned in \cite{durbin2012statespace}. The third method mentioned in the reference coincides with the particle-resampling method mentioned later and we skipped the second one because the method induces an abnormal space-complexity.
+
+\begin{definition}
+    [EnKF for SV with Gaussian Replacement] We consider another state-space equations
+    \[
+    \begin{aligned}
+        H_t &= \mu_h + \phi(H_{t-1}-\mu_h)+qZ_{1,t}, \\
+        S_t &= H_t + \dfrac{\pi}{\sqrt{2}}(Z_{2,t}+a)
+    \end{aligned}
+    \]
+    where $Z_{i,t}$ are defined in the same way with \ref{def: sv-model} and
+    \[a = -\gamma - \ln2\]
+    for $\gamma$ is the Euler constant.\par
+    The observation $s_t$ is defined by $\ln(r_t-\mu_r)^2$.
+\end{definition}
+
 \subsection{Abstraction of Noise Updating Problem}
 
 Consider the SV model again and for the $(t-1)$-th step updating, we have the predictive distribution denoted by
