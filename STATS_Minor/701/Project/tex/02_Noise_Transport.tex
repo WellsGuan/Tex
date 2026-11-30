@@ -306,8 +306,10 @@ G_y^N(u)=\sum_{i=1}^N w_i\mathbf 1_{\{y-h_i\le u\}}.
 \]
 then
 \[
-H^a = h_(Y^f-H^f)
+H^a = h
 \]
+where
+\[k(v)= \inf_{k\in \mathbb N}\left\{\sum\limits_{i=1}^k \omega_{N+1-i} \geq v\right\}\]
 \end{proposition}
 \begin{proof}
     We know that $G_y^N$ is a step-function, with image:
@@ -320,7 +322,7 @@ H^a = h_(Y^f-H^f)
     \]
     correspondently. Then we know that
     \[
-    (G_y^N)^{-1}(v) = y-h_{N-k(v)}
+    (G_y^N)^{-1}(v) = y-h_{N+1-k(v)},\quad h_{N+1}:=+\infty
     \]
     in an obvious way.
 \end{proof}
