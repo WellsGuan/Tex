@@ -1,0 +1,545 @@
+\section{Other Methods for the SV Model}
+\label{sec:other-sv-methods}
+
+We consider the three methods for the SV model discussed in
+Section 14.5 of Durbin and Koopman~\cite{durbin2012statespace}.
+We use the same model as in Definition~\ref{def: sv-model}, and keep
+our notation $H_t,R_t,\mu_h,\phi,q$. In the notation of the book,
+$H_t=\log\sigma^2+\theta_t$, $\mu_h=\log\sigma^2$, and
+$q=\sigma_\eta$. We assume that $\mu_r$ is given or has been estimated
+separately, and denote the remaining parameter vector by
+\[
+    \vartheta=(\mu_h,\phi,q),\qquad |\phi|<1,\quad q>0.
+\]
+We take the stationary initial distribution
+\[
+    H_0\sim\mathcal N\left(\mu_h,\frac{q^2}{1-\phi^2}\right).
+\]
+The first method uses a Gaussian approximation after transforming the
+observations. The second method uses a Gaussian approximation for
+sampling and then corrects the samples by importance weights. The third
+method uses particles to approximate the filtering distribution at each
+time. The first two methods also give smoothed estimates using all
+observations, while the particle filters below use only $r_{1:t}$ at time $t$.
+
+\subsection{Data Transformation and Quasi-Maximum Likelihood}
+
+\begin{definition}[Gaussian Approximation after Data Transformation]
+For observations $r_t\ne\mu_r$, define
+\[
+    Y_t=\log(R_t-\mu_r)^2=H_t+\eta_t,
+    \qquad \eta_t=\log Z_{2,t}^2.
+\]
+We know that $\eta_t$ is independent of $H_t$ and of the past, with
+\[
+    b:=\mathbb E\eta_t=-\gamma_{\mathrm E}-\log2,
+    \qquad V:=\operatorname{Var}(\eta_t)=\frac{\pi^2}{2},
+\]
+where $\gamma_{\mathrm E}$ is the Euler--Mascheroni constant. Set
+\[
+    D_t=Y_t-b=H_t+\xi_t,\qquad \xi_t=\eta_t-b.
+\]
+Then $\mathbb E\xi_t=0$ and $\operatorname{Var}(\xi_t)=V$.
+We approximate the observation equation by the Gaussian working model
+\[
+    D_t=H_t+\varepsilon_t,\qquad
+    \varepsilon_t\overset{\mathrm{iid}}{\sim}\mathcal N(0,V),
+\]
+with $\varepsilon_t$ independent of the state process.
+The state equation remains unchanged.
+\end{definition}
+
+The transformation itself is exact. The approximation is to treat the
+non-Gaussian noise $\xi_t$ as Gaussian. We fix $V=\pi^2/2$ here using
+the known noise distribution; treating the working observation variance
+as an additional parameter gives a related QML specification.
+For the observed transformed values, write
+\[
+    d_t=\log(r_t-\mu_r)^2-b.
+\]
+For each candidate $\vartheta$, initialize
+$m_0=\mu_h$ and $P_0=q^2/(1-\phi^2)$. The Kalman recursions are
+\[
+\begin{aligned}
+    a_t&=\mu_h+\phi(m_{t-1}-\mu_h),&
+    P_t^-&=\phi^2P_{t-1}+q^2,\\
+    v_t&=d_t-a_t,& F_t&=P_t^-+V,\\
+    K_t&=P_t^-/F_t,& m_t&=a_t+K_tv_t,\\
+    &&P_t&=(1-K_t)P_t^-.
+\end{aligned}
+\]
+Here $a_t$ is the state prediction, $P_t^-$ is its error variance,
+$v_t$ is the observation prediction error, and $F_t$ is its variance.
+For the original non-Gaussian model, these are linear prediction
+quantities rather than necessarily the true conditional moments.
+
+\begin{definition}[Quasi-Maximum Likelihood Estimation]
+The Gaussian working model gives the quasi-loglikelihood
+\begin{equation}
+    \ell_Q(\vartheta)
+    =-\frac12\sum_{t=1}^T
+    \left[\log(2\pi)+\log F_t+\frac{v_t^2}{F_t}\right].
+    \label{eq:other-qml}
+\end{equation}
+We estimate the parameters by
+\[
+    \widehat\vartheta_Q\in
+    \underset{\vartheta\in\Theta}{\operatorname{argmax}}
+    \ell_Q(\vartheta),
+\]
+where $\Theta$ is the chosen admissible parameter set.
+For each candidate, the prediction errors and variances are recomputed
+using that candidate's parameters.
+\end{definition}
+
+To see why this criterion can estimate parameters without Gaussian
+noise, notice that under stationarity,
+\[
+    \mathbb ED_t=\mu_h,\qquad
+    \operatorname{Cov}(D_t,D_{t-k})
+    =\frac{q^2\phi^{|k|}}{1-\phi^2}+V\mathbf1_{\{k=0\}}.
+\]
+Thus the parameters determine the mean and covariance structure. If
+$d=(d_1,\ldots,d_T)^\top$ has model mean $m_\vartheta$ and covariance
+$\Sigma_\vartheta$, the same Gaussian criterion is, up to constants,
+\[
+    -2\ell_Q(\vartheta)
+    =\log\det\Sigma_\vartheta
+    +(d-m_\vartheta)^\top\Sigma_\vartheta^{-1}(d-m_\vartheta).
+\]
+Its expectation under the true model is minimized at the true mean
+and covariance. This follows from
+$\operatorname{tr}(A)-\log\det A-T\geq0$ for positive definite $A$.
+Parameter consistency still requires identification and suitable
+uniform convergence conditions for the dependent observations; matching
+moments alone does not prove consistency.
+
+After estimating the parameters, we run the filter again. To use all
+observations, set $m_{T|T}=m_T$, $P_{T|T}=P_T$ and run backwards:
+\begin{equation}
+\begin{aligned}
+    J_t&=\frac{\phi P_t}{P_{t+1}^-},\\
+    m_{t|T}&=m_t+J_t(m_{t+1|T}-a_{t+1}),\\
+    P_{t|T}&=P_t+J_t^2(P_{t+1|T}-P_{t+1}^-),
+    \qquad t=T-1,\ldots,1.
+\end{aligned}
+\label{eq:other-gaussian-smoothing}
+\end{equation}
+These Gaussian working-model laws need not equal the true SV conditional laws.
+
+\begin{algorithm}[htbp]
+\caption{Data Transformation and QML for the SV Model}
+\label{alg:other-qml}
+\begin{algorithmic}[1]
+\Require Returns $r_{1:T}$ with $r_t\ne\mu_r$; given $\mu_r$;
+parameter set $\Theta$.
+\State $b\gets-\gamma_{\mathrm E}-\log2$; $V\gets\pi^2/2$
+\State $d_t\gets\log(r_t-\mu_r)^2-b$, $t=1,\ldots,T$
+\Function{Filter}{$\vartheta,d_{1:T}$}
+    \State $(\mu_h,\phi,q)\gets\vartheta$
+    \State $m_0\gets\mu_h$; $P_0\gets q^2/(1-\phi^2)$; $\ell\gets0$
+    \For{$t=1,\ldots,T$}
+        \State $a_t\gets\mu_h+\phi(m_{t-1}-\mu_h)$
+        \State $P_t^-\gets\phi^2P_{t-1}+q^2$
+        \State $v_t\gets d_t-a_t$; $F_t\gets P_t^-+V$
+        \State $K_t\gets P_t^-/F_t$
+        \State $m_t\gets a_t+K_tv_t$; $P_t\gets(1-K_t)P_t^-$
+        \State $\ell\gets\ell-\tfrac12[\log(2\pi)+\log F_t+v_t^2/F_t]$
+    \EndFor
+    \State \Return $\ell$ and $(a_t,P_t^-,m_t,P_t)_{t=1}^T$
+\EndFunction
+\State Numerically maximize the returned $\ell$ over $\Theta$ to obtain
+$\widehat\vartheta_Q$.
+\State Run \Call{Filter}{$\widehat\vartheta_Q,d_{1:T}$} again and store its output.
+\State $m_{T|T}\gets m_T$; $P_{T|T}\gets P_T$
+\For{$t=T-1,\ldots,1$}
+    \State $J_t\gets\widehat\phi P_t/P_{t+1}^-$
+    \State $m_{t|T}\gets m_t+J_t(m_{t+1|T}-a_{t+1})$
+    \State $P_{t|T}\gets P_t+J_t^2(P_{t+1|T}-P_{t+1}^-)$
+\EndFor
+\State \Return $\widehat\vartheta_Q$ and the filtering and smoothing means and variances.
+\end{algorithmic}
+\end{algorithm}
+
+\emph{Remark}. If the parameters are given, we skip the maximization
+and use the same recursions directly. An exactly zero centered return
+has probability zero under the continuous model, but may occur in
+rounded data. Such data require a stated preprocessing or observation
+model; replacing zero by a small number changes the transformed data.
+
+\clearpage
+\subsection{Estimation via Importance Sampling}
+
+\begin{definition}[Gaussian Importance Distribution for the SV Model]
+For fixed $\vartheta$, write $h=(h_1,\ldots,h_T)$ and
+$s_t=(r_t-\mu_r)^2$. The state path has the Gaussian prior density
+\[
+    p_\vartheta(h)
+    =\varphi\left(h_1;\mu_h,\frac{q^2}{1-\phi^2}\right)
+    \prod_{t=2}^T
+    \varphi\bigl(h_t;\mu_h+\phi(h_{t-1}-\mu_h),q^2\bigr),
+\]
+where $\varphi(x;m,v)$ denotes the $\mathcal N(m,v)$ density.
+The true observation logdensity is
+\begin{equation}
+    \ell_t(h_t):=\log p_\vartheta(r_t\mid h_t)
+    =-\frac12\log(2\pi)-\frac12h_t-\frac12s_te^{-h_t}.
+    \label{eq:other-sv-logdensity}
+\end{equation}
+For a trial path $\widetilde h$ and $s_t>0$, define
+\begin{equation}
+    A_t=\frac{2e^{\widetilde h_t}}{s_t},\qquad
+    x_t=\widetilde h_t+1-\frac{A_t}{2}.
+    \label{eq:other-pseudo-observation}
+\end{equation}
+We keep the state prior unchanged and introduce the Gaussian
+pseudo-observation model
+\[
+    x_t=H_t+\varepsilon_t^*,\qquad
+    \varepsilon_t^*\sim\mathcal N(0,A_t)
+\]
+with independent noises. Its conditional path density is denoted by
+$Q_\vartheta(h\mid x)$.
+\end{definition}
+
+The construction comes from
+\[
+    \ell_t'(h_t)=-\frac12+\frac12s_te^{-h_t},\qquad
+    \ell_t''(h_t)=-\frac12s_te^{-h_t}.
+\]
+The Gaussian logdensity $\log\varphi(x_t;h_t,A_t)$ has the same first
+two derivatives at $\widetilde h_t$. We compute the pseudo-observations,
+run a Kalman smoother, and use its mean as the next trial path. We
+repeat this step until convergence. Without numerical regularization,
+a fixed point gives the conditional mode. The final
+pseudo-observations and variances define a Gaussian importance
+distribution. The approximation is used for sampling rather than as
+the final posterior distribution.
+
+To describe the weights, let
+\[
+    \Lambda_\vartheta(h)
+    =\prod_{t=1}^T\varphi(x_t;h_t,A_t),\qquad
+    Z_\vartheta^*
+    =\int p_\vartheta(h)\Lambda_\vartheta(h)\,dh.
+\]
+Here $x_t,A_t$ are held fixed after the mode iteration, for the given
+parameter candidate. The Gaussian filter computes $Z_\vartheta^*$,
+and
+\[
+    Q_\vartheta(h\mid x)
+    =\frac{p_\vartheta(h)\Lambda_\vartheta(h)}{Z_\vartheta^*}.
+\]
+We draw $M$ complete paths $h^{(j)}$ from this distribution and define
+\begin{equation}
+    W_j=\frac{\prod_{t=1}^T
+    p_\vartheta(r_t\mid h_t^{(j)})}
+    {\Lambda_\vartheta(h^{(j)})},\qquad
+    \overline W_j=\frac{W_j}{\sum_{k=1}^MW_k}.
+    \label{eq:other-importance-weights}
+\end{equation}
+The prior densities cancel since the true and approximating models
+have the same state prior. For an integrable function $f$, we obtain
+\[
+    \mathbb E_\vartheta[f(H_{1:T})\mid r_{1:T}]
+    \approx\sum_{j=1}^M\overline W_j f(h^{(j)}).
+\]
+In particular, one path has one weight shared by all of its time
+coordinates. Taking $f(h)=h_t$ gives a smoothed state estimate, and
+taking $f(h)=e^{h_t/2}$ gives a smoothed volatility estimate.
+
+We may generate the Gaussian paths by backward sampling. Run the
+filter for the pseudo-observation model and denote its means and
+variances by $m_t,P_t,a_{t+1},P_{t+1}^-$. Draw
+\[
+    h_T\sim\mathcal N(m_T,P_T),
+\]
+and then, for $t=T-1,\ldots,1$, draw
+\[
+    h_t\mid h_{t+1},x
+    \sim\mathcal N\left(
+    m_t+J_t(h_{t+1}-a_{t+1}),\,
+    P_t-J_t^2P_{t+1}^-\right),
+    \qquad J_t=\frac{\phi P_t}{P_{t+1}^-}.
+\]
+This produces a complete draw from $Q_\vartheta(h\mid x)$.
+
+For parameter estimation, the true likelihood satisfies
+\[
+\begin{aligned}
+    L(\vartheta;r_{1:T})
+    &=\int p_\vartheta(h)
+    \prod_{t=1}^T p_\vartheta(r_t\mid h_t)\,dh\\
+    &=Z_\vartheta^*\,
+    \mathbb E_{Q_\vartheta}\left[
+    \frac{\prod_t p_\vartheta(r_t\mid H_t)}
+    {\Lambda_\vartheta(H)}\right].
+\end{aligned}
+\]
+Thus a likelihood estimate is
+\begin{equation}
+    \widehat L_M(\vartheta)
+    =Z_\vartheta^*\frac1M\sum_{j=1}^MW_j.
+    \label{eq:other-simulated-likelihood}
+\end{equation}
+We may maximize its logarithm over the parameter set. The factor
+$Z_\vartheta^*$ is needed for likelihood estimation, although it cancels
+from the normalized weights used for posterior expectations.
+
+\begin{algorithm}[htbp]
+\caption{Importance Sampling for the SV Model at Fixed Parameters}
+\label{alg:other-importance-sampling}
+\begin{algorithmic}[1]
+\Require Returns $r_{1:T}$; parameters $(\mu_r,\vartheta)$;
+path sample size $M$; tolerance $\epsilon>0$; iteration limit $L$.
+\State $s_t\gets(r_t-\mu_r)^2$, $t=1,\ldots,T$
+\State Choose positive $s_t^*$ for the mode approximation, taking
+$s_t^*=s_t$ unless numerical regularization is needed.
+\State $\widetilde h_t\gets\log s_t^*$, $t=1,\ldots,T$
+\For{$k=1,\ldots,L$}
+    \State $A_t\gets2e^{\widetilde h_t}/s_t^*$;
+    $x_t\gets\widetilde h_t+1-A_t/2$, for all $t$
+    \State Run a Kalman smoother for the pseudo-observations $x_t$
+    with variances $A_t$ and the original state prior.
+    \State Let $m_{1:T|T}$ be the resulting smoothed mean path.
+    \State $\Delta\gets\max_t|m_{t|T}-\widetilde h_t|$
+    \State $\widetilde h_{1:T}\gets m_{1:T|T}$
+    \If{$\Delta<\epsilon$}
+        \State \textbf{break}
+    \EndIf
+\EndFor
+\State Recompute $x_t,A_t$ from the final $\widetilde h_t$ and $s_t^*$.
+\State Run the Gaussian filter and store its output and $\log Z_\vartheta^*$.
+\For{$j=1,\ldots,M$}
+    \State Draw $h^{(j)}\sim Q_\vartheta(h\mid x)$ by backward sampling.
+    \State $\omega_j\gets\sum_{t=1}^T
+    [\ell_t(h_t^{(j)})-\log\varphi(x_t;h_t^{(j)},A_t)]$
+\EndFor
+\State $c\gets\max_j\omega_j$;
+$\overline W_j\gets e^{\omega_j-c}/\sum_k e^{\omega_k-c}$
+\State $\log\widehat L_M\gets\log Z_\vartheta^*+c
++\log\bigl(M^{-1}\sum_j e^{\omega_j-c}\bigr)$
+\State $\widehat m_{t|T}\gets\sum_j\overline W_jh_t^{(j)}$, for all $t$
+\State \Return Weighted paths, $\widehat m_{1:T|T}$,
+$\log\widehat L_M$, and the mode iteration convergence status.
+\end{algorithmic}
+\end{algorithm}
+
+\emph{Remark}. If the iteration limit is reached, the proposal may
+still be used when it is well defined, but mode convergence should not
+be claimed. Regularization of $s_t$ above affects only the proposal;
+$\ell_t$ in the weights always uses the actual $s_t$.
+For parameter estimation, repeat Algorithm~\ref{alg:other-importance-sampling}
+at each candidate and numerically maximize the simulated loglikelihood.
+Following the book, we reuse the same underlying standard normal draws
+across candidates to reduce simulation noise in the optimization.
+The target remains the original SV model, but the finite-sample
+likelihood and posterior estimates have Monte Carlo error. The
+normalized importance estimate is generally biased for finite $M$;
+its convergence and variance require the corresponding integrability
+conditions. In particular, the logarithm of a likelihood estimate need
+not be an unbiased estimate of the loglikelihood.
+
+\clearpage
+\subsection{Particle Filtering}
+
+We now fix the parameters and estimate the filtering distribution
+\[
+    \pi_t=P(H_t\in\cdot\mid R_{1:t}=r_{1:t}).
+\]
+Unlike importance sampling for complete paths, the following algorithms
+process one observation at a time. Write
+\begin{equation}
+\begin{aligned}
+    f_\vartheta(h\mid u)
+    &=\varphi\bigl(h;\mu_h+\phi(u-\mu_h),q^2\bigr),\\
+    L_t(h)&=p_\vartheta(r_t\mid h)
+    =\frac{1}{\sqrt{2\pi e^h}}
+    \exp\left[-\frac{(r_t-\mu_r)^2}{2e^h}\right].
+\end{aligned}
+\label{eq:other-pf-densities}
+\end{equation}
+The exact prediction and observation update are
+\[
+\begin{aligned}
+    \mu_t(dh)&=\left[\int f_\vartheta(h\mid u)\pi_{t-1}(du)\right]dh,\\
+    \pi_t(dh)&=\frac{L_t(h)\mu_t(dh)}{\int L_t(v)\mu_t(dv)}.
+\end{aligned}
+\]
+The particle filters approximate these two steps without assuming a
+Gaussian posterior distribution.
+
+\begin{definition}[Bootstrap Particle Filter]
+Assume that the current equal-weight ensemble represents
+\[
+    \widehat\pi_{t-1}^N
+    =\frac1N\sum_{i=1}^N\delta_{h_{t-1}^{(i)}}.
+\]
+Independently generate
+\[
+    \widetilde h_t^{(i)}
+    =\mu_h+\phi(h_{t-1}^{(i)}-\mu_h)+qz_{1,t}^{(i)},
+    \qquad z_{1,t}^{(i)}\sim\mathcal N(0,1).
+\]
+After obtaining $r_t$, define
+\[
+    \widetilde w_t^{(i)}=L_t(\widetilde h_t^{(i)}),\qquad
+    w_t^{(i)}=\frac{\widetilde w_t^{(i)}}
+    {\sum_j\widetilde w_t^{(j)}}.
+\]
+Then the weighted filtering approximation is
+\[
+    \widehat\pi_t^{N,w}
+    =\sum_{i=1}^Nw_t^{(i)}\delta_{\widetilde h_t^{(i)}}.
+\]
+We resample from this weighted measure to obtain the equal-weight
+ensemble $(h_t^{(i)})_{i=1}^N$ for the next prediction step.
+\end{definition}
+
+Before resampling, the conditional mean and variance are estimated by
+\[
+    \widehat m_t=\sum_iw_t^{(i)}\widetilde h_t^{(i)},\qquad
+    \widehat P_t=\sum_iw_t^{(i)}
+    (\widetilde h_t^{(i)}-\widehat m_t)^2.
+\]
+The effective sample size is
+\[
+    \operatorname{ESS}_t=\frac{1}{\sum_i(w_t^{(i)})^2}.
+\]
+Small ESS indicates that a small number of particles carry most of
+the weight. We compute it before resampling; equal weights after
+resampling do not imply that the particle locations are all distinct.
+
+We use stratified resampling as in the book. For normalized weights
+$w_1,\ldots,w_N$, set $C_j=\sum_{k=1}^jw_k$, independently draw
+$u_i\sim U(0,1)$, and define
+\begin{equation}
+    v_i=\frac{i-1+u_i}{N},\qquad
+    j_i=\min\{j:C_j\geq v_i\}.
+    \label{eq:other-stratified}
+\end{equation}
+The new particle is the old particle with index $j_i$. The expected
+number of copies of particle $j$ is $Nw_j$. These are stratified
+rather than independent identically distributed draws from the whole
+weighted measure.
+
+\begin{algorithm}[htbp]
+\caption{Bootstrap Particle Filtering for the SV Model}
+\label{alg:other-bootstrap}
+\begin{algorithmic}[1]
+\Require Returns $r_{1:T}$; parameters $(\mu_r,\vartheta)$;
+ensemble size $N$; initial ensemble $(h_0^{(i)})_{i=1}^N$.
+\For{$t=1,\ldots,T$}
+    \For{$i=1,\ldots,N$}
+        \State Draw independent $z_{1,t}^{(i)}\sim\mathcal N(0,1)$.
+        \State $\widetilde h_t^{(i)}\gets
+        \mu_h+\phi(h_{t-1}^{(i)}-\mu_h)+qz_{1,t}^{(i)}$
+        \State $\lambda_i\gets\ell_t(\widetilde h_t^{(i)})$
+    \EndFor
+    \State $c\gets\max_i\lambda_i$;
+    $w_t^{(i)}\gets e^{\lambda_i-c}/\sum_j e^{\lambda_j-c}$
+    \State $\widehat\pi_t^{N,w}\gets
+    \sum_iw_t^{(i)}\delta_{\widetilde h_t^{(i)}}$
+    \State $\widehat m_t\gets\sum_iw_t^{(i)}\widetilde h_t^{(i)}$
+    \State $\widehat P_t\gets\sum_iw_t^{(i)}
+    (\widetilde h_t^{(i)}-\widehat m_t)^2$
+    \State $\operatorname{ESS}_t\gets1/\sum_i(w_t^{(i)})^2$
+    \State Draw indices $j_{1:N}$ by stratified resampling
+    using \eqref{eq:other-stratified} with weights $w_t^{(1:N)}$.
+    \State $h_t^{(i)}\gets\widetilde h_t^{(j_i)}$, $i=1,\ldots,N$
+    \State $\widehat\pi_t^N\gets N^{-1}\sum_i\delta_{h_t^{(i)}}$
+\EndFor
+\State \Return Weighted and resampled filtering measures,
+$\widehat m_t$, $\widehat P_t$, and $\operatorname{ESS}_t$, for all $t$.
+\end{algorithmic}
+\end{algorithm}
+
+\clearpage
+The bootstrap filter draws its predictions before using the current
+observation. If the observation is poorly represented by those
+predictions, the weights may concentrate. We next use the observation
+when selecting the ancestors of the new particles.
+
+\begin{definition}[Auxiliary Particle Filter]
+For an equal-weight ensemble $(h_{t-1}^{(j)})_{j=1}^N$, define the
+prediction centers and preliminary weights
+\[
+    m_t^{(j)}=\mu_h+\phi(h_{t-1}^{(j)}-\mu_h),\qquad
+    \rho_t^{(j)}
+    =\frac{L_t(m_t^{(j)})}{\sum_kL_t(m_t^{(k)})}.
+\]
+For each new particle, draw an ancestor index $a_i$ with probabilities
+$\rho_t^{(1)},\ldots,\rho_t^{(N)}$ and then draw
+\[
+    \widetilde h_t^{(i)}\sim
+    f_\vartheta(\cdot\mid h_{t-1}^{(a_i)}).
+\]
+Since the proposal uses the original transition density, the
+importance correction is
+\[
+    \widetilde w_t^{(i)}
+    =\frac{L_t(\widetilde h_t^{(i)})}{L_t(m_t^{(a_i)})},\qquad
+    w_t^{(i)}=\frac{\widetilde w_t^{(i)}}{\sum_k\widetilde w_t^{(k)}}.
+\]
+The resulting weighted approximation is
+$\widehat\pi_t^{N,w}=\sum_iw_t^{(i)}\delta_{\widetilde h_t^{(i)}}$.
+We resample it to obtain an equal-weight ensemble for the next step.
+\end{definition}
+
+To see the correction, the target measure on an ancestor index $j$
+and new state $h$ has density proportional to
+\[
+    \frac1N f_\vartheta(h\mid h_{t-1}^{(j)})L_t(h).
+\]
+The proposal has density
+$\rho_t^{(j)}f_\vartheta(h\mid h_{t-1}^{(j)})$.
+Their ratio is proportional to $L_t(h)/L_t(m_t^{(j)})$, and hence the
+preliminary selection is corrected rather than counted twice.
+
+\begin{algorithm}[htbp]
+\caption{Auxiliary Particle Filtering for the SV Model}
+\label{alg:other-auxiliary}
+\begin{algorithmic}[1]
+\Require Returns $r_{1:T}$; parameters $(\mu_r,\vartheta)$;
+ensemble size $N$; initial ensemble $(h_0^{(i)})_{i=1}^N$.
+\For{$t=1,\ldots,T$}
+    \State $m_t^{(j)}\gets\mu_h+\phi(h_{t-1}^{(j)}-\mu_h)$,
+    $j=1,\ldots,N$
+    \State $b_j\gets\ell_t(m_t^{(j)})$; $c\gets\max_jb_j$
+    \State $\rho_t^{(j)}\gets e^{b_j-c}/\sum_k e^{b_k-c}$
+    \For{$i=1,\ldots,N$}
+        \State Draw $a_i$ with probabilities $\rho_t^{(1:N)}$.
+        \State Draw independent $z_{1,t}^{(i)}\sim\mathcal N(0,1)$.
+        \State $\widetilde h_t^{(i)}\gets m_t^{(a_i)}+qz_{1,t}^{(i)}$
+        \State $\lambda_i\gets\ell_t(\widetilde h_t^{(i)})-b_{a_i}$
+    \EndFor
+    \State $c\gets\max_i\lambda_i$;
+    $w_t^{(i)}\gets e^{\lambda_i-c}/\sum_k e^{\lambda_k-c}$
+    \State $\widehat\pi_t^{N,w}\gets
+    \sum_iw_t^{(i)}\delta_{\widetilde h_t^{(i)}}$
+    \State $\widehat m_t\gets\sum_iw_t^{(i)}\widetilde h_t^{(i)}$
+    \State $\widehat P_t\gets\sum_iw_t^{(i)}
+    (\widetilde h_t^{(i)}-\widehat m_t)^2$
+    \State $\operatorname{ESS}_t\gets1/\sum_i(w_t^{(i)})^2$
+    \State Draw indices $j_{1:N}$ by stratified resampling
+    using \eqref{eq:other-stratified} with weights $w_t^{(1:N)}$.
+    \State $h_t^{(i)}\gets\widetilde h_t^{(j_i)}$, $i=1,\ldots,N$
+    \State $\widehat\pi_t^N\gets N^{-1}\sum_i\delta_{h_t^{(i)}}$
+\EndFor
+\State \Return Weighted and resampled filtering measures,
+$\widehat m_t$, $\widehat P_t$, and $\operatorname{ESS}_t$, for all $t$.
+\end{algorithmic}
+\end{algorithm}
+
+\emph{Remark}. These particle filters use the actual observation
+likelihood, but do not maximize it to estimate parameters. If the
+parameters are unknown, a separate estimation step is needed.
+Resampling changes the number of copies of the current prediction
+points rather than moving those points. New locations are generated
+by the continuous state transition, including after the preliminary
+ancestor selection in the auxiliary filter. This differs from the
+affine particle correction in the EnKF. Neither particle filter gives
+an exact finite-$N$ posterior; their error comes from the particle
+approximation and resampling rather than a Gaussian posterior
+assumption. A larger ESS for the auxiliary filter is a possible gain,
+not a guarantee for every data set.
