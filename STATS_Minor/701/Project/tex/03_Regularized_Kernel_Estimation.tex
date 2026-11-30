@@ -1,3 +1,509 @@
 \section{Kernel-Regularized Noise-Transport Filtering}
+\label{sec:kernel-filter}
 
-\subsection{}
+\subsection{Abstraction of the Algorithm}
+
+We keep the original SV model in Definition~\ref{def: sv-model}.
+The observation noise is not replaced by Gaussian noise. We instead
+change the way in which a predictive distribution is represented.
+Write
+\[
+    \pi_t=P(H_t\in\cdot\mid R_{1:t}=r_{1:t}),\qquad
+    s_t=\log(r_t-\mu_r)^2,
+\]
+where the actual observations $r_{1:t}$ are fixed and $r_t\ne\mu_r$.
+The transformed random observation satisfies
+\[
+    S_t=H_t+\xi_t,\qquad \xi_t=\log Z_{2,t}^2.
+\]
+Its noise density and CDF are
+\begin{equation}
+    g(u)=\frac1{\sqrt{2\pi}}\exp\left(\frac u2-\frac{e^u}{2}\right),
+    \qquad F_\xi(u)=2\Phi(e^{u/2})-1.
+    \label{eq:kernel-noise}
+\end{equation}
+Uppercase letters denote random variables; the centers, observations,
+and numerical outputs below are lowercase values.
+
+\begin{definition}[Kernel Representation of a Particle Distribution]
+Let $k$ be a probability density on $\mathbb R$, with CDF $K$,
+zero mean and finite second moment
+\[
+    m_2(k)=\int z^2k(z)\,dz>0.
+\]
+For a scale $\varepsilon>0$, define
+\[
+    k_\varepsilon(x)=\varepsilon^{-1}k(x/\varepsilon).
+\]
+Given centers $h_1,\ldots,h_N$, replace the point-mass representation by
+\begin{equation}
+    p^{N,\varepsilon}(h)=\frac1N\sum_{i=1}^Nk_\varepsilon(h-h_i),
+    \qquad \mu^{N,\varepsilon}(dh)=p^{N,\varepsilon}(h)\,dh.
+    \label{eq:kernel-representation}
+\end{equation}
+Thus the representation retains the centers, the kernel, and its scale.
+For unequal nonnegative weights summing to one, the same definition
+uses $\sum_iw_i k_\varepsilon(h-h_i)$.
+\end{definition}
+
+We describe one step inductively. Assume that a density
+$\widehat p_{t-1}$ represents the previous filtering approximation
+$\widehat\pi_{t-1}$. Denote the original state transition kernel by $P$.
+Its exact predictive density is
+\[
+    p_t^{\mathrm{pred}}(h)
+    =\int \varphi\bigl(h;\mu_h+\phi(u-\mu_h),q^2\bigr)
+    \widehat\pi_{t-1}(du),
+\]
+where $\varphi(x;m,v)$ is the $\mathcal N(m,v)$ density. We draw
+independent values from $\widehat\pi_{t-1}$ and propagate each through
+the state equation. Denote the resulting prediction values by
+$\widetilde h_t^{(1)},\ldots,\widetilde h_t^{(N)}$.
+Conditional on the represented previous distribution, these are
+independent samples from its prediction. Define
+\[
+    \nu_t^N=\frac1N\sum_i\delta_{\widetilde h_t^{(i)}},\qquad
+    p_t^{f,N}(h)=\frac1N\sum_i
+    k_{\varepsilon_t}(h-\widetilde h_t^{(i)}).
+\]
+The superscript $f$ refers to the forecast representation.
+
+\begin{definition}[Regularized Noise-Transport Update]
+\label{def:kernel-update}
+Given the forecast density $p_t^{f,N}$ and observed $s_t$, let
+\[
+    c_t^N=\int g(s_t-h)p_t^{f,N}(h)\,dh,
+    \qquad
+    \widehat p_t(h)=\frac{g(s_t-h)p_t^{f,N}(h)}{c_t^N}.
+\]
+The conditional noise CDF associated with this forecast is
+\begin{equation}
+    G_{t,s_t}^N(u)
+    =\frac{\int_{s_t-u}^{\infty}
+    g(s_t-h)p_t^{f,N}(h)\,dh}{c_t^N}.
+    \label{eq:kernel-noise-cdf}
+\end{equation}
+For an auxiliary noise variable $\xi^f$ with density $g$, set
+\[
+    H^a=s_t-(G_{t,s_t}^N)^{-1}(F_\xi(\xi^f)).
+\]
+Then $H^a$ has density $\widehat p_t$, by the noise-transport argument
+in the previous chapter. We retain $\widehat p_t$ as the filtering
+representation rather than immediately replacing it by point masses.
+\end{definition}
+
+The normalizing constant is positive and finite since $g$ is strictly
+positive and bounded. The update is exact for the represented forecast,
+not necessarily for the unknown true predictive distribution. The
+auxiliary noise may equivalently be replaced by a fresh uniform
+variable $U$ in the expression $s_t-(G_{t,s_t}^N)^{-1}(U)$.
+This particular construction uses the noise as a sampling seed; it does
+not preserve an individual forecast member's rank.
+
+To retain the kernel information, define
+\begin{equation}
+\begin{aligned}
+    a_{t,i}&=\int g(s_t-h)
+    k_{\varepsilon_t}(h-\widetilde h_t^{(i)})\,dh,\\
+    w_{t,i}^a&=\frac{a_{t,i}}{\sum_ja_{t,j}},\qquad
+    k_{t,i}^a(h)
+    =\frac{g(s_t-h)k_{\varepsilon_t}(h-\widetilde h_t^{(i)})}
+    {a_{t,i}}.
+\end{aligned}
+\label{eq:kernel-retained-components}
+\end{equation}
+Then $c_t^N=N^{-1}\sum_i a_{t,i}$ and
+\[
+    \widehat p_t(h)=\sum_iw_{t,i}^a k_{t,i}^a(h).
+\]
+The updated components are generally not translates of the original
+kernel. We keep their displayed likelihood-times-kernel form. Restoring
+a common kernel family after the update would be an additional
+approximation and would require a separate error term.
+
+\subsection{Error Analysis}
+
+\begin{definition}[Wasserstein Distance]
+For $p\ge1$ and probability measures with finite $p$th moments, write
+\[
+    W_p^p(\mu,\nu)
+    =\inf_{\lambda\in\Pi(\mu,\nu)}
+    \int|x-y|^p\,\lambda(dx,dy).
+\]
+On $\mathbb R$, if $Q_\mu,Q_\nu$ are the generalized inverse CDFs, then
+\[
+    W_p^p(\mu,\nu)
+    =\int_0^1|Q_\mu(v)-Q_\nu(v)|^p\,dv.
+\]
+\end{definition}
+
+First, for any centers and any target $\mu$ with finite second moment,
+the coupling of $X$ and $X+\varepsilon Z$, where
+$X\sim\mu^N$ and $Z\sim k$ are independent, gives
+\[
+    W_2(\mu^N*k_\varepsilon,\mu)
+    \le W_2(\mu^N,\mu)+\varepsilon\sqrt{m_2(k)}.
+\]
+Here and below $\mu^N*k_\varepsilon$ denotes convolution with the
+probability measure having density $k_\varepsilon$.
+This bound only controls the extra error. The following estimate
+instead shows an improvement when the target CDF is regular.
+
+\begin{proposition}[A Smoothing Improvement in One Dimension]
+\label{prop:kernel-improvement}
+Suppose that $\mu$ has finite second moment and its CDF is
+$L$-Lipschitz. Let $\mu^N=N^{-1}\sum_i\delta_{h_i}$, with the centers
+ordered increasingly, allowing ties. Let $Q_k$ be the kernel quantile
+and define
+\[
+    c_k=\int_0^1vQ_k(v)\,dv>0.
+\]
+For the centered, nondegenerate kernel above,
+\begin{equation}
+    W_2^2(\mu^N*k_\varepsilon,\mu)
+    \le W_2^2(\mu^N,\mu)
+    -\frac{2c_k\varepsilon}{LN}+m_2(k)\varepsilon^2.
+    \label{eq:kernel-improvement}
+\end{equation}
+In particular, the choice
+$\varepsilon=c_k/(LN m_2(k))$ gives a decrease of at least
+$c_k^2/(L^2N^2m_2(k))$ in this squared-distance bound.
+\end{proposition}
+
+\begin{proof}
+Write $Q=F_\mu^{-1}$ and
+$I_i=((i-1)/N,i/N)$. Couple $Q(U)$, for $U\sim U(0,1)$, with
+\[
+    X_\varepsilon(U)=h_i+\varepsilon Q_k(NU-i+1),
+    \qquad U\in I_i.
+\]
+The latter has law $\mu^N*k_\varepsilon$, whether or not the kernels
+overlap. Expanding the coupling cost and using $\int_0^1Q_k(v)\,dv=0$
+gives the upper bound
+\[
+    W_2^2(\mu^N,\mu)-2\varepsilon A+\varepsilon^2m_2(k),
+    \qquad
+    A=\frac1N\sum_i\int_0^1
+    Q\left(\frac{i-1+v}{N}\right)Q_k(v)\,dv.
+\]
+The Lipschitz CDF implies
+$Q(v)-Q(u)\ge(v-u)/L$ for $u<v$. Thus
+$Q((i-1+v)/N)-v/(LN)$ is nondecreasing. Its covariance with
+$Q_k(v)$ under uniform $v$ is nonnegative, so each integral in $A$
+is at least $c_k/(LN)$. This proves the bound. Completing the square
+in $\varepsilon$ gives the stated scale.
+\end{proof}
+
+This is a relative improvement for a fixed point set. It does not say
+that arbitrary centers approximate $\mu$, or that the leading
+statistical convergence rate has improved. Sampling error and its
+behavior under the recursive algorithm must still be controlled.
+
+For the SV transition, every predictive density satisfies
+\[
+    p_t^{\mathrm{pred}}(h)\le\frac1{q\sqrt{2\pi}},
+\]
+so its CDF has the known Lipschitz bound $L_0=1/(q\sqrt{2\pi})$.
+Thus Proposition~\ref{prop:kernel-improvement} applies to the prediction
+of any represented previous filter with finite second moment, using
+$L_0$ without knowing its exact density.
+
+To describe propagation of error, define
+\[
+    \mathcal B_s(\nu)(dh)
+    =\frac{g(s-h)\nu(dh)}{\int g(s-u)\nu(du)},\qquad
+    e_t=W_1(\widehat\pi_t,\pi_t).
+\]
+Let $\alpha_t=\widehat\pi_{t-1}P$ and
+$d_t=W_1(\mu_t^{f,N},\alpha_t)$, where
+$\mu_t^{f,N}(dh)=p_t^{f,N}(h)\,dh$. Common-noise coupling gives
+\[
+    W_1(\alpha_t,\pi_{t-1}P)\le|\phi|e_{t-1}.
+\]
+An observation-update stability bound is needed in addition to this
+prediction contraction. The following gives one possible form for the
+present likelihood.
+
+\begin{proposition}[One-Step Error Recursion]
+\label{prop:kernel-recursion}
+Assume the filtering approximations have finite first moments and
+that the observation integrals are evaluated exactly. Put
+\[
+\begin{aligned}
+    L_t(h)&=g(s_t-h), & \widehat c_t&=\int L_t(h)\mu_t^{f,N}(dh),\\
+    M_t&=\sup_hL_t(h), & B_t&=\sup_h|L_t'(h)|,\\
+    A_t&=\sup_h|h|\,|L_t'(h)|, &
+    b_t&=\int|h|\pi_t(dh).
+\end{aligned}
+\]
+For each fixed finite $s_t$, these quantities are finite and
+$\widehat c_t>0$ in the SV model. With
+\[
+    C_t=\frac{M_t+A_t+b_tB_t}{\widehat c_t},
+\]
+the ideal represented update satisfies
+\begin{equation}
+    e_t\le C_t\bigl(|\phi|e_{t-1}+d_t\bigr).
+    \label{eq:kernel-recursion}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+For a 1-Lipschitz function $f$ with $f(0)=0$, center it by
+$\pi_t(f)$. If $\beta_t=\pi_{t-1}P$, the exact update gives
+\[
+    \widehat\pi_t(f)-\pi_t(f)
+    =\frac{(\mu_t^{f,N}-\beta_t)
+    [L_t(f-\pi_t(f))]}{\widehat c_t}.
+\]
+Since $|\pi_t(f)|\le b_t$, the Lipschitz constant of the function in
+brackets is at most $M_t+A_t+b_tB_t$. The dual formula for $W_1$
+and the triangle inequality give \eqref{eq:kernel-recursion}.
+The specific $g$ in \eqref{eq:kernel-noise} has bounded derivative
+and sufficient decay to make the weighted suprema finite. Also
+$\sup_h|h|L_t(h)<\infty$, which implies $b_t<\infty$ after updating.
+\end{proof}
+
+The smoothing result controls $d_t$ through $W_1\le W_2$; it does not
+itself prove a strict improvement in $W_1$. If numerical integration,
+inversion, or an additional compression produces a measure within
+$\zeta_t$ in $W_1$ of the ideal represented posterior, then
+\[
+    e_t\le |\phi|C_te_{t-1}+C_td_t+\zeta_t.
+\]
+Writing $\rho_t=|\phi|C_t$ and $\delta_t=C_td_t+\zeta_t$, iteration gives
+\[
+    e_t\le e_0\prod_{j=1}^t\rho_j
+    +\sum_{k=1}^t\delta_k\prod_{j=k+1}^t\rho_j.
+\]
+These are pathwise bounds for the fixed observations and realized
+particle sets. Rates in expectation or probability require separate
+bounds for sampling error and the random constants. If
+$\rho_t\le\rho<1$ and $\delta_t\le\delta$ uniformly, then
+$e_t\le\rho^te_0+\delta/(1-\rho)$. We have not proved those uniform
+conditions for the SV model. In particular, $\widehat c_t$ can be small,
+so a time-uniform bound does not follow from $|\phi|<1$ alone.
+
+\subsection{Concrete Kernel Calculations}
+
+For a first implementation, we take the centered logistic kernel
+\begin{equation}
+    k(z)=\frac{e^{-z}}{(1+e^{-z})^2},\qquad
+    K(z)=\frac1{1+e^{-z}},\qquad
+    Q_k(v)=\log\frac{v}{1-v}.
+    \label{eq:kernel-logistic}
+\end{equation}
+It has a smooth positive density, $m_2(k)=\pi^2/3$, and
+\[
+    c_k=\int_0^1v\log\frac{v}{1-v}\,dv=\frac12.
+\]
+Consequently the forecast density and CDF are explicitly
+\[
+\begin{aligned}
+    p_t^{f,N}(h)&=\frac1{N\varepsilon_t}
+    \sum_i k\left(\frac{h-\widetilde h_t^{(i)}}{\varepsilon_t}\right),\\
+    F_t^{f,N}(h)&=\frac1N\sum_i
+    K\left(\frac{h-\widetilde h_t^{(i)}}{\varepsilon_t}\right).
+\end{aligned}
+\]
+The scale guaranteed by the preceding squared-$W_2$ bound is
+\[
+    \varepsilon_t=\frac{3}{2\pi^2L_0N},\qquad
+    L_0=\frac1{q\sqrt{2\pi}}.
+\]
+It gives a guaranteed decrease of at least
+$3/(4\pi^2L_0^2N^2)$ relative to the unregularized point set when
+comparing with $\alpha_t$. This is a theoretical scale choice for
+that bound, not a proof that it is best for forecasting. Other scales
+can be compared on a validation period.
+
+For volatility-variance forecasts, finite state moments alone are not
+enough; we need exponential moments. For the logistic kernel, the
+updated right tail decays at rate $1/\varepsilon_t+1/2$, so
+$\varepsilon_t<2$ ensures $\int e^h\widehat p_t(h)\,dh<\infty$.
+We may cap the proposed scale at a fixed $\varepsilon_{\max}<2$.
+If the cap is active, use the full quadratic bound in
+\eqref{eq:kernel-improvement}, rather than its uncapped optimal value.
+The smaller positive scale still satisfies its strict-improvement
+condition. When the initial state is Gaussian, these conditions and
+the original state transition give finite variance forecasts at finite
+horizons.
+
+For any kernel, the change of variable
+$h=\widetilde h_t^{(i)}+\varepsilon_t z$ gives
+\begin{equation}
+\begin{aligned}
+    a_{t,i}&=\int_{\mathbb R}
+    g(s_t-\widetilde h_t^{(i)}-\varepsilon_t z)k(z)\,dz,\\
+    G_{t,s_t}^N(u)
+    &=\frac{\displaystyle\sum_i
+    \int_{(s_t-u-\widetilde h_t^{(i)})/\varepsilon_t}^{\infty}
+    g(s_t-\widetilde h_t^{(i)}-\varepsilon_t z)k(z)\,dz}
+    {\displaystyle\sum_i a_{t,i}}.
+\end{aligned}
+\label{eq:kernel-integrals}
+\end{equation}
+If $K$ is continuous and strictly increasing, we can instead use its
+quantile and integrate over a bounded probability interval:
+\[
+    a_{t,i}=\int_0^1
+    g\bigl(s_t-\widetilde h_t^{(i)}-\varepsilon_tQ_k(v)\bigr)\,dv.
+\]
+For the numerator in \eqref{eq:kernel-integrals}, the lower limit in
+this last integral is
+\[
+    K\left(\frac{s_t-u-\widetilde h_t^{(i)}}{\varepsilon_t}\right).
+\]
+The logistic choice makes both $K$ and $Q_k$ explicit. The mixture CDF
+and the updated noise CDF still require numerical inversion; an
+explicit inverse for one kernel does not give an explicit inverse for
+its mixture or for its likelihood-tilted posterior.
+
+A negative-log Gamma kernel can simplify the observation update by
+conjugacy, but this alone does not prove a smaller approximation error.
+We do not claim a statistical advantage for that kernel here. The
+abstract estimates above allow other kernels once their moments and
+$c_k$ are specified.
+
+\subsection{Numerical Implementation and Pseudocode}
+
+We store the current forecast centers, scale, observation $s_t$, and
+component normalizers in \eqref{eq:kernel-retained-components}.
+Together with the fixed kernel, these specify the entire represented
+posterior density. We do not need to store all previous paths.
+At the next step we sample the previous represented posterior using
+its stored noise CDF, propagate those values through the state equation,
+and construct the next kernel forecast.
+
+For the integrals, we may use adaptive one-dimensional quadrature in
+$z$ or in $v\in(0,1)$. Endpoint values of $Q_k$ should not be evaluated
+directly. For small likelihood values we work with
+\[
+    \log g(u)=-\frac12\log(2\pi)+\frac u2-\frac{e^u}{2}
+\]
+and a common logarithmic rescaling to avoid underflow. A rescaling must
+be applied consistently to the numerator and denominator of the CDF.
+For the logistic density, a stable expression is
+\[
+    \log k(z)=-|z|-2\log(1+e^{-|z|}).
+\]
+
+To evaluate the generalized inverse at $v\in(0,1)$, find a bracket
+$u_-<u_+$ with $G(u_-)<v<G(u_+)$ by expanding the interval, then solve
+$G(u)=v$ by bisection or a safeguarded root method. Positivity of the
+logistic kernel and $g$ makes $G$ continuous and strictly increasing.
+If an integral is truncated, its omitted mass must be controlled;
+renormalization alone does not bound the truncation error. We record
+quadrature tolerance, inversion residuals, and any bracket failures.
+An inversion residual alone is not automatically a bound in state
+space, since the CDF derivative may be small in the tails.
+
+\begin{algorithm}[H]
+\caption{Kernel-Regularized Noise-Transport Filtering}
+\label{alg:kernel-filter}
+\begin{algorithmic}[1]
+\Require Returns $r_{1:T}$ with $r_t\ne\mu_r$; known SV parameters;
+particle count $N$; kernel $k$; scales $\varepsilon_{1:T}$;
+initial distribution $\widehat\pi_0$; quadrature and inversion tolerances.
+\For{$t=1,\ldots,T$}
+    \For{$i=1,\ldots,N$}
+        \State Draw $x_{t-1}^{(i)}$ independently from the retained
+        $\widehat\pi_{t-1}$.
+        \State Draw a fresh independent $z_{1,t}^{(i)}\sim\mathcal N(0,1)$.
+        \State $\widetilde h_t^{(i)}\gets
+        \mu_h+\phi(x_{t-1}^{(i)}-\mu_h)+qz_{1,t}^{(i)}$
+    \EndFor
+    \State Define $p_t^{f,N}$ from the centers and $k_{\varepsilon_t}$.
+    \State $s_t\gets\log(r_t-\mu_r)^2$
+    \State Compute $a_{t,i}$ and $c_t^N$ by \eqref{eq:kernel-integrals}.
+    \State Retain $\widehat\pi_t$ by the density
+    $g(s_t-h)p_t^{f,N}(h)/c_t^N$.
+    \State Define $G_{t,s_t}^N$ using \eqref{eq:kernel-noise-cdf}.
+    \State Store the centers, scale, $s_t$, normalizers, and numerical diagnostics.
+\EndFor
+\State \Return The retained filtering representations or chosen summaries.
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+\caption{Sampling a Retained Posterior by Noise Transport}
+\label{alg:kernel-sampling}
+\begin{algorithmic}[1]
+\Require A retained posterior with observation $s$ and noise CDF $G_s$;
+sample count $M$; numerical tolerances.
+\For{$j=1,\ldots,M$}
+    \State Draw a fresh $v_j\sim U(0,1)$.
+    \State Bracket and numerically solve $G_s(u_j)=v_j$.
+    \State $h^{(j)}\gets s-u_j$
+\EndFor
+\State \Return $(h^{(j)})_{j=1}^M$
+\end{algorithmic}
+\end{algorithm}
+
+The sampling algorithm gives independent draws from the represented
+posterior when inversion is exact. For $t=1$, the initial distribution
+is sampled directly. For later steps, use
+Algorithm~\ref{alg:kernel-sampling} with the previous stored observation.
+Keeping only the current representation uses $O(N)$ storage, plus any
+quadrature grid or temporary samples. A grid of $M$ values can be
+processed using $O(N+M)$ storage rather than an $N\times M$ matrix.
+Each evaluation of a mixture density costs $O(N)$, while posterior CDF
+and inverse evaluations are more expensive because they involve
+integration and repeated evaluations. Retaining the kernel parameters
+does not make those operations constant-time.
+
+\subsection{Rolling Forecasts and Evaluation}
+
+At time $t$, after using only $r_{1:t}$, draw from the retained filter
+and propagate the original state equation $k$ times without assimilating
+future observations. For each final state realization $h_{t+k}^{(j)}$,
+generate a return forecast
+\[
+    r_{t+k}^{f,(j)}=\mu_r+e^{h_{t+k}^{(j)}/2}z_{2,t+k}^{(j)},
+\]
+with fresh independent standard normal realizations. The forecast
+variance estimate is $M^{-1}\sum_j e^{h_{t+k}^{(j)}}$, and the return
+forecast distribution gives its quantiles. If loss is $-R_{t+k}$,
+a lower return quantile at level $\alpha$ gives the loss VaR at level
+$1-\alpha$ by changing its sign.
+
+The project brief asks for rolling 1-step to $k$-step volatility or VaR
+forecasts, forecast accuracy measured by RMSE and CRPS, the effect of
+ensemble size, filter stability, and comparison with a baseline such
+as a static AR(1) or persistence forecast. For observed targets $x_t$
+and point forecasts $\widehat x_t$ over a test set $\mathcal T$, use
+\[
+    \operatorname{RMSE}
+    =\left[\frac1{|\mathcal T|}\sum_{t\in\mathcal T}
+    (\widehat x_t-x_t)^2\right]^{1/2}.
+\]
+For a return forecast represented by values $r^{f,(1)},\ldots,r^{f,(M)}$
+and a realized return $r$, the empirical-distribution CRPS is
+\[
+    \operatorname{CRPS}
+    =\frac1M\sum_j|r^{f,(j)}-r|
+    -\frac1{2M^2}\sum_{j,l}|r^{f,(j)}-r^{f,(l)}|.
+\]
+Latent-volatility RMSE is directly available in simulations. In real
+data, latent volatility is unobserved; a realized-volatility measure or
+squared-return proxy must be named explicitly. Also, with fixed
+$\mu_r$, all methods have the same model return mean $\mu_r$, so return
+mean RMSE alone does not assess their volatility forecasts. Return
+CRPS evaluates the predictive distribution and is more informative for
+that comparison. VaR exceedance frequencies can be reported as an
+additional diagnostic, not as a substitute for the requested scores.
+
+The state-distribution $W_1$ bound controls expectations of Lipschitz
+functions. It does not by itself bound variance forecast errors for
+the unbounded function $e^h$; that requires additional tail or
+exponential-moment control.
+
+We use the same rolling origins and test observations for all methods,
+and choose kernel scales and other tuning parameters without looking
+at the test outcomes. Numerical checks include normalization of the
+posterior, CDF monotonicity and endpoints, convergence as tolerances
+are reduced, and repeated runs for Monte Carlo variability. These are
+implementation and evaluation plans; no numerical performance or
+uniform-in-time convergence result is claimed in this draft. The
+regularized method is an additional comparison and does not replace
+the project's required EnKF implementation.
