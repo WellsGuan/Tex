@@ -1,0 +1,15 @@
+{
+  "series": "DEXUSUK",
+  "description": "U.S. dollars per one U.K. pound sterling; daily noon buying rate in New York",
+  "source": "Board of Governors of the Federal Reserve System (US), via FRED",
+  "series_url": "https://fred.stlouisfed.org/series/DEXUSUK",
+  "download_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DEXUSUK",
+  "download_date": "2026-11-30",
+  "first_date": "1971-01-04",
+  "last_date": "2026-11-23",
+  "raw_rows": 14581,
+  "valid_prices": 14015,
+  "missing_prices": 566,
+  "sha256": "7a17529ba4c51acce2ec55fc8e8d12509dc1b39a18c6b0dadb8be609b8b73de8",
+  "raw_file_modified": false
+}

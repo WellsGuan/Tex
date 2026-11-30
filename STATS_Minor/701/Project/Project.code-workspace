@@ -1,0 +1,112 @@
+{
+  "folders": [
+    {
+      "path": "."
+    }
+  ],
+  "settings": {
+    "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
+    "python.analysis.extraPaths": [
+      "./code"
+    ],
+    "latex-workshop.latex.outDir": "%DIR%",
+    "latex-workshop.latex.tools": [
+      {
+        "name": "xelatex-project",
+        "command": "xelatex",
+        "args": [
+          "-synctex=1",
+          "-interaction=nonstopmode",
+          "-file-line-error",
+          "%DOC%"
+        ]
+      },
+      {
+        "name": "bibtex-project",
+        "command": "bibtex",
+        "args": [
+          "%DOCFILE%"
+        ]
+      }
+    ],
+    "latex-workshop.latex.recipes": [
+      {
+        "name": "Project: XeLaTeX + BibTeX",
+        "tools": [
+          "xelatex-project",
+          "bibtex-project",
+          "xelatex-project",
+          "xelatex-project"
+        ]
+      }
+    ]
+  },
+  "launch": {
+    "version": "0.2.0",
+    "configurations": [
+      {
+        "name": "Project: simulation setup",
+        "type": "debugpy",
+        "request": "launch",
+        "program": "${workspaceFolder}/code/main.py",
+        "args": [
+          "--task",
+          "setup"
+        ],
+        "cwd": "${workspaceFolder}",
+        "console": "integratedTerminal"
+      },
+      {
+        "name": "Project: prepare FRED data",
+        "type": "debugpy",
+        "request": "launch",
+        "program": "${workspaceFolder}/code/main.py",
+        "args": [
+          "--task",
+          "data"
+        ],
+        "cwd": "${workspaceFolder}",
+        "console": "integratedTerminal"
+      }
+    ]
+  },
+  "tasks": {
+    "version": "2.0.0",
+    "tasks": [
+      {
+        "label": "Project: simulation setup",
+        "type": "process",
+        "command": "${command:python.interpreterPath}",
+        "args": [
+          "${workspaceFolder}/code/main.py",
+          "--task",
+          "setup"
+        ],
+        "options": {
+          "cwd": "${workspaceFolder}",
+          "env": {
+            "MPLBACKEND": "Agg"
+          }
+        },
+        "problemMatcher": []
+      },
+      {
+        "label": "Project: prepare FRED data",
+        "type": "process",
+        "command": "${command:python.interpreterPath}",
+        "args": [
+          "${workspaceFolder}/code/main.py",
+          "--task",
+          "data"
+        ],
+        "options": {
+          "cwd": "${workspaceFolder}",
+          "env": {
+            "MPLBACKEND": "Agg"
+          }
+        },
+        "problemMatcher": []
+      }
+    ]
+  }
+}
