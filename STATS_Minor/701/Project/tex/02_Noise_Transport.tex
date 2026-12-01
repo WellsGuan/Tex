@@ -145,7 +145,7 @@ The non-gaussian joint distribution update in the previous method is not satifyi
 This part is a realization of the first method mentioned in \cite{durbin2012statespace}. The third method mentioned in the reference coincides with the particle-resampling method mentioned later and we skipped the second one because the method induces an abnormal space-complexity.
 
 \begin{definition}
-    [EnKF for SV with Gaussian Replacement] We consider another state-space equations
+    [EnKF for SV with Gaussian Replacement]\label{def: EnKF-Gaussian-Replace} We consider another state-space equations
     \[
     \begin{aligned}
         H_t &= \mu_h + \phi(H_{t-1}-\mu_h)+qZ_{1,t}, \\
@@ -154,107 +154,107 @@ This part is a realization of the first method mentioned in \cite{durbin2012stat
     \]
     where $Z_{i,t}$ are defined in the same way with \ref{def: sv-model} and
     \[a = -\gamma - \ln2\]
-    for $\gamma$ is the Euler constant.\par
+    for $\gamma$ is the Euler constant. The choice of the constant here can be referred in \ref{append: Log-Chi}.\par
     The observation $s_t$ is defined by $\ln(r_t-\mu_r)^2$.
 \end{definition}
 
-
-\emph{Remark on the noise mean}. Put $V=\pi^2/2$. In the preceding
-display, the observation noise $\sqrt V(Z_{2,t}+a)$ has mean
-$\sqrt V a$ and variance $V$. The same-mean and same-variance
-replacement of $\log Z_{2,t}^2$ instead has the form
-\[
-    a+\sqrt V Z_{2,t},\qquad a=-\gamma-\log2.
-\]
-To distinguish these conventions, write the Gaussian replacement model as
-\begin{equation}
-\begin{aligned}
-    H_t&=\mu_h+\phi(H_{t-1}-\mu_h)+qZ_{1,t},\\
-    S_t&=H_t+b_G+\sqrt V Z_{2,t}.
-\end{aligned}
-\label{eq:gaussian-replacement-model}
-\end{equation}
-We use $b_G=a$ below to reproduce the same-moment transformation method
-in Section 14.5.1 of \cite{durbin2012statespace}. The same recursions
-also apply to the preceding displayed model by taking $b_G=\sqrt V a$.
-The original displayed equation is kept as written.
-
-The model \eqref{eq:gaussian-replacement-model} is a new observation
-model, rather than the original SV model. The actual observations remain
-\[
-    s_t=\log(r_t-\mu_r)^2,\qquad r_t\ne\mu_r.
-\]
-Uppercase letters denote random variables and lowercase letters denote
-observed or computed values. The new Gaussian noise replaces the
-non-Gaussian log-squared normal noise; it is not added to the transformed
-observation a second time.
-
-\begin{definition}[Gaussian Filtering for the Replacement Model]
-\label{def:gaussian-replacement-filter}
-Fix the parameters and take
-\[
-    H_0\sim\mathcal N(m_0,P_0),\qquad
-    m_0=\mu_h,\quad P_0=\frac{q^2}{1-\phi^2},
-\]
-independently of all noises. All conditional distributions in this
-definition refer to the replacement model
-\eqref{eq:gaussian-replacement-model}. Suppose that
-\[
-    H_{t-1}\mid S_{1:t-1}=s_{1:t-1}
-    \sim\mathcal N(m_{t-1},P_{t-1}).
-\]
-The state equation gives
+\begin{proposition}[Gaussian Filtering for the Replacement Model]
+\label{prop:gaussian-replacement-filter}
+Consider the Gaussian replacement model
 \[
 \begin{aligned}
-    H_t\mid S_{1:t-1}=s_{1:t-1}
-    &\sim\mathcal N(a_t,P_t^-),\\
-    a_t&=\mu_h+\phi(m_{t-1}-\mu_h),\qquad
-    P_t^-=\phi^2P_{t-1}+q^2.
+H_t&=\mu_h+\phi(H_{t-1}-\mu_h)+qZ_{1,t},\\
+S_t&=H_t+a+\sqrt{V}Z_{2,t},
 \end{aligned}
+\qquad
+a=-\gamma-\log 2,\quad V=\frac{\pi^2}{2},
 \]
-Then the conditional joint distribution of $(H_t,S_t)$ is Gaussian,
-with mean $(a_t,a_t+b_G)^\top$ and covariance
+where the $Z_{i,t}$ are mutually independent standard normal
+random variables. Suppose
 \[
-    \begin{pmatrix}
-        P_t^- & P_t^-\\
-        P_t^- & P_t^-+V
-    \end{pmatrix}.
+H_0\sim\mathcal N(m_0,P_0),
+\qquad
+m_0=\mu_h,\quad P_0=\frac{q^2}{1-\phi^2},
 \]
-By Proposition~\ref{prop: gaussian-posterior-update}, after observing
-$s_t$ we obtain
-\begin{equation}
+independently of all noises, with $|\phi|<1$ and $q>0$.
+
+Then, for every $t\geq1$,
+\[
+(H_t\mid S_1=s_1,\cdots,S_t=  s_ts)\sim\mathcal N(m_t,P_t),
+\]
+where the filtering means and variances satisfy
+\[
 \begin{aligned}
-    v_t&=s_t-a_t-b_G, & F_t&=P_t^-+V,\\
-    K_t&=P_t^-/F_t, & m_t&=a_t+K_tv_t,\\
-    &&P_t&=(1-K_t)P_t^-.
+a_t&=\mu_h+\phi(m_{t-1}-\mu_h),\\
+P_t^-&=\phi^2P_{t-1}+q^2,\\
+F_t&=P_t^-+V,\\
+K_t&=\frac{P_t^-}{F_t},\\
+m_t&=a_t+K_t(s_t-a_t-a),\\
+P_t&=(1-K_t)P_t^-.
 \end{aligned}
-\label{eq:gaussian-replacement-recursion}
-\end{equation}
-Thus the filtering distribution in the replacement model is
-\[
-    H_t\mid S_{1:t}=s_{1:t}\sim\mathcal N(m_t,P_t).
 \]
-\end{definition}
+\end{proposition}
 
-We know that the initial distribution is Gaussian. The prediction and
-observation update in the definition preserve Gaussianity, and hence
-induction gives the recursion for every $t$. A Gaussian transition
-$H_t\mid H_{t-1}$ alone would not give this conclusion for an arbitrary
-non-Gaussian initial filtering distribution.
-
-This method stores a mean and variance rather than requiring a particle
-ensemble. To express the same update using our ensemble notation, take
-forecast realizations $\widetilde h_t^{(i)}$ and independent new normal
-realizations $z_{2,t}^{(i)}$, and define
+\begin{proof}
+We proceed by induction. The initial distribution is Gaussian.
+Suppose
 \[
-    s_t^{f,(i)}=\widetilde h_t^{(i)}+b_G+\sqrt V z_{2,t}^{(i)},\qquad
-    h_t^{(i)}=\widetilde h_t^{(i)}+K_t(s_t-s_t^{f,(i)}).
+(H_{t-1}\mid S_{1}=s_{1},\cdots,S_{t-1}=s_{t-1})
+\sim\mathcal N(m_{t-1},P_{t-1}).
 \]
-With an exact Gaussian forecast law and the population gain $K_t$, the
-updated random variable has the replacement-model posterior law.
-The finite empirical measure of the updated realizations is still a
-sample approximation. For reproducing the textbook Gaussian recursion,
-we use the analytic mean and variance directly.
+By the state equation and independence of the new state noise,
+\[
+(H_t\mid S_{1}=s_{1},\cdots,S_{t-1}=s_{t-1})
+\sim\mathcal N(a_t,P_t^-),
+\]
+where
+\[
+a_t=\mu_h+\phi(m_{t-1}-\mu_h),
+\qquad
+P_t^-=\phi^2P_{t-1}+q^2.
+\]
+Since $S_t=H_t+a+\sqrt V Z_{2,t}$ and $Z_{2,t}$ is independent
+of the state and past observations, the conditional joint law is
+\[
+\left(\begin{pmatrix}
+H_t\\
+S_t
+\end{pmatrix}
+\Bigm| S_{1}=s_{1},\cdots,S_{t-1}=s_{t-1}\right)
+\sim
+\mathcal N_2\left(
+\begin{pmatrix}
+a_t\\
+a_t+a
+\end{pmatrix},
+\begin{pmatrix}
+P_t^-&P_t^-\\
+P_t^-&P_t^-+V
+\end{pmatrix}
+\right).
+\]
+The Gaussian conditioning formula therefore gives
+\[
+(H_t\mid S_{1}=s_{1},\cdots,S_{t}=s_{t})
+\sim\mathcal N(m_t,P_t),
+\]
+with
+\[
+\begin{aligned}
+m_t
+&=a_t+\frac{P_t^-}{P_t^-+V}(s_t-a_t-a),\\
+P_t
+&=P_t^--\frac{(P_t^-)^2}{P_t^-+V}.
+\end{aligned}
+\]
+Defining $F_t=P_t^-+V$ and $K_t=P_t^-/F_t$ yields
+\[
+m_t=a_t+K_t(s_t-a_t-a),
+\qquad
+P_t=(1-K_t)P_t^-.
+\]
+This completes the induction.
+\end{proof}
 
 \begin{algorithm}[htbp]
 \caption{Gaussian Replacement Filtering for the SV Observations}
@@ -278,81 +278,137 @@ $(\mu_r,\mu_h,\phi,q)$ with $|\phi|<1$, $q>0$.
 \end{algorithmic}
 \end{algorithm}
 
-\emph{Remark}. When $b_G=a$ and the parameters and initial moments are
-correct, the same mean recursion also gives the best affine predictor
-for the original transformed SV model, since its first two moment
-structures agree with those of the replacement model. This does not
-identify the original posterior with the Gaussian replacement posterior.
-Zeros caused by rounded returns require a stated data treatment; taking
-the logarithm of zero is not defined.
-
 \begin{proposition}[Likelihood Recursion under the Gaussian Replacement Model]
 \label{prop:gaussian-replacement-likelihood}
-Keep $\mu_r,b_G,V$ fixed and let $\vartheta=(\mu_h,\phi,q)$ be unknown.
-For each fixed parameter candidate, run
-\eqref{eq:gaussian-replacement-recursion} with that candidate's
-stationary initialization. Write its outputs as
-$a_t(\vartheta)$, $P_t^-(\vartheta)$,
-$v_t(\vartheta)$, and $F_t(\vartheta)$.
-The likelihood of the observed transformed values $s_{1:t}$ in the
-replacement model is
+Consider the Gaussian replacement model in
+Proposition~\ref{prop:gaussian-replacement-filter}.
+Keep $\mu_r$ fixed, set
 \[
-    L_t^G(\vartheta;s_{1:t})
-    =\prod_{k=1}^t
-    \varphi\bigl(s_k;a_k(\vartheta)+b_G,F_k(\vartheta)\bigr),
+a=-\gamma-\log 2,\qquad V=\frac{\pi^2}{2},
 \]
-where $\varphi(x;m,v)$ is the $\mathcal N(m,v)$ density. Its logarithm
-satisfies the online evaluation formula
-\begin{equation}
+and let $\vartheta=(\mu_h,\phi,q)$ be unknown, with
+\[
+\vartheta\in\Theta
+=\mathbb R\times(-1,1)\times(0,\infty).
+\]
+For each fixed candidate $\vartheta$, initialize
+\[
+m_0(\vartheta)=\mu_h,
+\qquad
+P_0(\vartheta)=\frac{q^2}{1-\phi^2},
+\]
+and run the filtering recursion in
+Proposition~\ref{prop:gaussian-replacement-filter}.
+Denote its predictive means and variances by
+$a_t(\vartheta)$ and $P_t^-(\vartheta)$, and define
+\[
+v_t(\vartheta)=s_t-a_t(\vartheta)-a,
+\qquad
+F_t(\vartheta)=P_t^-(\vartheta)+V.
+\]
+
+Then the likelihood of $s_{1:t}$ under the replacement model is
+\[
+L_t^G(\vartheta;s_{1:t})
+=
+\prod_{k=1}^t
+\varphi\bigl(s_k;a_k(\vartheta)+a,F_k(\vartheta)\bigr),
+\]
+where
+\[
+\varphi(x;m,v)
+=
+\frac{1}{\sqrt{2\pi v}}
+\exp\left(-\frac{(x-m)^2}{2v}\right).
+\]
+Its logarithm satisfies
+\[
 \begin{aligned}
-    \ell_0^G(\vartheta)&=0,\\
-    \ell_t^G(\vartheta)
-    &=\ell_{t-1}^G(\vartheta)
-    -\frac12\left[
-    \log(2\pi)+\log F_t(\vartheta)
-    +\frac{v_t(\vartheta)^2}{F_t(\vartheta)}\right].
+\ell_0^G(\vartheta)&=0,\\
+\ell_t^G(\vartheta)
+&=\ell_{t-1}^G(\vartheta)
+-\frac12\left[
+\log(2\pi)+\log F_t(\vartheta)
++\frac{v_t(\vartheta)^2}{F_t(\vartheta)}
+\right].
 \end{aligned}
-\label{eq:gaussian-replacement-likelihood}
-\end{equation}
-For a fixed finite candidate set
-$\Theta_J=\{\vartheta_1,\ldots,\vartheta_J\}$, we may update
-\[
-    \widehat\vartheta_t\in
-    \underset{\vartheta\in\Theta_J}{\operatorname{argmax}}
-    \ell_t^G(\vartheta)
 \]
-as observations arrive by retaining one filter and one cumulative
-loglikelihood per candidate.
+
+In particular, for a fixed finite candidate set
+\[
+\Theta_J=\{\vartheta_1,\ldots,\vartheta_J\}\subset\Theta,
+\]
+the grid-constrained maximum likelihood estimate
+\[
+\widehat\vartheta_t\in
+\operatorname*{arg\,max}_{\vartheta\in\Theta_J}
+\ell_t^G(\vartheta)
+\]
+can be updated as observations arrive by maintaining a separate
+filter and cumulative log-likelihood for every candidate.
+
+These statements concern likelihood evaluation and maximization
+under the Gaussian replacement model. They do not, by themselves,
+establish consistency for the original SV parameters or define a
+posterior distribution over parameters.
 \end{proposition}
 
 \begin{proof}
-Under each fixed candidate in the replacement model, the prediction
-and independent Gaussian observation noise give
+Fix $\vartheta\in\Theta$. By
+Proposition~\ref{prop:gaussian-replacement-filter},
 \[
-    S_t\mid S_{1:t-1}=s_{1:t-1}
-    \sim\mathcal N(a_t(\vartheta)+b_G,F_t(\vartheta)).
+H_t\mid S_{1:t-1}=s_{1:t-1}
+\sim
+\mathcal N\bigl(a_t(\vartheta),P_t^-(\vartheta)\bigr).
 \]
-The chain rule for the joint density gives the product formula.
-Taking logarithms gives the recursion. Evaluating it separately at
-every fixed candidate and comparing the accumulated values gives the
-stated maximizer over $\Theta_J$.
+The observation equation
+\[
+S_t=H_t+a+\sqrt V Z_{2,t}
+\]
+and independence of the new observation noise imply
+\[
+S_t\mid S_{1:t-1}=s_{1:t-1}
+\sim
+\mathcal N\bigl(a_t(\vartheta)+a,F_t(\vartheta)\bigr).
+\]
+Consequently, the chain rule for joint densities gives
+\[
+\begin{aligned}
+L_t^G(\vartheta;s_{1:t})
+&=\prod_{k=1}^t
+p_\vartheta(s_k\mid s_{1:k-1})\\
+&=\prod_{k=1}^t
+\varphi\bigl(s_k;a_k(\vartheta)+a,F_k(\vartheta)\bigr).
+\end{aligned}
+\]
+Here $s_{1:0}$ denotes the empty observation history.
+Taking logarithms and using
+\[
+s_t-a_t(\vartheta)-a=v_t(\vartheta)
+\]
+yields the stated recursion.
+
+For a finite candidate set, each candidate retains its own
+filtering mean, filtering variance, and cumulative log-likelihood.
+Thus all candidate likelihoods can be evaluated recursively, and
+their maximum is attained because the set is finite. The selected
+candidate's state is not substituted into the other candidate
+filters.
+
+The grid restricts the parameter search but does not modify the
+state or observation equations. On a continuous parameter space,
+the same likelihood formula applies, although evaluating a new
+candidate generally requires rerunning the filter through the
+observed history. Changing the parameters of a single running
+filter does not generally evaluate the fixed-parameter likelihood.
+
+Finally, the predictive densities used above are those of the
+Gaussian replacement model, not the original non-Gaussian SV
+observation model. The recursion is an evaluation identity and
+contains no asymptotic consistency assertion. Maximizing a
+likelihood selects parameter values; it does not construct a
+posterior distribution over them.
 \end{proof}
-
-This likelihood belongs to the new Gaussian observation model, not to
-the original SV observation model. The proposition proves recursive
-likelihood evaluation and parameter selection, not consistency for the
-original parameters. Such a conclusion requires identification and
-suitable convergence assumptions. Also, a parameter estimate is not
-a posterior distribution over parameters.
-
-The finite grid is a numerical restriction on parameter estimation,
-not another change to the state or observation equations. For a
-continuous parameter set, the same expression defines its likelihood,
-but evaluating it at a new candidate generally requires rerunning the
-filter over the past data. Simply changing the parameters in a single
-running filter does not evaluate the full fixed-parameter likelihood.
-In the finite-grid procedure below, candidate filters remain separate;
-we do not feed the selected candidate's state into the other filters.
 
 \begin{algorithm}[H]
 \caption{Online Parameter Selection for the Gaussian Replacement Model}

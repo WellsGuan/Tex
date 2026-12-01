@@ -1,0 +1,88 @@
+\appendix
+
+\section{Probability Theory}
+
+\subsection{}
+
+\begin{proposition}
+    [Mean and Variance of Log Chi Square]\label{append: Log-Chi} 
+    Let $Z\sim\mathcal N(0,1)$ and $\eta=\log(Z^2)$. Then
+\[
+E\eta=-\gamma-\log 2,
+\qquad
+\operatorname{Var}(\eta)=\frac{\pi^2}{2},
+\]
+where $\gamma$ is the Euler constant.
+\end{proposition}
+
+\begin{proof}
+Since $Z^2\sim\chi_1^2$, its density is
+\[
+f_{Z^2}(x)
+=\frac{x^{-1/2}e^{-x/2}}{2^{1/2}\Gamma(1/2)},
+\qquad x>0.
+\]
+For $s>-1/2$, the moment-generating function of $\eta$ is
+\[
+\begin{aligned}
+M_\eta(s)
+&=E[e^{s\eta}]
+=E[(Z^2)^s]\\
+&=\frac{1}{2^{1/2}\Gamma(1/2)}
+  \int_0^\infty x^{s-1/2}e^{-x/2}\,dx\\
+&=2^s\frac{\Gamma(s+1/2)}{\Gamma(1/2)}.
+\end{aligned}
+\]
+Thus its cumulant-generating function is
+\[
+K_\eta(s)
+=s\log 2+\log\Gamma(s+1/2)-\log\Gamma(1/2).
+\]
+Writing
+\[
+\psi(x)=\frac{d}{dx}\log\Gamma(x),
+\qquad
+\psi_1(x)=\psi'(x),
+\]
+we obtain
+\[
+E\eta=K_\eta'(0)=\log 2+\psi(1/2),
+\qquad
+\operatorname{Var}(\eta)=K_\eta''(0)=\psi_1(1/2).
+\]
+
+To evaluate these constants, differentiate the logarithm of
+the Gamma duplication formula
+\[
+\Gamma(x)\Gamma(x+1/2)
+=2^{1-2x}\sqrt{\pi}\,\Gamma(2x).
+\]
+This gives
+\[
+\psi(x)+\psi(x+1/2)
+=-2\log 2+2\psi(2x),
+\]
+and
+\[
+\psi_1(x)+\psi_1(x+1/2)=4\psi_1(2x).
+\]
+Setting $x=1/2$ and using
+\[
+\psi(1)=-\gamma,
+\qquad
+\psi_1(1)=\sum_{n=1}^\infty\frac1{n^2}
+=\frac{\pi^2}{6},
+\]
+yields
+\[
+\psi(1/2)=-\gamma-2\log 2,
+\qquad
+\psi_1(1/2)=3\psi_1(1)=\frac{\pi^2}{2}.
+\]
+Consequently,
+\[
+E[\log(Z^2)]=-\gamma-\log 2,
+\qquad
+\operatorname{Var}(\log(Z^2))=\frac{\pi^2}{2}.
+\]
+\end{proof}
