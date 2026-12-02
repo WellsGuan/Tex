@@ -451,3 +451,90 @@ sampling variability alongside the original prediction scores.
 
 \subsection{Discussion}
 \label{sec:discussion}
+
+The results partly agree with the expectations stated above. Larger
+ensembles generally give better predictions, while the remaining gain
+is small once the ensemble contains many particles. The kernel method
+also becomes close to discrete resampling at large $M$. However, the
+expected advantage of smoothing for small ensembles is only partly
+observed. The kernel improves the score at $M=1$ in both data sets,
+but it is not consistently better at $M=5$ or $M=10$. For example,
+Table~\ref{tab:seed-summary} gives real-data mean scores of $0.62474$
+for resampling and $0.62476$ for the kernel at $M=512$. These results
+do not establish a consistent predictive advantage for the chosen
+kernel.
+
+The performance of resampling relative to the affine update has a
+reasonable explanation. Given an empirical forecast distribution,
+resampling uses its exact Bayes weights to generate the updated
+particles. The affine correction instead uses sample covariances,
+and it generally does not reproduce the posterior when the joint
+state and observation law is non-Gaussian. Thus resampling retains
+posterior information that the affine correction may miss. This is
+exact conditioning relative to the represented forecast, rather than
+exact recovery of the true filter. The finite forecast ensemble and
+the subsequent random resampling still introduce approximation
+errors.
+
+For fixed model parameters, let $\mu_t^f$ denote the predictive law
+of $H_t$ given $R_{1:t-1}=r_{1:t-1}$, and put
+$y_t=\log(r_t-\mu_r)^2$. The target conditional law has the Bayes
+representation
+\[
+    \pi_t(dh)
+    =P(H_t\in dh\mid R_{1:t}=r_{1:t})
+    =\frac{g(y_t-h)\mu_t^f(dh)}
+    {\int g(y_t-u)\mu_t^f(du)}.
+\]
+This gives an explicit integral expression, but it does not generally
+give a closed-form posterior CDF or inverse. In particular, the
+logistic kernel has an explicit quantile function, while the posterior
+formed from its mixture and the observation likelihood still requires
+numerical integration and inversion.
+
+Numerical inversion is therefore one possible source of error in the
+kernel method. When its gain over resampling is already small,
+integration and inverse-CDF errors may affect which method has the
+smaller score. Random sampling and the bandwidth choice also affect
+the comparison. We did not separately vary the numerical precision
+in the prediction experiments, and hence we cannot attribute a worse
+score at a particular ensemble size to numerical inversion alone.
+The experiment uses one kernel and one bandwidth rule, so it does not
+settle whether a different kernel or scale would give a clearer
+improvement.
+
+There is also a difference between the theoretical approximation
+criterion and the prediction score. Proposition~\ref{prop:kernel-improvement}
+gives a squared-$W_2$ improvement for the smoothed forecast
+representation under its assumptions. It does not directly imply a
+smaller error after conditioning or a smaller return CRPS. The
+observation likelihood changes the distribution during updating, and
+the final prediction is generated through the SV observation equation.
+The one-step bound in Proposition~\ref{prop:kernel-recursion} describes
+an ideal represented update; additional sampling and numerical errors
+remain in its implementation. Thus an improvement in representing the
+state distribution need not appear as a uniform improvement in the
+reported prediction scores.
+
+For the original SV model with fixed parameters, we also have
+\[
+    \mathbb E(R_{t+k}\mid R_{1:t})=\mu_r,
+    \qquad k\geq1.
+\]
+Updating the latent state therefore mainly changes the predictive
+spread and shape, rather than the conditional mean of future returns.
+This helps explain why AR(1) remains competitive on the real data,
+while the distribution-based SV methods can still give a smaller
+CRPS. A useful volatility update need not give a large improvement
+in predicting the direction of returns.
+
+Overall, the project partly achieves its aim of improving a
+point-mass representation by combining particles with a smoothing
+kernel. The kernel can update even a single particle, and it gives
+competitive predictions for larger ensembles, but its advantage over
+resampling is not uniform. A further choice of kernel should consider
+both how well it represents the forecast distribution and how its
+product with the likelihood can be integrated and inverted. The
+simplicity of the kernel quantile alone is not enough. Better kernel
+and bandwidth choices, together with control of numerical error,
+remain possible ways to improve this approach.
