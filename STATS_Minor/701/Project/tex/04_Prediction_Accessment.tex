@@ -108,15 +108,13 @@ Then
 \end{aligned}
 \]
 Consequently, the population moments determine
-\begin{equation}
+\begin{equation*}
 \begin{aligned}
-    \mu_h&=\mathbb E S_t-a,\\
-    v_H&=\operatorname{Var}(S_t)-V,\\
-    \phi&=\frac{\operatorname{Cov}(S_t,S_{t-1})}{v_H},\\
-    q&=\sqrt{(1-\phi^2)v_H}.
+    \mu_h&=\mathbb E S_t-a, \qquad v_H=\operatorname{Var}(S_t)-V,\\
+    \phi&=\frac{\operatorname{Cov}(S_t,S_{t-1})}{v_H},\qquad q=\sqrt{(1-\phi^2)v_H}.
 \end{aligned}
 \label{eq:assessment-initial-moments}
-\end{equation}
+\end{equation*}
 \end{proposition}
 
 \begin{proof}
@@ -140,38 +138,27 @@ For the observed initial sample, set
     s_t=\log(r_t-\widehat\mu_r)^2,\qquad
     \overline s=\frac1n\sum_{t=1}^n s_t.
 \]
-The transformed values are computed from the returns, not additional
-observations. They require $r_t\ne\widehat\mu_r$; an exact zero must be
-reported and handled before applying this initialization, rather than
-silently taking its logarithm. Define
+and define
 \[
     \widehat c_0=\frac1n\sum_{t=1}^n(s_t-\overline s)^2,
     \qquad
     \widehat c_1=\frac1n\sum_{t=2}^n
     (s_t-\overline s)(s_{t-1}-\overline s).
 \]
-We replace the population moments in
-\eqref{eq:assessment-initial-moments} by these sample moments.
 A finite sample can give $\widehat c_0\le V$ or a persistence estimate
-outside $(-1,1)$. To obtain admissible initial values, fix a small
+outside $(-1,1)$. To obtain a valid initial values, fix a small
 variance floor $v_{\min}>0$ and $0<\delta<1$, and set
-\begin{equation}
+\begin{equation*}
 \begin{aligned}
-    \widehat\mu_h&=\overline s-a,\\
-    \widehat v_H&=\max\{\widehat c_0-V,v_{\min}\},\\
+    \widehat\mu_h&=\overline s-a,\qquad
+    \widehat v_H=\max\{\widehat c_0-V,v_{\min}\},\\
     \widehat\phi&=\operatorname{clip}
-    \left(\frac{\widehat c_1}{\widehat v_H},-1+\delta,1-\delta\right),\\
-    \widehat q&=\sqrt{(1-\widehat\phi^2)\widehat v_H}.
+    \left(\frac{\widehat c_1}{\widehat v_H},-1+\delta,1-\delta\right),\qquad
+    \widehat q=\sqrt{(1-\widehat\phi^2)\widehat v_H}.
 \end{aligned}
 \label{eq:assessment-parameter-initialization}
-\end{equation}
-Here $\operatorname{clip}(x,l,u)=\min\{u,\max\{l,x\}\}$.
-The floor and clipping are numerical choices, not extra SV parameters;
-we record their values and whether either correction was used.
-The population identities use the true $\mu_r$, whereas $s_t$ uses
-$\widehat\mu_r$. Thus these formulas provide a sample-based
-initialization, not an exact recovery of the parameters from a finite
-sample. No Gaussian replacement of $\xi_t$ is made in this step.
+\end{equation*}
+We define $\operatorname{clip}(x,l,u)=\min\{u,\max\{l,x\}\}$.
 
 To start each original-model filter, use the initialized stationary law
 \[
@@ -216,14 +203,8 @@ variance floor $v_{\min}>0$; persistence margin $0<\delta<1$.
 
 We use CRPS as the main prediction score. The project already has an
 empirical-ensemble CRPS function, so it can be used without estimating
-unobserved volatility. RMSE is simpler for point forecasts, but the
-original SV models with fixed $\mu_r$ have the same return mean and
-may differ mainly in their predictive spread. Return mean RMSE alone
-would not measure that difference. We leave the choice of filter
-stability diagnostics for a later discussion.
-
-At each origin $t\ge T_{\mathrm{train}}$, a forecast uses only
-$r_{1:t}$. For each chosen horizon $k$, draw $M$ return predictions
+unobserved volatility. At each origin $t\ge T_{\mathrm{train}}$, a forecast uses only
+$r_{1},r_2,\cdots,r_t$. For each chosen horizon $k$, draw $M$ return predictions
 $r_{t+k\mid t}^{f,(j)}$ and score them against the later observed
 $r_{t+k}$. No future observations are assimilated along a forecast
 path. For the original-model filters, draw the current latent state
@@ -231,11 +212,11 @@ from the represented filter, propagate the original state equation
 $k$ times, and then use
 \[
     r_{t+k\mid t}^{f,(j)}
-    =\widehat\mu_r+exp(h_{t+k\mid t}^{f,(j)}/2)z_{2,t+k}^{(j)}.
+    =\widehat\mu_r+\exp(h_{t+k\mid t}^{f,(j)}/2)z_{2,t+k}^{(j)}.
 \]
 Fresh state and observation noises are used for every forecast path.
 
-The Gaussian replacement method has a different observation model.
+The Gasussian replacement method has a different observation model.
 For a prediction consistent with that replacement model, generate
 \[
 \begin{aligned}
