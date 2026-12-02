@@ -197,6 +197,43 @@ The finite $p$th moment assumptions ensure that this cost is finite.
 \section{Source Code}
 \label{app:source-code}
 
+\subsection{Project Directory}
+\label{app:project-directory}
+
+The report, experiments, and presentation are kept in the same
+\texttt{Project} directory. The main files and folders are listed below.
+All paths in this table are relative to that directory.
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}p{0.28\textwidth}p{0.67\textwidth}@{}}
+\hline
+Path & Contents \\
+\hline
+\texttt{main.tex} & Main file for this report. \\
+\texttt{tex/} & Chapters, proofs, and the source-code appendix. \\
+\texttt{code/main.py} & Experiment settings and the main prediction comparison. \\
+\texttt{code/algorithms.py} & Ensemble propagation and the three update methods. \\
+\texttt{code/utilities.py} & Data preparation, parameter initialization, AR(1), scoring, and plotting. \\
+\texttt{data/} & The input price series and its source description. \\
+\texttt{results/} & Score tables and forecast viewers; repeated-seed results are in \texttt{seed\_repeats/}. \\
+\texttt{png/} & Figures used in the report. \\
+\texttt{presentation/} & The Beamer source, slides, derived tables and plot data, and the supplied UW Madison theme. \\
+\texttt{tests/} & Checks for the prediction and update functions. \\
+\texttt{requirements.txt} & Python dependencies for the experiments. \\
+\texttt{Project.code-workspace} & Editor settings for working with the report and Python files. \\
+\hline
+\end{tabular}
+\end{center}
+
+The presentation is compiled from \texttt{presentation/main.tex}.
+Its \texttt{README.md} describes the slide files and build commands.
+The presentation's \texttt{prepare\_results.py} reads the saved experiment
+results to form its tables and figures; it does not rerun the filters.
+The three experiment files are included in full in the following
+subsections. The HTML viewer template is not reproduced here.
+
 The following listings reproduce the three Python files used for the
 experiments. Line numbers and visual wrapping are added for reading.
 

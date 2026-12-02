@@ -1,0 +1,208 @@
+\begin{frame}[t]{Experiment Setup and Scoring}
+\small
+\begin{itemize}
+\item Real data: FRED pound--dollar exchange-rate returns.
+\item SV simulation: parameters from the real training sample,
+then refitted on the simulated training sample.
+\item Both series: 14,014 returns, first 80\% for parameter fitting.
+At each origin, update with the observed return and forecast five steps.
+\end{itemize}
+For $B=100$ simulated returns $x_b$ and target $r$, use
+\[
+C=\frac1B\sum_b|x_b-r|-\frac1{2B^2}\sum_{b,c}|x_b-x_c|.
+\]
+Across the valid origin--lead pairs, report
+\[
+S_A=\frac{\sum_{t,a}C_{t,a}^{A}}{\sum_{t,a}C_{t,a}^{\mathrm{random}}}.
+\]
+\source{Smaller is better. The positive-uniform reference has score 1. Source: FRED DEXUSUK and project experiments.}
+\talknote{The real sample covers available quotes from 1971 to November 2026. Remove missing price rows before forming returns. Parameters remain fixed after the initial fit. There are 14,005 valid origin-lead pairs, with fewer targets at longer leads. The random reference uses a training-second-moment scale.}{Project report, Sections 4 and 5. FRED: \url{https://fred.stlouisfed.org/series/DEXUSUK}. Single-run CSVs record counts 2803, 2802, 2801, 2800, 2799.}
+\end{frame}
+
+\begin{frame}[t]{Forecast Examples}
+\small
+One sampled path per method, $N_e=512$, forecast seed 701.
+\methodlegend
+\begin{center}
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1,horizontal sep=1.0cm},
+ resultaxis,xtick={1,2,3,4,5},xlabel={Forecast lead},ylabel={Log return},
+ height=4.5cm,ytick distance=0.01,y tick label style={/pgf/number format/fixed,/pgf/number format/precision=2}]
+\nextgroupplot[title={Real returns}]
+\addplot[affine,dashed] table[x=lead,y=affine,col sep=comma]{data/paths_real.csv};
+\addplot[resampling,dashdotted] table[x=lead,y=resampling,col sep=comma]{data/paths_real.csv};
+\addplot[kernel] table[x=lead,y=kernel,col sep=comma]{data/paths_real.csv};
+\addplot[ar,mark=square*,mark size=1.4pt] table[x=lead,y=ar1,col sep=comma]{data/paths_real.csv};
+\addplot[black,very thick,mark=*,mark size=1.7pt] table[x=lead,y=observed,col sep=comma]{data/paths_real.csv};
+\nextgroupplot[title={SV simulation},ylabel={}]
+\addplot[affine,dashed] table[x=lead,y=affine,col sep=comma]{data/paths_simulation.csv};
+\addplot[resampling,dashdotted] table[x=lead,y=resampling,col sep=comma]{data/paths_simulation.csv};
+\addplot[kernel] table[x=lead,y=kernel,col sep=comma]{data/paths_simulation.csv};
+\addplot[ar,mark=square*,mark size=1.4pt] table[x=lead,y=ar1,col sep=comma]{data/paths_simulation.csv};
+\addplot[black,very thick,mark=*,mark size=1.7pt] table[x=lead,y=observed,col sep=comma]{data/paths_simulation.csv};
+\end{groupplot}
+\end{tikzpicture}
+\end{center}
+\scriptsize Black curves: observed returns. Real origin: 3 February 2017.
+Simulated origin: $t=12637$.
+\source{These paths illustrate draws from predictive distributions. The following scores use all 100 paths per origin.}
+\talknote{The origins match the manuscript's randomly selected windows. A separate fixed random draw picks path 6 for real data and path 20 for simulation among the viewer's 20 retained paths, without checking forecast error. Display values come from its float32 payload; the scoring tables use full-precision original CSVs.}{Project report, Section 5.3. Existing forecast viewers, seed 701, ensemble 512, real origin 11566 and simulated origin 12637. Derived data and source hashes are in data/metadata.json.}
+\end{frame}
+
+\begin{frame}[t]{Forecast Accuracy: Real Data}
+\small
+Forecast seed 701. Pooled relative CRPS over leads 1--5.
+\begin{center}
+\input{data/table_seed701_real}
+\end{center}
+AR(1): $0.63028$\qquad Random reference: $1$.
+\medskip
+\begin{itemize}
+\item Gains over AR(1) are small.
+\item Resampling and the kernel give similar scores at large $N_e$.
+\end{itemize}
+\source{Lower scores are better. Bold entries are the smallest SV score within each row.}
+\talknote{This is one seed, not the mean of the repeated runs. Every method uses the same valid target pairs and 100 simulated returns at each origin and lead.}{Project report, Table: pooled relative CRPS, real-data block. \texttt{\detokenize{../results/prediction_scores.csv}}.}
+\end{frame}
+
+\begin{frame}[t]{Forecast Accuracy: SV Simulation}
+\small
+Forecast seed 701. The simulated data seed remains 1701.
+\begin{center}
+\input{data/table_seed701_simulation}
+\end{center}
+AR(1): $0.62736$\qquad Random reference: $1$.
+\medskip
+\begin{itemize}
+\item SV updates improve on AR(1) in this simulation.
+\item The kernel helps at $N_e=1$, but does not beat resampling at every size.
+\end{itemize}
+\source{Pooled relative CRPS over leads 1--5. Lower scores are better.}
+\talknote{The data series and fitted parameters are fixed. The model-generated series does not establish performance on all assets or all SV parameter settings.}{Project report, Table: pooled relative CRPS, simulated-data block. \texttt{\detokenize{../results/simulated_sv_prediction_scores.csv}}.}
+\end{frame}
+
+\begin{frame}[t]{Across Seeds: Real Data}
+\small
+Five seeds: 701--705. Entries: mean (sample variance $\times10^6$).
+\begin{center}
+\input{data/table_repeated_real}
+\end{center}
+AR(1): $0.63019\ (0.08)$\qquad Random reference: $1$.
+\medskip
+The data and parameters stay fixed. Differences between runs
+come from random sampling.
+\source{The parenthesized numbers are variances, not standard deviations or confidence intervals.}
+\talknote{Each score is first pooled across all valid origin-lead pairs and divided by the random score from that seed. Compute the sample variance with denominator four across the five scores. The chart on the next comparison page instead uses standard deviations as error bars.}{Project report, Section 5.4. \texttt{\detokenize{../results/seed_repeats/pooled_scores.csv}} and \texttt{\detokenize{../results/seed_repeats/score_summary.csv}}.}
+\end{frame}
+
+\begin{frame}[t]{Across Seeds: SV Simulation}
+\small
+Five forecast seeds, with the same simulated series throughout.
+\begin{center}
+\input{data/table_repeated_simulation}
+\end{center}
+AR(1): $0.62683\ (0.30)$\qquad Random reference: $1$.
+\medskip
+Entries show mean (sample variance $\times10^6$).
+No numerical failures were reported in the 210 filtering runs.
+\source{These repetitions assess sampling variability on fixed data.}
+\talknote{The 210 runs include both data sets, three SV updates, seven ensemble sizes, and five seeds. Repeated scores do not by themselves test latent-state accuracy or prove absence of filter divergence.}{Project report, Section 5.4 and repeated-run summary files.}
+\end{frame}
+
+\begin{frame}[t]{Ensemble Size and Forecast Accuracy}
+\small
+Five-seed means. Error bars show one sample standard deviation.
+\methodlegend
+\begin{center}
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1,horizontal sep=1.0cm},ensembleaxis]
+\nextgroupplot[title={Real returns}]
+\addplot+[affine,error bars/.cd,y dir=both,y explicit] table[x=Ne,y=affine,y error=affine_sd,col sep=comma]{data/ensemble_real.csv};
+\addplot+[resampling,error bars/.cd,y dir=both,y explicit] table[x=Ne,y=resampling,y error=resampling_sd,col sep=comma]{data/ensemble_real.csv};
+\addplot+[kernel,error bars/.cd,y dir=both,y explicit] table[x=Ne,y=kernel,y error=kernel_sd,col sep=comma]{data/ensemble_real.csv};
+\addplot[ar] table[x=Ne,y=ar1,col sep=comma]{data/ensemble_real.csv};
+\nextgroupplot[title={SV simulation},ylabel={}]
+\addplot+[affine,error bars/.cd,y dir=both,y explicit] table[x=Ne,y=affine,y error=affine_sd,col sep=comma]{data/ensemble_simulation.csv};
+\addplot+[resampling,error bars/.cd,y dir=both,y explicit] table[x=Ne,y=resampling,y error=resampling_sd,col sep=comma]{data/ensemble_simulation.csv};
+\addplot+[kernel,error bars/.cd,y dir=both,y explicit] table[x=Ne,y=kernel,y error=kernel_sd,col sep=comma]{data/ensemble_simulation.csv};
+\addplot[ar] table[x=Ne,y=ar1,col sep=comma]{data/ensemble_simulation.csv};
+\end{groupplot}
+\end{tikzpicture}
+\end{center}
+\source{The tested sizes are 1, 5, 10, 30, 64, 128, 512. Lower relative CRPS is better.}
+\talknote{Larger ensembles usually improve average score, but seed variability need not decrease at each successive size. These are sample standard deviations, not confidence intervals, and the underlying observations are fixed.}{Repeated-run score summary, with sample variance converted to standard deviation for plotting. Native plot data: data/ensemble\_real.csv and data/ensemble\_simulation.csv.}
+\end{frame}
+
+\begin{frame}[t]{Kernel vs Resampling}
+\small
+Pair the methods within each seed:
+$\Delta S=S_{\mathrm{kernel}}-S_{\mathrm{resampling}}$.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[resultaxis,width=.91\textwidth,height=4.55cm,xmode=log,log basis x=10,
+ xtick={1,5,10,30,64,128,512},xticklabels={1,5,10,30,64,128,512},
+ xlabel={$N_e$},ylabel={Paired score difference},
+ y tick label style={/pgf/number format/fixed,/pgf/number format/precision=3},
+ legend style={font=\scriptsize,draw=none,at={(.5,1.05)},anchor=south,legend columns=2}]
+\addplot+[AffineBlue,mark=*,thick,error bars/.cd,y dir=both,y explicit]
+ table[x=Ne,y=real,y error=real_sd,col sep=comma]{data/kernel_difference.csv};
+\addlegendentry{Real returns}
+\addplot+[KernelTeal,mark=diamond*,thick,error bars/.cd,y dir=both,y explicit]
+ table[x=Ne,y=simulation,y error=simulation_sd,col sep=comma]{data/kernel_difference.csv};
+\addlegendentry{SV simulation}
+\addplot[black!60,dashed,no marks,forget plot] coordinates {(1,0) (512,0)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\source{Negative values favor the kernel. Bars show the sample SD of five paired differences.}
+\talknote{Use paired differences rather than comparing the two individual score standard deviations. The main average gain appears at one particle. Other sizes are close to zero, with differences of either sign. This comparison does not isolate numerical integration error.}{Five-seed pooled scores. Native data: data/kernel\_difference.csv.}
+\end{frame}
+
+\begin{frame}[t]{Forecast Horizon and Accuracy}
+\small
+$N_e=512$. Five-seed mean relative CRPS at each forecast lead.
+\methodlegend
+\begin{center}
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1,horizontal sep=1.0cm},horizonaxis]
+\nextgroupplot[title={Real returns}]
+\addplot[affine] table[x=lead,y=affine,col sep=comma]{data/horizon_real.csv};
+\addplot[resampling] table[x=lead,y=resampling,col sep=comma]{data/horizon_real.csv};
+\addplot[kernel] table[x=lead,y=kernel,col sep=comma]{data/horizon_real.csv};
+\addplot[ar] table[x=lead,y=ar1,col sep=comma]{data/horizon_real.csv};
+\nextgroupplot[title={SV simulation},ylabel={}]
+\addplot[affine] table[x=lead,y=affine,col sep=comma]{data/horizon_simulation.csv};
+\addplot[resampling] table[x=lead,y=resampling,col sep=comma]{data/horizon_simulation.csv};
+\addplot[kernel] table[x=lead,y=kernel,col sep=comma]{data/horizon_simulation.csv};
+\addplot[ar] table[x=lead,y=ar1,col sep=comma]{data/horizon_simulation.csv};
+\end{groupplot}
+\end{tikzpicture}
+\end{center}
+\source{The SV simulation shows weaker prediction at longer leads. The real-data pattern is much smaller and nonmonotone.}
+\talknote{At each origin the filter assimilates the actual current return, then generates future paths without further observations within the window. Average each lead across its valid origins. The kernel means for simulated leads one through five are 0.58221, 0.58869, 0.59299, 0.59400, 0.59802. Lead denominators use the same-seed random reference for that lead.}{Original and repeated seed CSVs, ensemble 512, grouped by horizon. Native data: data/horizon\_real.csv and data/horizon\_simulation.csv.}
+\end{frame}
+
+\begin{frame}[t]{Discussion and Conclusions}
+\begin{itemize}
+\item More particles usually improve prediction, with smaller gains
+at large ensemble sizes.
+\item Resampling uses posterior weights that an affine correction
+may miss in a non-Gaussian problem.
+\item The kernel helps at one particle, but does not consistently
+beat resampling across the tested sizes.
+\item A forecast Wasserstein improvement does not directly guarantee
+better CRPS. Kernel choice, bandwidth, and numerical precision remain
+open parts of the comparison.
+\end{itemize}
+\source{Next goal: kernel choices that work well with the likelihood and permit stronger filtering-error control.}
+\talknote{The posterior has a Bayes integral expression, but its inverse is generally numerical. The current tests do not attribute small differences to one error source or prove time-uniform stability. All tested parameters remain fixed after training.}{Project report, Discussion, Section 5.5.}
+\end{frame}
+
+\begin{frame}[plain]
+\begin{center}
+{\Huge\color{UWRed}Q\&A}\par
+\vspace{1.2cm}
+\includegraphics[height=1.3cm]{UW_main_compact_white.pdf}
+\end{center}
+\talknote{Possible discussion: choosing a kernel for posterior tractability, interpreting finite-ensemble exactness, and checking a time-uniform error bound.}{Project report and UW Madison Beamer theme supplied by the author.}
+\end{frame}

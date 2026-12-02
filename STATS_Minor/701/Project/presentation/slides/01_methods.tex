@@ -1,0 +1,252 @@
+\begin{frame}[t]{Algorithm Representation}
+\small
+We approximate the conditional state law by a finite ensemble.
+\begin{enumerate}
+\item Start from
+\[
+\widehat\pi_{t-1}^{N_e}
+=\frac1{N_e}\sum_{i=1}^{N_e}\delta_{h_{t-1}^{(i)}}
+\approx\mathcal L(H_{t-1}\mid R_{1:t-1}=r_{1:t-1}).
+\]
+\item Propagate each particle through the state equation:
+\[
+\widetilde h_t^{(i)}\sim P(H_t\in\cdot\mid H_{t-1}=h_{t-1}^{(i)}).
+\]
+\item Use the new return $r_t$ to update the ensemble:
+\[
+h_t^{(1:N_e)}=\Phi_t(\widetilde h_t^{(1:N_e)},r_t),\qquad
+\widehat\pi_t^{N_e}=\frac1{N_e}\sum_i\delta_{h_t^{(i)}}.
+\]
+\end{enumerate}
+\source{$N_e$: filter particles. We use a separate $B=100$ paths for return prediction.}
+\talknote{This is the generalized ensemble-filtering framework in the report. The three methods differ in the update map. Resampling and kernel conditioning need not be Kalman updates in the strict sense.}{Project report, Section 1.2, generalized-update algorithm.}
+\end{frame}
+
+\begin{frame}[t]{SV Model and Gaussian Replacement}
+\small
+The original SV model uses independent standard normal noises:
+\[
+\begin{aligned}
+H_t&=\mu_h+\phi(H_{t-1}-\mu_h)+qZ_{1,t},\\
+R_t&=\mu_r+e^{H_t/2}Z_{2,t},\qquad |\phi|<1.
+\end{aligned}
+\]
+Its log-squared observation is
+\[
+Y_t=\log(R_t-\mu_r)^2=H_t+\eta_t,\qquad \eta_t=\log Z_{2,t}^2.
+\]
+Gaussian replacement matches the noise mean and variance:
+\[
+Y_t^G=H_t+a+\sqrt V\,\epsilon_t,\quad
+ a=-\gamma-\log2,\quad V=\pi^2/2,\quad\epsilon_t\sim N(0,1).
+\]
+\alert{This changes the observation model. Our experiments use the original noise.}
+\source{Durbin and Koopman (2012), \emph{Time Series Analysis by State Space Methods}, 2nd ed.}
+\talknote{The replacement motivates the Gaussian update theorem. With a Gaussian initial state, this replacement model has Gaussian conditional filtering laws. The tested affine method draws the original log-chi-square observation noise.}{Durbin and Koopman (2012), Oxford University Press, \url{https://doi.org/10.1093/acprof:oso/9780199641178.001.0001}; project report, Sections 2.2 and 4.2.}
+\end{frame}
+
+\begin{frame}[t]{Exact Gaussian Posterior}
+\small
+Let $(X,Y)$ be jointly Gaussian, with means $m_X,m_Y$ and
+covariance blocks $C_{XX},C_{XY},C_{YY}$. Assume $C_{YY}>0$ and put
+\[
+K=C_{XY}C_{YY}^{-1},\qquad
+\ell(y)=m_X+K(y-m_Y).
+\]
+\begin{block}{Gaussian conditioning}
+\[
+\mathcal L(X\mid Y=y)
+=N\!\left(\ell(y),\ C_{XX}-KC_{YX}\right).
+\]
+For an auxiliary pair $(X^f,Y^f)$ with the same joint law,
+\[
+X^a=X^f+K(y-Y^f)
+\quad\Longrightarrow\quad
+\mathcal L(X^a)=\mathcal L(X\mid Y=y).
+\]
+\end{block}
+\source{The auxiliary pair is independent of the actual observation.}
+\talknote{The regression residual is independent of Y under joint Gaussianity, which makes the translated ensemble exactly posterior distributed. This exactness does not carry over just from matching noise moments.}{Project report, Proposition: Exact Posterior Update in the Gaussian Case.}
+\end{frame}
+
+\begin{frame}[t]{Optimal Affine Prediction}
+\small
+The affine predictor remains meaningful beyond Gaussian laws.
+\begin{block}{Finite-second-moment result}
+If $X,Y\in L^2$ and $C_{YY}>0$, then
+\[
+\ell(Y)=m_X+C_{XY}C_{YY}^{-1}(Y-m_Y)
+\]
+minimizes
+\[
+\mathbb E\|X-a-BY\|^2
+\quad\text{over all affine predictors }a+BY.
+\]
+The residual $U=X-\ell(Y)$ satisfies
+\[
+\mathbb EU=0,\qquad
+\mathbb E[U(Y-m_Y)^\top]=0.
+\]
+\end{block}
+\smallskip
+It uses second-order information but may miss posterior features.
+Its non-Gaussian accuracy needs an experimental check.
+\talknote{Optimality is within the affine class. It does not guarantee that the conditional mean or posterior distribution is close for every observation.}{Project report, Theorem: Optimal Affine Prediction, and Section 2.1.}
+\end{frame}
+
+\begin{frame}[t]{How Can We Preserve the Posterior?}
+\small
+Let $Y=H+\eta$, where $\eta\perp H$ has density $g$ and $H\sim\mu$.
+Assume $0<c_\mu(y)=\int g(y-h)\mu(dh)<\infty$.
+\[
+F_\eta(u)=P(\eta\le u),\qquad
+G_y(u)=P(\eta\le u\mid Y=y).
+\]
+\begin{block}{Generalized-inverse update}
+For a forecast copy $(H^f,Y^f)$ independent of the observed data,
+\[
+U=F_\eta(Y^f-H^f)\sim\operatorname{Unif}(0,1).
+\]
+Then
+\[
+H^a=y-G_y^{-1}(U)
+\quad\Longrightarrow\quad
+\mathcal L(H^a)=\mathcal L(H\mid Y=y).
+\]
+\end{block}
+\source{Exactness refers to the posterior of the supplied forecast law $\mu$.}
+\talknote{The density makes the noise CDF continuous, so the probability integral transform gives a uniform variable. Inverting the conditional-noise CDF and subtracting from y gives the posterior state.}{Project report, Section 2.3, Noise-transport representation theorem.}
+\end{frame}
+
+\begin{frame}[t]{The Empirical Update Is Resampling}
+\small
+For an ordered empirical forecast,
+\[
+\mu^{N_e}=\frac1{N_e}\sum_i\delta_{h_i},\qquad h_1\le\cdots\le h_{N_e},
+\]
+Bayes' formula gives
+\[
+\pi_y^{N_e}=\sum_iw_i\delta_{h_i},\qquad
+w_i=\frac{g(y-h_i)}{\sum_jg(y-h_j)}.
+\]
+The noise-quantile construction selects
+\[
+h_{N_e+1-k(U)},\quad
+k(v)=\min\left\{k:\sum_{i=1}^kw_{N_e+1-i}\ge v\right\}.
+\]
+This has the same distribution as Bayes-weighted multinomial
+resampling in a particle filter.
+\par\medskip
+\alert{How can we control posterior error with finitely many particles?}
+\source{Durbin and Koopman (2012), particle filtering and resampling.}
+\talknote{Equivalence concerns the resampling distribution, not identical particle labels or all proposal mechanisms in the textbook. It preserves the exact empirical-posterior weights but cannot add new support points.}{Project report, Proposition: noise-update formula; Durbin and Koopman (2012).}
+\end{frame}
+
+\begin{frame}[t]{Wasserstein Distance}
+\small
+Let $\mu,\nu$ be probability measures with finite $p$th moments,
+$p\ge1$. Let $\Pi(\mu,\nu)$ be their couplings.
+\begin{block}{Definition}
+\[
+W_p^p(\mu,\nu)=\inf_{\lambda\in\Pi(\mu,\nu)}
+\int |x-y|^p\,\lambda(dx,dy).
+\]
+\end{block}
+On the real line, generalized inverse CDFs give
+\[
+W_p^p(\mu,\nu)
+=\int_0^1|Q_\mu(v)-Q_\nu(v)|^p\,dv.
+\]
+\medskip
+This lets us compare a particle distribution and a smooth
+representation in the same metric.
+\talknote{The quantile formula uses the monotone coupling in one dimension. The proof is in the manuscript appendix, rather than on the slides.}{Project report, Section 3.2 and Appendix: Wasserstein quantile representation.}
+\end{frame}
+
+\begin{frame}[t]{A Smoothing Improvement}
+\small
+Suppose $F_\mu$ is $L$-Lipschitz and $\mu$ has finite second moment.
+Let $\kappa$ be a centered, nondegenerate kernel, with
+\[
+M(\kappa)=\int x^2\kappa(x)\,dx<\infty,\qquad
+c_\kappa=\int_0^1vQ_\kappa(v)\,dv>0.
+\]
+\begin{block}{Bound for the forecast representation}
+\[
+\begin{aligned}
+W_2^2(\mu^{N_e}*\kappa_\varepsilon,\mu)
+&\le W_2^2(\mu^{N_e},\mu)\\
+&\quad-\frac{2c_\kappa\varepsilon}{LN_e}
++M(\kappa)\varepsilon^2.
+\end{aligned}
+\]
+\end{block}
+The bound gives the scale
+\[
+\varepsilon_* =\frac{c_\kappa}{LN_eM(\kappa)},\qquad
+\text{decrease}\ \ge\frac{c_\kappa^2}{L^2N_e^2M(\kappa)}.
+\]
+\source{For the SV forecast, $L_0=1/(q\sqrt{2\pi})$ is an available bound.}
+\talknote{This improves the squared-Wasserstein forecast representation at the stated scale. It is not yet a claim about the conditioned posterior or CRPS. The SV Gaussian transition supplies a density bound.}{Project report, Proposition: A Smoothing Improvement in One Dimension.}
+\end{frame}
+
+\begin{frame}[t]{The Logistic Kernel Update}
+\small
+Our concrete kernel has
+\[
+\kappa(z)=\frac{e^{-z}}{(1+e^{-z})^2},\qquad
+K(z)=\frac1{1+e^{-z}},\qquad
+Q_\kappa(v)=\log\frac{v}{1-v}.
+\]
+The forecast density and its posterior update are
+\[
+p_t^{f,N_e}(h)=\frac1{N_e\varepsilon}\sum_i
+\kappa\!\left(\frac{h-\widetilde h_t^{(i)}}{\varepsilon}\right),
+\]
+\[
+p_t^{a,N_e}(h)\propto g(y_t-h)p_t^{f,N_e}(h),\qquad
+\varepsilon=\frac{3q\sqrt{2\pi}}{2\pi^2N_e}.
+\]
+We integrate the posterior CDF on a finite grid and use a
+piecewise-linear inverse to draw updated particles.
+\source{The kernel quantile is explicit. The posterior inverse requires numerical approximation.}
+\talknote{The chosen constants are kernel variance pi squared over 3 and c equal to one half. This choice is a conservative representation-improving bandwidth from the manuscript, not a CRPS-optimal bandwidth.}{Project report, Section 3.3, concrete kernel and particle update.}
+\end{frame}
+
+\begin{frame}[t]{From Smoothing to Filtering Error}
+\small
+For the ideal represented update, define
+\[
+e_t=W_1(\widehat\pi_t,\pi_t),\qquad
+d_t=W_1(\mu_t^{f,N_e},\widehat\pi_{t-1}P),
+\]
+where $P$ is the SV transition and $d_t$ measures forecast
+representation error.
+\begin{block}{One-step bound}
+\[
+e_t\le C_t\bigl(|\phi|e_{t-1}+d_t\bigr).
+\]
+The likelihood and its normalizing integral determine $C_t$.
+It may vary with time and the observed returns.
+\end{block}
+\begin{block}{Open question}
+Can kernel and bandwidth choices yield a bound uniform in time,
+for example $\sup_t\mathbb Ee_t\le a_{N_e}\to0$?
+\end{block}
+\source{The ideal bound assumes exact integration. Sampling and numerical errors require further control.}
+\talknote{A one-step bound does not establish time-uniform stability. The expected error in the question includes randomness from observations and the approximation. The manuscript's current theorem treats the ideal represented update.}{Project report, Proposition: One-Step Error Recursion.}
+\end{frame}
+
+\begin{frame}[t]{Project Expectations}
+\begin{itemize}
+\item AR(1) and the affine update should give reasonable predictions.
+\item Bayes-weighted resampling may improve on the affine correction.
+\item Kernel smoothing should help most with small ensembles, with
+less extra gain as $N_e$ grows.
+\item Larger ensembles should reduce sampling variability.
+\item The benefit of the current volatility update should weaken
+at longer forecast horizons.
+\end{itemize}
+\source{These are expectations to check against the experiments.}
+\talknote{The main question is whether smoothing helps a coarse empirical representation. We will distinguish support for this idea at one particle from the absence of a uniform advantage at the other sizes.}{Project report, Section 5.1.}
+\end{frame}

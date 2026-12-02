@@ -1,0 +1,59 @@
+\documentclass{beamer}
+\makeatletter
+\def\input@path{{theme/}}
+\makeatother
+\usetheme[compactlogo,white]{Madison}
+\usefonttheme[onlymath]{serif}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{booktabs}
+\usepackage{pgfplots}
+\usepgfplotslibrary{groupplots}
+\pgfplotsset{compat=1.18}
+\graphicspath{{theme/}}
+\setbeameroption{hide notes}
+\setbeamerfont{frametitle}{size=\Large}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\definecolor{AffineBlue}{HTML}{0072B2}
+\definecolor{ResamplingRed}{HTML}{B21C3F}
+\definecolor{KernelTeal}{HTML}{008B8B}
+\definecolor{AROrange}{HTML}{D55E00}
+\newcommand{\source}[1]{\vfill\par\smallskip{\tiny\color{black!65}#1\par}}
+\newcommand{\lead}[1]{{\color{UWRed}#1}\par\medskip}
+\newcommand{\talknote}[2]{\note{\textbf{Notes}\begin{itemize}\item #1\end{itemize}\par\medskip\medskip\textbf{Sources}\begin{itemize}\item #2\end{itemize}}}
+\newcommand{\methodlegend}{\begin{center}\scriptsize
+\textcolor{AffineBlue}{\rule{1em}{.7pt}} Affine\quad
+\textcolor{ResamplingRed}{\rule{1em}{.7pt}} Resampling\quad
+\textcolor{KernelTeal}{\rule{1em}{.7pt}} Kernel\quad
+\textcolor{AROrange}{\rule{1em}{.7pt}} AR(1)
+\end{center}}
+\pgfplotsset{
+  resultaxis/.style={width=.47\textwidth,height=4.6cm,
+    tick label style={font=\scriptsize},label style={font=\small},
+    title style={font=\small},grid=major,grid style={black!12},
+    axis line style={black!65},tick align=outside,
+    scaled y ticks=false,y tick label style={/pgf/number format/fixed,/pgf/number format/precision=3},
+    xlabel style={font=\small},ylabel style={font=\small}},
+  ensembleaxis/.style={resultaxis,xmode=log,log basis x=10,
+    xtick={1,5,30,128,512},xticklabels={1,5,30,128,512},
+    xlabel={$N_e$},ylabel={Relative CRPS}},
+  horizonaxis/.style={resultaxis,xtick={1,2,3,4,5},
+    xlabel={Forecast lead},ylabel={Relative CRPS}},
+  affine/.style={AffineBlue,mark=*,mark size=1.6pt,thick},
+  resampling/.style={ResamplingRed,mark=triangle*,mark size=1.9pt,thick},
+  kernel/.style={KernelTeal,mark=diamond*,mark size=1.9pt,thick},
+  ar/.style={AROrange,dashed,thick,no marks}
+}
+\title[Kernel regularization for SV filtering]{EnKF Method Based on\\Kernel Regularization and\\Comparison with Classical Methods}
+\author{Wells Guan}
+\institute{Department of Mathematics}
+\date{}
+\hypersetup{pdftitle={EnKF Method Based on Kernel Regularization and Comparison with Classical Methods},pdfauthor={Wells Guan},pdfsubject={STAT 701 project presentation}}
+\begin{document}
+\begin{frame}[plain]
+\maketitle
+\talknote{The question is whether smoothing a particle representation improves return forecasts, especially with a small ensemble.}{Project report, Introduction and Section 5.}
+\end{frame}
+\input{slides/01_methods}
+\input{slides/02_experiments}
+\end{document}

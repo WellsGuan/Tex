@@ -1,0 +1,2 @@
+$pdf_mode = 1;
+$ENV{'TEXINPUTS'} = './theme//:' . ($ENV{'TEXINPUTS'} // '');
