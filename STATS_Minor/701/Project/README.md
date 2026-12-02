@@ -1,6 +1,6 @@
 # STAT 701 Project
 
-工程分成两个函数库：`code/utilities/` 放参数、数据、模拟、画图和评分；`code/algorithms/` 放 EnKF、更新函数及其他算法。`code/main.py` 负责选择算法、传参数和保存结果。本次代码整理没有修改 TeX 正文。
+工程分成两个函数库：`code/utilities.py` 放参数、数据、模拟、画图和评分；`code/algorithms.py` 放 EnKF、更新函数及其他算法。`code/main.py` 负责选择算法、传参数和保存结果。本次代码整理没有修改 TeX 正文。
 
 ## 开始运行
 
@@ -23,22 +23,9 @@ python code/main.py --task enkf --ensemble-size 128
 
 | 文件 | 内容 |
 | --- | --- |
-| `utilities/parameters.py` | `SVParameters`、实验参数、平稳初始粒子生成、矩参数初始化模板 |
-| `utilities/data.py` | FRED 数据读取、价格转收益 |
-| `utilities/models.py` | SV 模拟、状态预测、模拟收益、对数平方变换 |
-| `utilities/plotting.py` | 数据图和粒子均值/方差图 |
-| `utilities/evaluation.py` | RMSE、经验分布 CRPS、loss VaR |
-| `algorithms/enkf.py` | 可运行的预测/更新循环、更新函数名称登记表 |
-| `algorithms/update_identity.py` | 默认恒等更新 |
-| `algorithms/update_squared.py` | 平方收益更新模板 |
-| `algorithms/update_log_squared.py` | 对数平方收益更新模板 |
-| `algorithms/update_resampling.py` | 权重及重采样更新模板 |
-| `algorithms/gaussian.py` | 高斯替换滤波模板 |
-| `algorithms/bootstrap.py` | 调用重采样更新的公共循环入口 |
-| `algorithms/kernel_transport.py` | 保留核分布的广义逆滤波模板 |
-| `algorithms/kernels.py` | 已有 logistic 核密度、CDF、分位数及混合密度 |
-| `algorithms/forecasting.py` | 从后验样本产生未来状态和收益路径 |
-| `algorithms/baselines.py` | 已有 AR(1) 拟合、预测及 persistence 预测 |
+| `code/utilities.py` | 参数、矩初始化模板、数据处理、SV 模拟、状态预测、画图及评分 |
+| `code/algorithms.py` | EnKF 主循环、更新函数模板、高斯/重采样/核方法入口、核函数、预测及 AR(1) |
+| `code/main.py` | 选择函数、传入参数并运行 |
 
 更新公式、高斯替换递推、保留核分布的滤波及矩参数初始化留给你写。未完成的函数明确抛出 `NotImplementedError`，不会自动退回恒等更新。
 
@@ -97,7 +84,7 @@ result = enkf(
 )
 ```
 
-登记表是 `algorithms/enkf.py` 中的 `UPDATE_FUNCTIONS`。新增函数可以直接传入，不必登记；只有希望用字符串或命令行选择它时才需要登记。`update_kwargs` 只放额外参数，不重复放 `params`、`rng` 或观测。
+登记表是 `algorithms.py` 中的 `UPDATE_FUNCTIONS`。新增函数可以直接传入，不必登记；只有希望用字符串或命令行选择它时才需要登记。`update_kwargs` 只放额外参数，不重复放 `params`、`rng` 或观测。
 
 对应的命令行，同样需要先写好公式：
 
@@ -129,16 +116,16 @@ result = enkf(
 )
 ```
 
-真实数据的参数应根据选定的初始训练窗口计算，再作为 `params` 传入。第四章对应的入口是 `utilities.parameters.initialize_parameters`，目前是模板，不会拿模拟默认值冒充估计值。
+真实数据的参数应根据选定的初始训练窗口计算，再作为 `params` 传入。第四章对应的入口是 `utilities.initialize_parameters`，目前是模板，不会拿模拟默认值冒充估计值。
 
-核方法单独放在 `kernel_transport.py`，因为还要保留核及尺度信息，不能把完整分布表示直接换成 EnKF 返回的点集。`forecast_paths` 接收已从后验表示抽出的样本；从核后验抽样的步骤由核算法提供。
+同一文件中的 `kernel_transport_filter` 为核方法保留独立入口，因为它还要保留核及尺度信息，不能把完整分布表示直接换成 EnKF 返回的点集。`forecast_paths` 接收已从后验表示抽出的样本；从核后验抽样的步骤由核算法提供。
 
 ## 画图与检查
 
 ```python
 import matplotlib.pyplot as plt
 
-from utilities.plotting import draw_filter
+from utilities import draw_filter
 
 fig, axes = draw_filter(returns, result["mean"], result["variance"])
 plt.show()

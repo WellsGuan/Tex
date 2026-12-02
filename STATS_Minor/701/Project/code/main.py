@@ -9,8 +9,8 @@ import numpy as np
 
 from algorithms import UPDATE_FUNCTIONS, enkf
 from utilities import ExperimentConfig, SVParameters, load_fred_prices, prices_to_returns, simulate_sv
-from utilities.parameters import DATA_DIR, ROOT
-from utilities.plotting import draw_filter, draw_setup
+from utilities import DATA_DIR, ROOT
+from utilities import draw_filter, draw_setup
 
 
 def main():
