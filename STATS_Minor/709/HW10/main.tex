@@ -19,36 +19,6 @@ The optional problems are included below.
 \subsection*{Problem 1. Required reading}
 Sections 4.1 (pp.~101--109) and 4.5--4.7 (pp.~120--129).
 
-\par\vspace{0.5em}\noindent\textbf{Reading notes.}\par
-For $A\in\R^{m\times n}$, we use the Euclidean operator norm
-\[
-\norm A=\sup_{\norm x_2=1}\norm{Ax}_2.
-\]
-For $A\in\R^{n\times p}$, $n\ge p$, its smallest singular value is
-$\sigma_{\min}(A)=\inf_{\norm x_2=1}\norm{Ax}_2$.
-For symmetric matrices, Weyl inequality gives
-$|\lambda_j(A)-\lambda_j(B)|\le\norm{A-B}$.
-If the top eigenvalue of $A$ has gap $\delta>0$, Davis--Kahan inequality
-gives $\sin\angle(u_1(A),u_1(B))\le 2\norm{A-B}/\delta$.
-These are Lemma 4.1.14 and Theorem 4.1.15, p.~107.
-
-For a mean-zero random vector $X\in\R^n$ with covariance $\Sigma$, put
-\[
-\Sigma_m=\frac1m\sum_{i=1}^mX_iX_i^{\mathsf T}.
-\]
-If $\norm{\langle X,z\rangle}_{\psi_2}\le
-K\norm{\langle X,z\rangle}_{L^2}$ for every $z$, Theorem 4.7.1 and
-Remark 4.7.3 (pp.~126--127) give
-\[
-\E\norm{\Sigma_m-\Sigma}
-\le CK^2\left(\sqrt{\frac nm}+\frac nm\right)\norm\Sigma,
-\]
-and, with probability at least $1-2e^{-u}$,
-\[
-\norm{\Sigma_m-\Sigma}
-\le CK^2\left(\sqrt{\frac{n+u}{m}}+\frac{n+u}{m}\right)\norm\Sigma.
-\]
-
 \subsection*{Problem 2. Random matrices and clustering}
 \subsubsection*{Exercise 4.41(a). Expected operator norm (required)}
 Deduce from Theorem 4.4.3 that $\E\norm A\le CK(\sqrt m+\sqrt n)$,
@@ -380,16 +350,4 @@ This holds whether the square-root term or the linear term dominates
 Bernstein's threshold.
 \end{enumerate}
 
-\subsection*{References}
-\begin{enumerate}[leftmargin=*]
-\item R.~Vershynin, \textit{High-Dimensional Probability}, second edition,
-online PDF dated October 23, 2026. Theorem 2.2.6 (p.~30),
-Proposition 2.6.6 (p.~39), Theorem 2.9.5 (p.~49),
-Theorem 3.1.1 (p.~60), Lemma 4.1.14 and Theorem 4.1.15 (p.~107),
-Theorem 4.4.3 (p.~118), Theorem 4.7.1 and Remark 4.7.3 (pp.~126--127),
-Theorem 4.7.5 (p.~129), and Theorem 5.2.3 (p.~146).
-\item STAT 709, Homework 10, Fall 2026. The expectation bound in Problem 3
-is supplied by the assignment. The handout is saved as
-\texttt{HW10\_assignment.pdf}.
-\end{enumerate}
 \end{document}
