@@ -6,9 +6,8 @@
 We compare the prediction methods developed above with an AR(1)
 model. The SV methods are the optimal affine update using log-squared
 returns, discrete resampling through the conditional-noise inverse,
-and the logistic-kernel regularized inverse. We also include the
-identity update, which propagates the SV ensemble without using the
-new observation to correct it. All SV methods in this experiment use
+and the logistic-kernel regularized inverse. All SV methods in this
+experiment use
 the original observation noise and fixed parameters estimated from
 the training returns.
 
@@ -104,6 +103,12 @@ increase at every lead.
 
 \subsection{AI Usage}
 
+Some descriptive passages in this report were polished with AI assistance.
+AI also supplied the input-validity checks inside the code functions.
+For the logistic-kernel inverse, we used a numerical procedure proposed
+by AI, based on numerical integration of the posterior CDF and
+piecewise-linear inversion. The model used for this assistance was
+GPT-6.1 Sol.
 
 \subsection{Experimental Results}
 
@@ -113,6 +118,7 @@ We ran the current program with
     \qquad a=1,\ldots,5.
 \]
 The forecasting seed is $701$, and the SV data seed is $1701$.
+We recomputed all filtering ensembles without reusing saved filter caches.
 The logistic-kernel bandwidth is
 $3q\sqrt{2\pi}/(2\pi^2M)$. The numerical update uses $129$ nodes
 per component and expands each integration interval until its
@@ -146,44 +152,43 @@ $0.63028$ and $0.62736$, respectively.
 \begin{table}[htbp]
 \centering
 \small
-\begin{tabular}{rrrrr}
+\begin{tabular}{rrrr}
 \hline
-$M$ & Identity & Affine & Resampling & Kernel\\
+$M$ & Affine & Resampling & Kernel\\
 \hline
-\multicolumn{5}{c}{Real exchange-rate returns}\\
+\multicolumn{4}{c}{Real exchange-rate returns}\\
 \hline
-1 & 0.65012 & 0.65012 & 0.65012 & \textbf{0.64454}\\
-5 & 0.63228 & 0.63381 & \textbf{0.62918} & 0.62990\\
-10 & 0.63071 & 0.63038 & 0.62748 & \textbf{0.62613}\\
-30 & 0.62791 & 0.62717 & 0.62544 & \textbf{0.62534}\\
-64 & 0.62823 & 0.62649 & 0.62518 & \textbf{0.62515}\\
-128 & 0.62785 & 0.62632 & \textbf{0.62489} & 0.62532\\
-512 & 0.62848 & 0.62610 & 0.62497 & \textbf{0.62495}\\
-\multicolumn{5}{l}{AR(1): $0.63028$; random reference: $1$.}\\
+1 & 0.65012 & 0.65012 & \textbf{0.64454}\\
+5 & 0.63381 & \textbf{0.62918} & 0.62990\\
+10 & 0.63038 & 0.62748 & \textbf{0.62613}\\
+30 & 0.62717 & 0.62544 & \textbf{0.62534}\\
+64 & 0.62649 & 0.62518 & \textbf{0.62515}\\
+128 & 0.62632 & \textbf{0.62489} & 0.62532\\
+512 & 0.62610 & 0.62497 & \textbf{0.62495}\\
+\multicolumn{4}{l}{AR(1): $0.63028$; random reference: $1$.}\\
 \hline
-\multicolumn{5}{c}{Simulated SV returns}\\
+\multicolumn{4}{c}{Simulated SV returns}\\
 \hline
-1 & 0.61765 & 0.61765 & 0.61765 & \textbf{0.61064}\\
-5 & 0.60565 & 0.60170 & \textbf{0.59682} & 0.59820\\
-10 & 0.60389 & 0.59596 & \textbf{0.59385} & 0.59474\\
-30 & 0.60276 & 0.59363 & \textbf{0.59217} & 0.59221\\
-64 & 0.60185 & 0.59298 & 0.59174 & \textbf{0.59120}\\
-128 & 0.60221 & 0.59272 & \textbf{0.59105} & 0.59129\\
-512 & 0.60218 & 0.59279 & 0.59152 & \textbf{0.59096}\\
-\multicolumn{5}{l}{AR(1): $0.62736$; random reference: $1$.}\\
+1 & 0.61765 & 0.61765 & \textbf{0.61064}\\
+5 & 0.60170 & \textbf{0.59682} & 0.59820\\
+10 & 0.59596 & \textbf{0.59385} & 0.59474\\
+30 & 0.59363 & \textbf{0.59217} & 0.59221\\
+64 & 0.59298 & 0.59174 & \textbf{0.59120}\\
+128 & 0.59272 & \textbf{0.59105} & 0.59129\\
+512 & 0.59279 & 0.59152 & \textbf{0.59096}\\
+\multicolumn{4}{l}{AR(1): $0.62736$; random reference: $1$.}\\
 \hline
 \end{tabular}
 \caption{Pooled relative CRPS over all five leads, as defined in
 \eqref{eq:experiment-overall-score}. Bold entries are the smallest
-among the four SV methods in each row.}
+among the three SV methods in each row.}
 \label{tab:experiment-overall}
 \end{table}
 
 On the real data, AR(1) is competitive. At $M=512$, the affine,
 resampling, and kernel methods reduce pooled CRPS relative to AR(1)
 by $0.66\%$, $0.84\%$, and
-$0.85\%$. The improvement is small, and even the
-identity forecast is close to AR(1).
+$0.85\%$. The improvement is small.
 
 On the simulated SV data, the advantage is larger. At $M=512$,
 the same three improvements over AR(1) are
@@ -194,9 +199,11 @@ simulated realization.
 
 The affine method gives useful predictions, but resampling usually
 has a slightly smaller score once the ensemble contains several
-particles. At $M=1$, both methods coincide with the identity update.
-The kernel update can move that single particle and improves the
-pooled score in both data sets. For $M=5$ and $M=10$, however, the
+particles. At $M=1$, the affine gain is zero, and discrete
+resampling can only select the existing particle. Neither method
+therefore corrects the forecast state in this case. The kernel update
+can move that single particle and improves the pooled score in both
+data sets. For $M=5$ and $M=10$, however, the
 kernel is not consistently better than discrete resampling. At
 $M=512$, their pooled scores are nearly the same. The expected large
 small-ensemble improvement is therefore not established by this run.
@@ -215,25 +222,25 @@ focuses on the forecasting methods.}
 \begin{table}[htbp]
 \centering
 \small
-\begin{tabular}{rrrrrr}
+\begin{tabular}{rrrrr}
 \hline
-Lead $a$ & AR(1) & Identity & Affine & Resampling & Kernel\\
+Lead $a$ & AR(1) & Affine & Resampling & Kernel\\
 \hline
-\multicolumn{6}{c}{Real exchange-rate returns, $M=512$}\\
+\multicolumn{5}{c}{Real exchange-rate returns, $M=512$}\\
 \hline
-1 & 0.62929 & 0.62850 & 0.62653 & \textbf{0.62395} & 0.62403\\
-2 & 0.63064 & 0.62767 & 0.62491 & 0.62329 & \textbf{0.62322}\\
-3 & 0.63109 & 0.63059 & 0.62828 & \textbf{0.62712} & 0.62724\\
-4 & 0.62962 & 0.62770 & 0.62496 & 0.62457 & \textbf{0.62441}\\
-5 & 0.63075 & 0.62793 & \textbf{0.62584} & 0.62593 & 0.62585\\
+1 & 0.62929 & 0.62653 & \textbf{0.62395} & 0.62403\\
+2 & 0.63064 & 0.62491 & 0.62329 & \textbf{0.62322}\\
+3 & 0.63109 & 0.62828 & \textbf{0.62712} & 0.62724\\
+4 & 0.62962 & 0.62496 & 0.62457 & \textbf{0.62441}\\
+5 & 0.63075 & \textbf{0.62584} & 0.62593 & 0.62585\\
 \hline
-\multicolumn{6}{c}{Simulated SV returns, $M=512$}\\
+\multicolumn{5}{c}{Simulated SV returns, $M=512$}\\
 \hline
-1 & 0.62781 & 0.60108 & 0.58492 & 0.58396 & \textbf{0.58280}\\
-2 & 0.62729 & 0.60178 & 0.58945 & 0.58713 & \textbf{0.58599}\\
-3 & 0.62896 & 0.60392 & 0.59615 & 0.59464 & \textbf{0.59447}\\
-4 & 0.62493 & 0.60086 & 0.59416 & \textbf{0.59282} & 0.59297\\
-5 & 0.62782 & 0.60329 & 0.59931 & 0.59909 & \textbf{0.59862}\\
+1 & 0.62781 & 0.58492 & 0.58396 & \textbf{0.58280}\\
+2 & 0.62729 & 0.58945 & 0.58713 & \textbf{0.58599}\\
+3 & 0.62896 & 0.59615 & 0.59464 & \textbf{0.59447}\\
+4 & 0.62493 & 0.59416 & \textbf{0.59282} & 0.59297\\
+5 & 0.62782 & 0.59931 & 0.59909 & \textbf{0.59862}\\
 \hline
 \end{tabular}
 \caption{Relative CRPS at each prediction lead, using

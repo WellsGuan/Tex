@@ -54,7 +54,6 @@ footer{padding-top:13px;font-size:13px;color:var(--muted)}
 <div class="score"><span class="score-name"><span class="swatch"></span><span id="enkf-score-label">EnKF CRPS</span></span><strong class="score-value" id="enkf-score"></strong><p class="score-note">全部样本的 CRPS · 越小越好</p></div>
 <div class="score" id="resampling-card" hidden><span class="score-name"><span class="swatch resampling"></span><span id="resampling-label">重采样 CRPS</span></span><strong class="score-value" id="resampling-score"></strong><p class="score-note">条件噪声 k(v) 更新 · 越小越好</p></div>
 <div class="score" id="kernel-card" hidden><span class="score-name"><span class="swatch kernel"></span><span id="kernel-label">逻辑核 CRPS</span></span><strong class="score-value" id="kernel-score"></strong><p class="score-note">平滑后验数值求逆 · 越小越好</p></div>
-<div class="score" id="identity-card" hidden><span class="score-name" id="identity-label">不更新 CRPS</span><strong class="score-value" id="identity-score"></strong><p class="score-note">同一集合规模 · 越小越好</p></div>
 <div class="score"><span class="score-name"><span class="swatch ar"></span>AR(1) CRPS</span><strong class="score-value" id="ar-score"></strong><p class="score-note">全部样本的 CRPS · 越小越好</p></div>
 <div class="score" id="positive-card" hidden><span class="score-name"><span class="swatch random"></span>随机正数 CRPS</span><strong class="score-value" id="positive-score"></strong><p class="score-note" id="positive-description"></p></div>
 </section>
@@ -153,7 +152,6 @@ footer{padding-top:13px;font-size:13px;color:var(--muted)}
         document.getElementById("enkf-score-label").textContent = `EnKF · M=${size}`;
         score("enkf-score",data.scores[size],lead);
         score("ar-score",data.scores.AR1,lead);
-        if(data.identity_scores){document.getElementById("identity-label").textContent=`不更新 · M=${size}`;score("identity-score",data.identity_scores[size],lead);}
         if(data.resampling_scores){document.getElementById("resampling-label").textContent=`重采样 · M=${size}`;score("resampling-score",data.resampling_scores[size],lead);}
         if(data.kernel_scores){document.getElementById("kernel-label").textContent=`逻辑核 · M=${size}`;score("kernel-score",data.kernel_scores[size],lead);}
         if(data.random_positive)score("positive-score",data.scores.RandomPositive,lead);
@@ -173,13 +171,12 @@ footer{padding-top:13px;font-size:13px;color:var(--muted)}
         input.value=data[`initial_${key}_path`] || 1;
     }
     document.documentElement.style.setProperty("--control-count",4+Number(Boolean(data.random_positive))+Number(Boolean(data.resampling))+Number(Boolean(data.kernel)));
-    document.documentElement.style.setProperty("--score-count",2+Number(Boolean(data.random_positive))+Number(Boolean(data.identity_scores))+Number(Boolean(data.resampling))+Number(Boolean(data.kernel)));
+    document.documentElement.style.setProperty("--score-count",2+Number(Boolean(data.random_positive))+Number(Boolean(data.resampling))+Number(Boolean(data.kernel)));
     for(const name of ["resampling","kernel","positive"]){
         const exists=name==="positive" ? Boolean(data.random_positive) : Boolean(data[name]);
         document.getElementById(`${name}-control`).hidden=!exists;
         document.getElementById(`${name}-card`).hidden=!exists;
     }
-    document.getElementById("identity-card").hidden=!data.identity_scores;
     document.getElementById("positive-description").textContent=data.random_upper ? `均匀分布 U(0, ${Number(data.random_upper).toPrecision(5)})` : "全部预测样本 · CRPS 越小越好";
     const title=`${data.dataset_name || "Real data"} · 滚动窗口预测对比`;
     document.title=title;

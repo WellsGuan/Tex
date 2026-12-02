@@ -4,7 +4,7 @@ from unittest.mock import Mock
 import numpy as np
 from scipy.special import ndtri
 
-from algorithms import ResamplingUpdate, enkf
+from algorithms import OptimalAffineUpdate, ResamplingUpdate, enkf
 
 
 class ResamplingTests(unittest.TestCase):
@@ -56,11 +56,11 @@ class ResamplingTests(unittest.TestCase):
         np.testing.assert_array_equal(a[:, :2], c[:, :2])
         self.assertFalse(np.allclose(a[:, 2], c[:, 2]))
 
-    def test_single_particle_matches_identity(self):
+    def test_single_particle_agrees_with_affine_degeneracy(self):
         parameter = np.array([0.1, -2.0, 0.6, 0.2])
         R = np.array([0.2, -0.1, 0.3])
         a = enkf(parameter, R, 7, M=1, update_fn=ResamplingUpdate(mu_r=0.1), seed=42)["samples"][:, :, 0]
-        b = enkf(parameter, R, 7, M=1, seed=42)["samples"][:, :, 0]
+        b = enkf(parameter, R, 7, M=1, update_fn=OptimalAffineUpdate(mu_r=0.1), seed=42)["samples"][:, :, 0]
         np.testing.assert_array_equal(a, b)
 
 

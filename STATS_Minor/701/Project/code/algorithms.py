@@ -34,11 +34,6 @@ class EnsembleUpdate(ABC):
         raise NotImplementedError("Implement the update using data[:-1] and data[-1]")
 
 
-class IdentityUpdate(EnsembleUpdate):
-    def _update(self, data):
-        return data[:-1]
-
-
 class OptimalAffineUpdate(EnsembleUpdate):
     def __init__(self, mu_r=0.0, *, observation="log_squared", epsilon=1e-12, seed=None):
         if not np.isscalar(mu_r) or not np.isfinite(mu_r):
@@ -232,13 +227,12 @@ class RegularizedKernelUpdate(EnsembleUpdate):
         return x[left] + fraction * (x[right] - x[left])
 
 
-identity_update = IdentityUpdate()
 optimal_affine_update = OptimalAffineUpdate()
 resampling_update = ResamplingUpdate()
 generalized_inverse_update = GeneralizedInverseUpdate()
 
 
-def filter_ensemble(parameter, R, M=256, update_fn=identity_update, *, seed=None, forecast_start=0, cache_dir=None):
+def filter_ensemble(parameter, R, M=256, update_fn=None, *, seed=None, forecast_start=0, cache_dir=None):
     parameter = np.asarray(parameter, dtype=float)
     R = np.asarray(R, dtype=float)
     if parameter.shape != (4,) or not np.isfinite(parameter).all():
@@ -253,6 +247,8 @@ def filter_ensemble(parameter, R, M=256, update_fn=identity_update, *, seed=None
     if (not isinstance(forecast_start, (int, np.integer)) or isinstance(forecast_start, (bool, np.bool_))
             or not 0 <= forecast_start < R.size):
         raise ValueError("forecast_start must be a valid observation index")
+    if update_fn is None:
+        update_fn = OptimalAffineUpdate(mu_r=mu_r)
     if not callable(update_fn):
         raise TypeError("update_fn must be a callable update object or function")
     if seed is not None and (not isinstance(seed, (int, np.integer))
@@ -260,7 +256,7 @@ def filter_ensemble(parameter, R, M=256, update_fn=identity_update, *, seed=None
         raise ValueError("seed must be None or a nonnegative integer")
     origins = np.arange(forecast_start, R.size)
     cache_path = None
-    builtins = (IdentityUpdate, OptimalAffineUpdate, ResamplingUpdate, RegularizedKernelUpdate)
+    builtins = (OptimalAffineUpdate, ResamplingUpdate, RegularizedKernelUpdate)
     if cache_dir is not None and seed is not None and type(update_fn) in builtins:
         settings = {name: getattr(update_fn, name) for name in
                     ("mu_r", "q", "observation", "epsilon", "seed", "bandwidth", "grid_size", "tail_log_drop")
@@ -338,7 +334,7 @@ def forecast_from_ensemble(parameter, filtered, n_samples=100, k=1, *, seed=None
     return forecast_result(predictions, origins)
 
 
-def enkf(parameter, R, n_samples=100, k=1, M=256, update_fn=identity_update, *, seed=None, forecast_start=0, cache_dir=None):
+def enkf(parameter, R, n_samples=100, k=1, M=256, update_fn=None, *, seed=None, forecast_start=0, cache_dir=None):
     for name, value in (("n_samples", n_samples), ("k", k)):
         if not isinstance(value, (int, np.integer)) or isinstance(value, (bool, np.bool_)) or value < 1:
             raise ValueError(f"{name} must be a positive integer")

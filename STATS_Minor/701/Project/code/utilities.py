@@ -186,7 +186,7 @@ def random_positive_prediction(R, n_samples, upper, k=1, *, seed=None, forecast_
 
 def save_prediction_html(R, predictions, ar_predictions, scores, output_path, *, start=0, M=None,
                          seed=None, update_name="", random_predictions=None, random_upper=None,
-                         identity_scores=None, dataset_name="", resampling_predictions=None,
+                         dataset_name="", resampling_predictions=None,
                          resampling_scores=None, kernel_predictions=None, kernel_scores=None,
                          horizon=1, path_limit=20):
     from plotly.offline import get_plotlyjs
@@ -244,7 +244,6 @@ def save_prediction_html(R, predictions, ar_predictions, scores, output_path, *,
     selected_scores["AR1"] = score_vector(scores["AR1"])
     resampling_encoded, resampling_selected = family(resampling_predictions, resampling_scores)
     kernel_encoded, kernel_selected = family(kernel_predictions, kernel_scores)
-    identity_selected = None if identity_scores is None else {str(size): score_vector(identity_scores[size]) for size in sizes}
     random_encoded = None if random_predictions is None else encode(random_predictions)
     if random_predictions is not None:
         selected_scores["RandomPositive"] = score_vector(scores["RandomPositive"])
@@ -271,7 +270,6 @@ def save_prediction_html(R, predictions, ar_predictions, scores, output_path, *,
         "dataset_name": str(dataset_name),
         "observed": R.tolist(),
         "scores": selected_scores,
-        "identity_scores": identity_selected,
         "resampling": resampling_encoded,
         "resampling_scores": resampling_selected,
         "kernel": kernel_encoded,

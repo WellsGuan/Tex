@@ -36,7 +36,7 @@ python code/main.py
 | 文件 | 内容 |
 | --- | --- |
 | `code/utilities.py` | 数据处理、模拟数据、参数初始化、AR(1)、随机正数基准、CRPS、HTML 导出 |
-| `code/algorithms.py` | 更新基类、恒等、仿射、重采样、逻辑核和 EnKF 滚动预测 |
+| `code/algorithms.py` | 更新基类、仿射、重采样、逻辑核和 EnKF 滚动预测 |
 | `code/main.py` | 两组数据的实验、评分表和图片 |
 
 `data_initialization(P)` 返回 `R, S, mu_r`。`parameter_initialization(R_train)` 返回 `[mu_r, mu_h, phi, q]`，主程序以训练均值重新计算整列 `S`。`ar_1_parameter_initialization(R_train)` 返回 `[c, phi, sigma2]`。两个模型的参数都在初始训练段估计，此后保持固定。
@@ -106,13 +106,12 @@ AR(1) 在起点 `t` 从实际 `R[t]` 开始，递推 `X_next = c + phi*X + sigma
 
 | 类 | 更新 |
 | --- | --- |
-| `IdentityUpdate` | 保留预测状态 |
 | `OptimalAffineUpdate` | 用样本协方差形成仿射修正 |
 | `ResamplingUpdate` | 按手稿的条件噪声 `k(v)` 逆序累计权重构造重采样 |
 | `RegularizedKernelUpdate` | 逻辑核平滑与连续后验的数值求逆 |
 | `GeneralizedInverseUpdate` | 仍保留为独立模板，调用抛出 `NotImplementedError` |
 
-默认主更新 `UPDATE_FN=OptimalAffineUpdate`，另外始终比较重采样、逻辑核、恒等更新、AR(1) 和随机正数。`AFFINE_OBSERVATION="log_squared"` 使用原来的 `log(Z**2)` 噪声；`"squared"` 使用平方收益；`"log_squared_gaussian"` 将该噪声替换为均值 `-EulerGamma-log(2)`、方差 `pi**2/2` 的高斯变量，属于观测模型改变。
+`enkf` 与 `filter_ensemble` 未指定更新时使用 `OptimalAffineUpdate(mu_r=parameter[0])`。默认主更新 `UPDATE_FN=OptimalAffineUpdate`，另外始终比较重采样、逻辑核、AR(1) 和随机正数。`AFFINE_OBSERVATION="log_squared"` 使用原来的 `log(Z**2)` 噪声；`"squared"` 使用平方收益；`"log_squared_gaussian"` 将该噪声替换为均值 `-EulerGamma-log(2)`、方差 `pi**2/2` 的高斯变量，属于观测模型改变。
 
 离散重采样将粒子排序，计算 `w_i ∝ g(y-h_i)`，逆序累加权重，以 `v=erf(abs(Z)/sqrt(2))` 定位 `k(v)` 并返回对应粒子。仿射与离散重采样在 `M=1` 时按恒等更新处理。
 
@@ -133,7 +132,7 @@ lead_3_score = crps_score(forecast, R, start=n_train, horizon=3)
 
 测试样本数为 `N_test` 时，主程序对步长 `h` 的有效起点数是 `N_test-h+1`（正值时）。评分表记录实际有效数量及起点、目标范围。CRPS 使用完整 `N_SAMPLES`，不依赖显示哪一条路径。
 
-`result["scores"][M]` 为主更新的分步长 CRPS；`["Identity"][M]`、`["Resampling"][M]`、`["Kernel"][M]` 分别为其余集合方法；`["AR1"]` 和 `["RandomPositive"]` 为基准，各自都是长度 `k` 的数组。
+`result["scores"][M]` 为主更新的分步长 CRPS；`["Resampling"][M]`、`["Kernel"][M]` 分别为其余集合方法；`["AR1"]` 和 `["RandomPositive"]` 为基准，各自都是长度 `k` 的数组。
 
 ## 结果与查看器
 

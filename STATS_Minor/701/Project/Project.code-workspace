@@ -69,7 +69,7 @@
         "console": "integratedTerminal"
       },
       {
-        "name": "Project: EnKF identity demo",
+        "name": "Project: EnKF experiment",
         "type": "debugpy",
         "request": "launch",
         "program": "${workspaceFolder}/code/main.py",
@@ -120,7 +120,7 @@
         "problemMatcher": []
       },
       {
-        "label": "Project: EnKF identity demo",
+        "label": "Project: EnKF experiment",
         "type": "process",
         "command": "${command:python.interpreterPath}",
         "args": [

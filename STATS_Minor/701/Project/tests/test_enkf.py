@@ -22,10 +22,15 @@ class EnKFTests(unittest.TestCase):
         np.testing.assert_array_equal(self.R, original)
         self.assertTrue(np.isfinite(crps_score(forecast_result(a[:, :, None], np.arange(self.R.size)), self.R)))
 
-    def test_identity_update_does_not_use_observations(self):
-        a = enkf(self.parameter, self.R, 7, M=16, seed=42)["samples"][:, :, 0]
-        b = enkf(self.parameter, self.R + 100, 7, M=16, seed=42)["samples"][:, :, 0]
+    def test_default_update_is_affine_and_uses_parameter_return_mean(self):
+        parameter = self.parameter.copy()
+        parameter[0] = 0.3
+        a = enkf(parameter, self.R, 7, M=16, seed=42)["samples"]
+        b = enkf(parameter, self.R, 7, M=16,
+                 update_fn=OptimalAffineUpdate(mu_r=parameter[0]), seed=42)["samples"]
+        c = enkf(parameter, self.R + 1, 7, M=16, seed=42)["samples"]
         np.testing.assert_array_equal(a, b)
+        self.assertFalse(np.allclose(a, c))
 
     def test_single_state_particle_still_generates_k_return_samples(self):
         a = enkf(self.parameter, self.R, 7, M=1, seed=42)["samples"][:, :, 0]
@@ -67,7 +72,7 @@ class EnKFTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "update_fn must return"):
                 enkf(self.parameter, self.R, 4, M=8, update_fn=update, seed=1)
 
-    def test_unfinished_update_does_not_fall_back_to_identity(self):
+    def test_unfinished_update_does_not_fall_back_to_default(self):
         with self.assertRaises(NotImplementedError):
             enkf(self.parameter, self.R, 4, M=8, update_fn=generalized_inverse_update, seed=1)
 
@@ -112,11 +117,10 @@ class EnKFTests(unittest.TestCase):
         np.testing.assert_array_equal(a[:, :2], c[:, :2])
         self.assertFalse(np.allclose(a[:, 2], c[:, 2]))
 
-    def test_affine_single_particle_matches_identity_and_zero_return_is_finite(self):
+    def test_affine_single_particle_and_zero_return_are_finite(self):
         update = OptimalAffineUpdate(mu_r=self.parameter[0])
         a = enkf(self.parameter, self.R, 7, M=1, update_fn=update, seed=42)["samples"][:, :, 0]
-        b = enkf(self.parameter, self.R, 7, M=1, seed=42)["samples"][:, :, 0]
-        np.testing.assert_array_equal(a, b)
+        self.assertTrue(np.isfinite(a).all())
         self.assertTrue(np.isfinite(update(np.array([-3.0, -2.0, -1.0, 0.0]))).all())
         np.testing.assert_array_equal(update(np.array([-2.0, -2.0, 0.0])), [-2, -2])
 

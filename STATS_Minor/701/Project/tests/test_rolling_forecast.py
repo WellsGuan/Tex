@@ -4,7 +4,7 @@ from unittest.mock import patch
 
 import numpy as np
 
-from algorithms import EnsembleUpdate, IdentityUpdate, enkf, filter_ensemble, forecast_from_ensemble
+from algorithms import EnsembleUpdate, OptimalAffineUpdate, enkf, filter_ensemble, forecast_from_ensemble
 from utilities import ar_1_prediction, crps_score, forecast_result, random_positive_prediction
 
 
@@ -98,7 +98,7 @@ class RollingForecastTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             a = enkf(self.parameter, self.R, 7, k=1, M=8, seed=12, cache_dir=directory)
             self.assertFalse(a["filter_cache_hit"])
-            with patch.object(IdentityUpdate, "_update", side_effect=AssertionError("filter was recomputed")):
+            with patch.object(OptimalAffineUpdate, "_update", side_effect=AssertionError("filter was recomputed")):
                 b = enkf(self.parameter, self.R, 7, k=4, M=8, seed=12, cache_dir=directory)
                 c = enkf(self.parameter, self.R, 19, k=2, M=8, seed=12, cache_dir=directory)
             self.assertTrue(b["filter_cache_hit"])

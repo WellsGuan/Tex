@@ -4,7 +4,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 
-from algorithms import OptimalAffineUpdate, RegularizedKernelUpdate, ResamplingUpdate, enkf, identity_update
+from algorithms import OptimalAffineUpdate, RegularizedKernelUpdate, ResamplingUpdate, enkf
 from utilities import ar_1_parameter_initialization, ar_1_prediction, crps_score, data_initialization, parameter_initialization, random_positive_prediction, save_prediction_html, sv_simulation
 
 
@@ -45,14 +45,13 @@ def _updates(parameter):
         selected = kernel
     else:
         selected = UPDATE_FN
-    return {"Selected": selected, "Identity": identity_update, "Resampling": resampling, "Kernel": kernel}
+    return {"Selected": selected, "Resampling": resampling, "Kernel": kernel}
 
 
 def _plot_methods(result, M):
     score = result["scores"]
     return [
         ("Selected update", result["predictions"][M], score[M], "#0072B2"),
-        ("Identity update", result["identity_predictions"][M], score["Identity"][M], "#8A63A8"),
         ("Resampling (k(v))", result["resampling_predictions"][M], score["Resampling"][M], "#B21C3F"),
         ("Logistic kernel", result["kernel_predictions"][M], score["Kernel"][M], "#008B8B"),
         ("AR(1)", result["ar_predictions"], score["AR1"], "#D55E00"),
@@ -63,7 +62,6 @@ def _plot_methods(result, M):
 def _save_scores(result, output_prefix):
     n_train, R = result["n_train"], result["R"]
     groups = [(result["update_name"], result["predictions"], {M: result["scores"][M] for M in result["predictions"]}),
-              ("IdentityUpdate", result["identity_predictions"], result["scores"]["Identity"]),
               ("ResamplingUpdate (k(v))", result["resampling_predictions"], result["scores"]["Resampling"]),
               ("RegularizedKernelUpdate (logistic)", result["kernel_predictions"], result["scores"]["Kernel"])]
     path = ROOT / "results" / f"{output_prefix}prediction_scores.csv"
@@ -99,7 +97,7 @@ def _save_forecast_plot(result, dataset_name, output_prefix):
     observed = np.full(targets.size, np.nan)
     known = targets < result["R"].size
     observed[known] = result["R"][targets[known]]
-    rows = np.random.default_rng(SEED).integers(N_SAMPLES, size=6)
+    rows = np.random.default_rng(SEED).integers(N_SAMPLES, size=len(_plot_methods(result, PLOT_M)))
     windows = [(0, "All rolling forecast origins")]
     if targets.size > PLOT_ZOOM:
         windows.append((targets.size-PLOT_ZOOM, f"Last {PLOT_ZOOM} origins, including unobserved future targets"))
@@ -150,7 +148,7 @@ def run_experiment(R, *, dataset_name="Real data", output_prefix=""):
     positive_predictions = random_positive_prediction(R, N_SAMPLES, positive_upper, k=K, seed=SEED, forecast_start=start)
     scores = {"AR1": crps_score(ar_predictions, R, start=n_train),
               "RandomPositive": crps_score(positive_predictions, R, start=n_train),
-              "Identity": {}, "Resampling": {}, "Kernel": {}}
+              "Resampling": {}, "Kernel": {}}
     updates = _updates(parameter)
     update_name = type(updates["Selected"]).__name__
     if isinstance(updates["Selected"], OptimalAffineUpdate):
@@ -183,7 +181,7 @@ def run_experiment(R, *, dataset_name="Real data", output_prefix=""):
               f"resampling={np.array2string(scores['Resampling'][M], precision=7)}; "
               f"kernel={np.array2string(scores['Kernel'][M], precision=7)}", flush=True)
     result = {"R": R, "S": S, "n_train": n_train, "parameter": parameter, "update_name": update_name,
-              "predictions": tables["Selected"], "identity_predictions": tables["Identity"],
+              "predictions": tables["Selected"],
               "resampling_predictions": tables["Resampling"], "kernel_predictions": tables["Kernel"],
               "ar_parameter": ar_parameter, "ar_predictions": ar_predictions,
               "positive_predictions": positive_predictions, "positive_upper": positive_upper, "scores": scores}
@@ -192,7 +190,7 @@ def run_experiment(R, *, dataset_name="Real data", output_prefix=""):
     path = save_prediction_html(
         R, result["predictions"], ar_predictions, scores, ROOT/"results"/f"{output_prefix}enkf_ar1_prediction_viewer.html",
         start=n_train, M=PLOT_M, seed=SEED, update_name=update_name, dataset_name=dataset_name,
-        random_predictions=positive_predictions, random_upper=positive_upper, identity_scores=scores["Identity"],
+        random_predictions=positive_predictions, random_upper=positive_upper,
         resampling_predictions=result["resampling_predictions"], resampling_scores=scores["Resampling"],
         kernel_predictions=result["kernel_predictions"], kernel_scores=scores["Kernel"],
         horizon=PLOT_HORIZON, path_limit=HTML_PATH_LIMIT,
@@ -230,8 +228,8 @@ def main():
         for method_index, (label, _, values, color) in enumerate(_plot_methods(result, PLOT_M)):
             if label == "Positive uniform":
                 continue
-            if method_index < 4:
-                key = (None, "Identity", "Resampling", "Kernel")[method_index]
+            if method_index < 3:
+                key = (None, "Resampling", "Kernel")[method_index]
                 score = [result["scores"][M][PLOT_HORIZON-1] if key is None else result["scores"][key][M][PLOT_HORIZON-1] for M in sizes]
                 ax.plot(sizes, score, marker="o", color=color, label=label)
             else:
