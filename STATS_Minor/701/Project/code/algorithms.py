@@ -1,200 +1,275 @@
-from dataclasses import dataclass
+from abc import ABC, abstractmethod
 
 import numpy as np
-from scipy.special import expit
-
-from utilities import initialize_ensemble, propagate_states
+from scipy.special import erf
 
 
-def identity_update(forecast_particles, observed_return, *, params, rng):
-    return forecast_particles
+class EnsembleUpdate(ABC):
+    def reset(self, *, seed=None):
+        return self
+
+    def __call__(self, data, M=None):
+        data = np.asarray(data, dtype=float)
+        if data.ndim != 1 or data.size < 2 or not np.isfinite(data).all():
+            raise ValueError("data must contain finite forecast particles followed by one observation")
+        M = data.size - 1 if M is None else M
+        if not isinstance(M, (int, np.integer)) or isinstance(M, (bool, np.bool_)) or M < 1:
+            raise ValueError("M must be a positive integer")
+        if data.shape != (M + 1,):
+            raise ValueError("data must have shape (M + 1,)")
+
+        updated = np.asarray(self._update(data.copy()), dtype=float)
+        if updated.shape != (M,) or not np.isfinite(updated).all():
+            raise ValueError("an update must return a finite array of shape (M,)")
+        return updated.copy()
+
+    @abstractmethod
+    def _update(self, data):
+        raise NotImplementedError("Implement the update using data[:-1] and data[-1]")
 
 
-def squared_return_update(forecast_particles, observed_return, *, params, rng, damping=1.0):
-    raise NotImplementedError("Implement the squared-return gain and particle correction here")
+class IdentityUpdate(EnsembleUpdate):
+    def _update(self, data):
+        return data[:-1]
 
 
-def log_squared_return_update(forecast_particles, observed_return, *, params, rng, damping=1.0):
-    raise NotImplementedError("Implement the log-squared-return gain and particle correction here")
+class OptimalAffineUpdate(EnsembleUpdate):
+    def __init__(self, mu_r=0.0, *, observation="log_squared", epsilon=1e-12, seed=None):
+        if not np.isscalar(mu_r) or not np.isfinite(mu_r):
+            raise ValueError("mu_r must be a finite number")
+        if observation not in {"squared", "log_squared", "log_squared_gaussian"}:
+            raise ValueError("unknown affine observation model")
+        if not np.isscalar(epsilon) or not np.isfinite(epsilon) or epsilon <= 0:
+            raise ValueError("epsilon must be a positive finite number")
+        if seed is not None and (
+            not isinstance(seed, (int, np.integer))
+            or isinstance(seed, (bool, np.bool_))
+            or seed < 0
+        ):
+            raise ValueError("seed must be None or a nonnegative integer")
+        self.mu_r = float(mu_r)
+        self.observation = observation
+        self.epsilon = float(epsilon)
+        self.seed = seed
+        self.reset()
+
+    def reset(self, *, seed=None):
+        update_seed = self.seed if self.seed is not None else seed
+        self.rng = np.random.default_rng(np.random.SeedSequence(update_seed, spawn_key=(1,)))
+        return self
+
+    def _update(self, data):
+        H = data[:-1]
+        if H.size < 2 or np.ptp(H) == 0:
+            return H
+        centered_return = data[-1] - self.mu_r
+        Z = self.rng.standard_normal(H.size)
+        if self.observation == "squared":
+            y = centered_return**2
+            Y = np.exp(H) * Z**2
+        else:
+            y = 2 * np.log(max(abs(centered_return), np.sqrt(self.epsilon)))
+            if self.observation == "log_squared":
+                Y = H + 2 * np.log(np.maximum(np.abs(Z), np.finfo(float).tiny))
+            else:
+                Y = H - np.euler_gamma - np.log(2) + np.pi / np.sqrt(2) * Z
+        H_centered = H - H.mean()
+        Y_centered = Y - Y.mean()
+        denominator = np.dot(Y_centered, Y_centered)
+        if denominator == 0:
+            return H
+        gain = np.dot(H_centered, Y_centered) / denominator
+        return H + gain * (y - Y)
 
 
-def resampling_update(forecast_particles, observed_return, *, params, rng):
-    raise NotImplementedError("Implement observation weights and resample the forecast particles here")
+class ResamplingUpdate(EnsembleUpdate):
+    def __init__(self, mu_r=0.0, *, epsilon=1e-12, seed=None):
+        if not np.isscalar(mu_r) or not np.isfinite(mu_r):
+            raise ValueError("mu_r must be a finite number")
+        if not np.isscalar(epsilon) or not np.isfinite(epsilon) or epsilon <= 0:
+            raise ValueError("epsilon must be a positive finite number")
+        if seed is not None and (
+            not isinstance(seed, (int, np.integer))
+            or isinstance(seed, (bool, np.bool_))
+            or seed < 0
+        ):
+            raise ValueError("seed must be None or a nonnegative integer")
+        self.mu_r = float(mu_r)
+        self.epsilon = float(epsilon)
+        self.seed = seed
+        self.reset()
+
+    def reset(self, *, seed=None):
+        update_seed = self.seed if self.seed is not None else seed
+        self.rng = np.random.default_rng(np.random.SeedSequence(update_seed, spawn_key=(2,)))
+        return self
+
+    def _update(self, data):
+        h = np.sort(data[:-1])
+        if h.size == 1 or np.ptp(h) == 0:
+            return h
+        y = 2 * np.log(max(abs(data[-1] - self.mu_r), np.sqrt(self.epsilon)))
+        with np.errstate(over="ignore"):
+            log_weights = -0.5 * h - 0.5 * np.exp(y - h)
+        if not np.isfinite(log_weights).any():
+            raise ValueError("observation likelihoods exceed the supported numerical range")
+        weights = np.exp(log_weights - np.max(log_weights))
+        weights /= weights.sum()
+        cumulative = np.cumsum(weights[::-1])
+        cumulative /= cumulative[-1]
+        Z = self.rng.standard_normal(h.size)
+        v = np.clip(erf(np.abs(Z) / np.sqrt(2)), np.nextafter(0.0, 1.0), np.nextafter(1.0, 0.0))
+        j = np.searchsorted(cumulative, v, side="left")
+        return h[h.size - 1 - j]
 
 
-UPDATE_FUNCTIONS = {
-    "identity_update": identity_update,
-    "squared_return_update": squared_return_update,
-    "log_squared_return_update": log_squared_return_update,
-    "resampling_update": resampling_update,
-}
+class GeneralizedInverseUpdate(EnsembleUpdate):
+    def _update(self, data):
+        raise NotImplementedError("Implement the conditional-noise generalized-inverse update here")
 
 
-def enkf(
-    observed_returns,
-    params,
-    ensemble_size=128,
-    *,
-    update_fn=identity_update,
-    update_kwargs=None,
-    initial_particles=None,
-    rng=None,
-    store_particles=False,
-):
-    observed_returns = np.asarray(observed_returns, dtype=float)
-    if observed_returns.ndim != 1 or observed_returns.size == 0 or not np.isfinite(observed_returns).all():
-        raise ValueError("observed_returns must be a finite nonempty one-dimensional array")
-    if not isinstance(ensemble_size, (int, np.integer)) or isinstance(ensemble_size, bool) or ensemble_size < 2:
-        raise ValueError("ensemble_size must be an integer of at least two")
-    if isinstance(update_fn, str):
-        if update_fn not in UPDATE_FUNCTIONS:
-            raise ValueError(f"unknown update function: {update_fn}")
-        update_fn = UPDATE_FUNCTIONS[update_fn]
+class RegularizedKernelUpdate(EnsembleUpdate):
+    def __init__(self, mu_r=0.0, q=1.0, *, bandwidth=None, grid_size=129,
+                 tail_log_drop=32.0, epsilon=1e-12, seed=None):
+        if not all(np.isscalar(v) and np.isfinite(v) for v in (mu_r, q, tail_log_drop, epsilon)):
+            raise ValueError("kernel parameters must be finite numbers")
+        if q <= 0 or epsilon <= 0 or tail_log_drop < 16:
+            raise ValueError("require q > 0, epsilon > 0 and tail_log_drop >= 16")
+        if bandwidth is not None and (not np.isscalar(bandwidth) or not np.isfinite(bandwidth) or bandwidth <= 0):
+            raise ValueError("bandwidth must be None or a positive finite number")
+        if (not isinstance(grid_size, (int, np.integer)) or isinstance(grid_size, (bool, np.bool_))
+                or grid_size < 33 or grid_size % 2 == 0):
+            raise ValueError("grid_size must be an odd integer of at least 33")
+        if seed is not None and (not isinstance(seed, (int, np.integer))
+                                 or isinstance(seed, (bool, np.bool_)) or seed < 0):
+            raise ValueError("seed must be None or a nonnegative integer")
+        self.mu_r = float(mu_r)
+        self.q = float(q)
+        self.bandwidth = bandwidth
+        self.grid_size = int(grid_size)
+        self.tail_log_drop = float(tail_log_drop)
+        self.epsilon = float(epsilon)
+        fractions = np.linspace(-1, 1, self.grid_size)
+        self._fractions = fractions * np.abs(fractions)
+        self.seed = seed
+        self.reset()
+
+    def reset(self, *, seed=None):
+        update_seed = self.seed if self.seed is not None else seed
+        self.rng = np.random.default_rng(np.random.SeedSequence(update_seed, spawn_key=(3,)))
+        return self
+
+    @staticmethod
+    def _log_density(points, centers, bandwidth, y):
+        z = (points - centers) / bandwidth
+        with np.errstate(over="ignore"):
+            return -np.logaddexp(0, z) - np.logaddexp(0, -z) - points / 2 - np.exp(y - points) / 2
+
+    def _posterior_cdf(self, h, y):
+        bandwidth = self.bandwidth
+        if bandwidth is None:
+            bandwidth = 3 * self.q * np.sqrt(2 * np.pi) / (2 * np.pi**2 * h.size)
+        centers, counts = np.unique(h, return_counts=True)
+        lower = np.minimum(centers, y)
+        upper = np.maximum(centers, y)
+        for _ in range(48):
+            middle = lower + (upper - lower) / 2
+            derivative = np.expm1(np.minimum(y - middle, 700)) / 2 - np.tanh((middle - centers) / (2 * bandwidth)) / bandwidth
+            lower = np.where(derivative > 0, middle, lower)
+            upper = np.where(derivative > 0, upper, middle)
+            if np.all(upper - lower <= 1e-7 * bandwidth + 1e-12):
+                break
+        modes = lower + (upper - lower) / 2
+        peaks = self._log_density(modes, centers, bandwidth, y)
+        left_width = np.full(centers.size, min(bandwidth, 2.0))
+        right_width = left_width.copy()
+        for _ in range(64):
+            expand_left = self._log_density(modes - left_width, centers, bandwidth, y) > peaks - self.tail_log_drop
+            expand_right = self._log_density(modes + right_width, centers, bandwidth, y) > peaks - self.tail_log_drop
+            if not np.any(expand_left | expand_right):
+                break
+            left_width *= np.where(expand_left, 2, 1)
+            right_width *= np.where(expand_right, 2, 1)
+        else:
+            raise ValueError("could not bracket the regularized posterior tails")
+        widths = np.where(self._fractions < 0, left_width[:, None], right_width[:, None])
+        knots = modes[:, None] + widths * self._fractions
+        log_density = self._log_density(knots, centers[:, None], bandwidth, y) + np.log(counts[:, None])
+        maximum = np.max(log_density)
+        if not np.isfinite(maximum) or np.any(np.diff(knots, axis=1) <= 0):
+            raise ValueError("kernel grid exceeds the supported numerical range")
+        density = np.exp(log_density - maximum)
+        cell_density = (density[:, :-1] + density[:, 1:]) / 2
+        changes = np.diff(np.pad(cell_density, ((0, 0), (1, 1))), axis=1)
+        order = np.argsort(knots.ravel())
+        x, starts = np.unique(knots.ravel()[order], return_index=True)
+        changes = np.add.reduceat(changes.ravel()[order], starts)
+        levels = np.maximum(np.cumsum(changes, dtype=np.longdouble)[:-1], 0)
+        mass = levels * np.diff(x)
+        cumulative = np.concatenate(([0], np.cumsum(mass, dtype=np.longdouble)))
+        if not np.isfinite(cumulative[-1]) or cumulative[-1] <= 0:
+            raise ValueError("regularized posterior has no numerically resolved mass")
+        cumulative = np.asarray(cumulative / cumulative[-1], dtype=float)
+        cumulative[-1] = 1.0
+        return x, cumulative
+
+    def _update(self, data):
+        h = data[:-1]
+        y = 2 * np.log(max(abs(data[-1] - self.mu_r), np.sqrt(self.epsilon)))
+        x, cumulative = self._posterior_cdf(h, y)
+        Z = self.rng.standard_normal(h.size)
+        v = np.clip(erf(np.abs(Z) / np.sqrt(2)), np.nextafter(0.0, 1.0), np.nextafter(1.0, 0.0))
+        probability = np.clip(1 - v, np.nextafter(0.0, 1.0), np.nextafter(1.0, 0.0))
+        right = np.clip(np.searchsorted(cumulative, probability, side="left"), 1, x.size - 1)
+        left = right - 1
+        fraction = (probability - cumulative[left]) / (cumulative[right] - cumulative[left])
+        return x[left] + fraction * (x[right] - x[left])
+
+
+identity_update = IdentityUpdate()
+optimal_affine_update = OptimalAffineUpdate()
+resampling_update = ResamplingUpdate()
+generalized_inverse_update = GeneralizedInverseUpdate()
+
+
+def enkf(parameter, R, k, M=256, update_fn=identity_update, *, seed=None):
+    parameter = np.asarray(parameter, dtype=float)
+    R = np.asarray(R, dtype=float)
+    if parameter.shape != (4,) or not np.isfinite(parameter).all():
+        raise ValueError("parameter must be a finite array [mu_r, mu_h, phi, q]")
+    mu_r, mu_h, phi, q = parameter
+    if abs(phi) >= 1 or q <= 0:
+        raise ValueError("require abs(phi) < 1 and q > 0")
+    if R.ndim != 1 or R.size == 0 or not np.isfinite(R).all():
+        raise ValueError("R must be a finite nonempty one-dimensional observation array")
+    if not isinstance(k, (int, np.integer)) or isinstance(k, (bool, np.bool_)) or k < 1:
+        raise ValueError("k must be a positive integer")
+    if not isinstance(M, (int, np.integer)) or isinstance(M, (bool, np.bool_)) or M < 1:
+        raise ValueError("M must be a positive integer")
     if not callable(update_fn):
-        raise TypeError("update_fn must be a function or a registered function name")
-    options = {} if update_kwargs is None else dict(update_kwargs)
-    reserved = {"forecast_particles", "observed_return", "params", "rng"}
-    if reserved.intersection(options):
-        raise ValueError("update_kwargs cannot replace the standard update arguments")
-    rng = np.random.default_rng(rng)
-    if initial_particles is None:
-        particles = initialize_ensemble(params, ensemble_size, rng)
-    else:
-        particles = np.asarray(initial_particles, dtype=float).copy()
-        if particles.shape != (ensemble_size,) or not np.isfinite(particles).all():
-            raise ValueError("initial_particles must contain ensemble_size finite values")
-    means = np.empty(observed_returns.size)
-    variances = np.empty(observed_returns.size)
-    history = np.empty((observed_returns.size, ensemble_size)) if store_particles else None
-    for t, observed_return in enumerate(observed_returns):
-        forecast_particles = propagate_states(particles, params, rng)
-        updated = update_fn(
-            forecast_particles,
-            float(observed_return),
-            params=params,
-            rng=rng,
-            **options,
-        )
-        particles = np.asarray(updated, dtype=float).copy()
-        if particles.shape != (ensemble_size,) or not np.isfinite(particles).all():
-            raise ValueError("update_fn must return a finite array of shape (ensemble_size,)")
-        means[t] = particles.mean()
-        variances[t] = particles.var(ddof=1)
-        if history is not None:
-            history[t] = particles
-    return {
-        "mean": means,
-        "variance": variances,
-        "particles": particles,
-        "particle_history": history,
-    }
+        raise TypeError("update_fn must be a callable update object or function")
+    if seed is not None and (
+        not isinstance(seed, (int, np.integer))
+        or isinstance(seed, (bool, np.bool_))
+        or seed < 0
+    ):
+        raise ValueError("seed must be None or a nonnegative integer")
 
+    if isinstance(update_fn, EnsembleUpdate):
+        update_fn.reset(seed=seed)
+    rng = np.random.default_rng(seed)
+    H = rng.normal(mu_h, q / np.sqrt(1 - phi**2), size=M)
+    predictions = np.empty((k, R.size))
 
-def gaussian_replacement_filter(observed_returns, params, *, initial_mean=None, initial_variance=None):
-    raise NotImplementedError("Implement the Gaussian replacement prediction and update recursions here")
+    for t, observed_return in enumerate(R):
+        H_forecast = mu_h + phi * (H - mu_h) + q * rng.normal(size=M)
+        sampled_H = rng.choice(H_forecast, size=k, replace=True)
+        predictions[:, t] = mu_r + np.exp(sampled_H / 2) * rng.normal(size=k)
 
+        data = np.append(H_forecast, observed_return)
+        H = np.asarray(update_fn(data), dtype=float)
+        if H.shape != (M,) or not np.isfinite(H).all():
+            raise ValueError("update_fn must return a finite array of shape (M,)")
+        H = H.copy()
 
-def bootstrap_filter(observed_returns, params, ensemble_size=128, *, initial_particles=None, rng=None, store_particles=False):
-    return enkf(
-        observed_returns,
-        params,
-        ensemble_size,
-        update_fn=resampling_update,
-        initial_particles=initial_particles,
-        rng=rng,
-        store_particles=store_particles,
-    )
-
-
-def kernel_transport_filter(observed_returns, params, ensemble_size=128, *, kernel=None, scale=0.02, initial_particles=None, rng=None, store_particles=False):
-    raise NotImplementedError("Implement the retained kernel distribution and generalized-inverse update here")
-
-
-def forecast_paths(posterior_samples, params, horizon, rng):
-    states = np.asarray(posterior_samples, dtype=float).copy()
-    if horizon < 1 or states.ndim != 1 or states.size == 0 or not np.isfinite(states).all():
-        raise ValueError("require a positive horizon and finite posterior samples")
-    latent = np.empty((states.size, horizon))
-    returns = np.empty_like(latent)
-    for step in range(horizon):
-        states = propagate_states(states, params, rng)
-        latent[:, step] = states
-        returns[:, step] = params.mu_r + np.exp(states / 2) * rng.normal(size=states.size)
-    return latent, returns
-
-
-@dataclass(frozen=True)
-class AR1Fit:
-    intercept: float
-    phi: float
-    innovation_scale: float
-
-
-def fit_ar1(training_values):
-    values = np.asarray(training_values, dtype=float)
-    if values.ndim != 1 or values.size < 4 or not np.isfinite(values).all():
-        raise ValueError("need at least four finite training observations")
-    design = np.column_stack((np.ones(values.size - 1), values[:-1]))
-    coefficients, _, rank, _ = np.linalg.lstsq(design, values[1:], rcond=None)
-    if rank != 2:
-        raise ValueError("training series does not identify an AR(1) with intercept")
-    residual = values[1:] - design @ coefficients
-    scale = np.sqrt(np.sum(residual**2) / (values.size - 3))
-    return AR1Fit(float(coefficients[0]), float(coefficients[1]), float(scale))
-
-
-def ar1_forecast(fit, last_value, horizon, n_samples, rng):
-    if horizon < 1 or n_samples < 1 or not np.isfinite(last_value):
-        raise ValueError("invalid horizon, sample count, or last observation")
-    means = np.empty(horizon)
-    paths = np.empty((n_samples, horizon))
-    current_mean = float(last_value)
-    current_samples = np.full(n_samples, last_value, dtype=float)
-    for step in range(horizon):
-        current_mean = fit.intercept + fit.phi * current_mean
-        current_samples = fit.intercept + fit.phi * current_samples + fit.innovation_scale * rng.normal(size=n_samples)
-        means[step] = current_mean
-        paths[:, step] = current_samples
-    return means, paths
-
-
-def persistence_forecast(last_value, horizon):
-    if horizon < 1 or not np.isfinite(last_value):
-        raise ValueError("invalid horizon or last observation")
-    return np.full(horizon, last_value, dtype=float)
-
-
-def logistic_pdf(values, scale=1.0):
-    if not np.isfinite(scale) or scale <= 0:
-        raise ValueError("scale must be positive and finite")
-    z = np.abs(np.asarray(values, dtype=float) / scale)
-    return np.exp(-z) / (scale * (1 + np.exp(-z))**2)
-
-
-def logistic_cdf(values, scale=1.0):
-    if not np.isfinite(scale) or scale <= 0:
-        raise ValueError("scale must be positive and finite")
-    return expit(np.asarray(values, dtype=float) / scale)
-
-
-def logistic_quantile(probabilities, scale=1.0):
-    probabilities = np.asarray(probabilities, dtype=float)
-    if not np.isfinite(scale) or scale <= 0:
-        raise ValueError("scale must be positive and finite")
-    if not np.isfinite(probabilities).all() or np.any((probabilities <= 0) | (probabilities >= 1)):
-        raise ValueError("probabilities must lie strictly between zero and one")
-    return scale * (np.log(probabilities) - np.log1p(-probabilities))
-
-
-def mixture_pdf(values, centers, scale, weights=None):
-    centers = np.asarray(centers, dtype=float)
-    if centers.ndim != 1 or centers.size == 0 or not np.isfinite(centers).all():
-        raise ValueError("centers must be a finite nonempty one-dimensional array")
-    weights = np.ones(centers.size) / centers.size if weights is None else np.asarray(weights, dtype=float)
-    if weights.shape != centers.shape or not np.isfinite(weights).all() or np.any(weights < 0) or not np.isclose(weights.sum(), 1):
-        raise ValueError("weights must be nonnegative and sum to one")
-    values = np.asarray(values, dtype=float)
-    density = np.zeros_like(values)
-    for center, weight in zip(centers, weights):
-        density += weight * logistic_pdf(values - center, scale)
-    return density
+    return predictions

@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EnKF 与 AR(1) 预测对比</title>
+<style>
+:root{color-scheme:light dark;--bg:#f5f7fa;--panel:#fff;--text:#192434;--muted:#596879;--border:#d8e0e9;--blue:#0072b2;--orange:#d55e00;--green:#14804a;--red:#b21c3f;--teal:#008b8b;--observed:#303b48;--grid:#e7ecf2}
+@media(prefers-color-scheme:dark){:root{--bg:#101820;--panel:#18232e;--text:#e6edf4;--muted:#adbdcc;--border:#3a4c5e;--blue:#65bde8;--orange:#ffa16b;--green:#83d3a6;--red:#ff8da6;--teal:#75d0d0;--observed:#d5dee7;--grid:#2c3c4c}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:1440px;margin:auto;padding:28px 24px 20px}
+header{margin-bottom:22px}
+h1{margin:0 0 7px;font-size:25px;font-weight:600;letter-spacing:-.4px}
+p{margin:0;color:var(--muted)}
+.controls{display:grid;grid-template-columns:repeat(var(--control-count,3),minmax(0,1fr));gap:18px;background:var(--panel);padding:18px 20px;border:1px solid var(--border);border-radius:12px}
+label{display:flex;flex-direction:column;gap:7px;font-weight:500}
+select,input{width:100%;min-width:0;border:1px solid var(--border);border-radius:7px;padding:9px 11px;background:var(--panel);color:var(--text);font:inherit}
+select:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.scores{display:grid;grid-template-columns:repeat(var(--score-count,2),minmax(0,1fr));gap:18px;margin:18px 0}
+.score{padding:14px 20px;background:var(--panel);border:1px solid var(--border);border-radius:10px}
+.score-name{display:flex;align-items:center;gap:9px;font-size:14px;color:var(--muted)}
+.swatch{width:18px;height:3px;background:var(--blue)}
+.swatch.ar{background:var(--orange)}
+.swatch.random{background:var(--green)}
+.swatch.resampling{background:var(--red)}
+.swatch.kernel{background:var(--teal)}
+.score-value{display:block;margin-top:3px;font-size:25px;font-weight:500;font-variant-numeric:tabular-nums;letter-spacing:-.3px}
+.score-note{font-size:13px;margin-top:3px;color:var(--muted)}
+.chart-panel{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:4px;overflow:hidden}
+#chart{height:740px;width:100%}
+#status{padding:20px}
+footer{padding-top:13px;font-size:13px;color:var(--muted)}
+@media(max-width:640px){main{padding:18px 10px}h1{font-size:22px}.controls{grid-template-columns:1fr;padding:14px;gap:11px}.scores{gap:10px;grid-template-columns:1fr}.score{padding:12px}.score-value{font-size:20px}#chart{height:680px}.score-name{font-size:13px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>EnKF 与 AR(1) 预测对比</h1>
+<p id="metadata"></p>
+</header>
+<section class="controls" aria-label="预测序列选择">
+<label for="ensemble">EnKF 集合规模 M<select id="ensemble"></select></label>
+<label for="enkf-path">EnKF 路径编号<input id="enkf-path" type="number" min="1" step="1"></label>
+<label for="resampling-path" id="resampling-control" hidden>重采样路径编号<input id="resampling-path" type="number" min="1" step="1"></label>
+<label for="kernel-path" id="kernel-control" hidden>逻辑核路径编号<input id="kernel-path" type="number" min="1" step="1"></label>
+<label for="ar-path">AR(1) 路径编号<input id="ar-path" type="number" min="1" step="1"></label>
+<label for="positive-path" id="positive-control" hidden>随机正数路径编号<input id="positive-path" type="number" min="1" step="1"></label>
+</section>
+<section class="scores" aria-label="完整测试段 CRPS">
+<div class="score"><span class="score-name"><span class="swatch"></span><span id="enkf-score-label">EnKF CRPS</span></span><strong class="score-value" id="enkf-score"></strong><p class="score-note">完整预测集合 · 越小越好</p></div>
+<div class="score" id="resampling-card" hidden><span class="score-name"><span class="swatch resampling"></span><span id="resampling-label">重采样 CRPS</span></span><strong class="score-value" id="resampling-score"></strong><p class="score-note">条件噪声 k(v) 更新 · 越小越好</p></div>
+<div class="score" id="kernel-card" hidden><span class="score-name"><span class="swatch kernel"></span><span id="kernel-label">逻辑核 CRPS</span></span><strong class="score-value" id="kernel-score"></strong><p class="score-note">平滑后验数值求逆 · 越小越好</p></div>
+<div class="score" id="identity-card" hidden><span class="score-name" id="identity-label">不更新 CRPS</span><strong class="score-value" id="identity-score"></strong><p class="score-note">同一集合规模 · 越小越好</p></div>
+<div class="score"><span class="score-name"><span class="swatch ar"></span>AR(1) CRPS</span><strong class="score-value" id="ar-score"></strong><p class="score-note">完整预测集合 · 越小越好</p></div>
+<div class="score" id="positive-card" hidden><span class="score-name"><span class="swatch random"></span>随机正数 CRPS</span><strong class="score-value" id="positive-score"></strong><p class="score-note" id="positive-description"></p></div>
+</section>
+<section class="chart-panel" aria-label="实际收益与选定的预测序列">
+<div id="status" role="status">正在载入预测数据…</div>
+<div id="chart" role="img" aria-label="上图为完整测试段，下图为最近 200 个测试时点；可拖动框选缩放，双击恢复"></div>
+</section>
+<footer id="score-note"></footer>
+</main>
+<script>__SV_PLOTLY_RUNTIME__</script>
+<script type="application/json" id="forecast-data">__SV_FORECAST_DATA__</script>
+<script>
+(() => {
+    const data = JSON.parse(document.getElementById("forecast-data").textContent);
+    const chart = document.getElementById("chart");
+    const ensemble = document.getElementById("ensemble");
+    const enkfPath = document.getElementById("enkf-path");
+    const arPath = document.getElementById("ar-path");
+    const positivePath = document.getElementById("positive-path");
+    const resamplingPath = document.getElementById("resampling-path");
+    const kernelPath = document.getElementById("kernel-path");
+    const status = document.getElementById("status");
+    const cache = new Map();
+    const times = Array.from({length:data.length}, (_, i) => data.start + i);
+    const zoomStart = Math.max(0, data.length - 200);
+    let initialized = false;
+    function decode(encoded) {
+        const raw = atob(encoded);
+        const bytes = new Uint8Array(raw.length);
+        for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+        return new Float32Array(bytes.buffer);
+    }
+    function samples(key) {
+        if (!cache.has(key)) {
+            const encoded = key === "AR1" ? data.ar1 : key === "RandomPositive" ? data.random_positive : key.startsWith("Resampling:") ? data.resampling[key.slice(11)] : key.startsWith("Kernel:") ? data.kernel[key.slice(7)] : data.enkf[key];
+            cache.set(key, decode(encoded));
+        }
+        return cache.get(key);
+    }
+    function path(key, row) {
+        return samples(key).subarray((row - 1) * data.length, row * data.length);
+    }
+    function index(input) {
+        const value = Number(input.value);
+        return Number.isFinite(value) ? Math.min(data.sample_count, Math.max(1, Math.trunc(value))) : 1;
+    }
+    function colors() {
+        const style = getComputedStyle(document.documentElement);
+        const get = name => style.getPropertyValue(name).trim();
+        return {panel:get("--panel"),text:get("--text"),muted:get("--muted"),blue:get("--blue"),orange:get("--orange"),green:get("--green"),red:get("--red"),teal:get("--teal"),observed:get("--observed"),grid:get("--grid")};
+    }
+    function render() {
+        const size = ensemble.value;
+        const i = index(enkfPath);
+        const j = index(arPath);
+        const p = index(positivePath);
+        const r = index(resamplingPath);
+        const k = index(kernelPath);
+        enkfPath.value = i;
+        arPath.value = j;
+        positivePath.value = p;
+        resamplingPath.value = r;
+        kernelPath.value = k;
+        const forecast = path(size, i);
+        const baseline = path("AR1", j);
+        const color = colors();
+        const definitions = [
+            {name:"实际收益",y:data.observed,color:color.observed},
+            {name:`EnKF 路径 ${i} · M=${size}`,y:forecast,color:color.blue},
+            {name:`AR(1) 路径 ${j}`,y:baseline,color:color.orange}
+        ];
+        if (data.resampling) definitions.push({name:`重采样路径 ${r} · M=${size}`,y:path(`Resampling:${size}`,r),color:color.red});
+        if (data.kernel) definitions.push({name:`逻辑核路径 ${k} · M=${size}`,y:path(`Kernel:${size}`,k),color:color.teal});
+        if (data.random_positive) definitions.push({name:`随机正数路径 ${p}`,y:path("RandomPositive",p),color:color.green});
+        const traces = [];
+        for (const detail of [false, true]) {
+            for (const series of definitions) {
+                traces.push({type:"scatter",mode:"lines",name:series.name,legendgroup:series.name,
+                    x:detail ? times.slice(zoomStart) : times,
+                    y:detail ? series.y.slice(zoomStart) : series.y,
+                    xaxis:detail ? "x2" : "x",yaxis:detail ? "y2" : "y",
+                    showlegend:!detail,line:{color:series.color,width:detail ? 1.4 : 1},
+                    hovertemplate:"%{y:.6f}<extra>%{fullData.name}</extra>"});
+            }
+        }
+        const axis = {gridcolor:color.grid,zerolinecolor:color.grid,tickfont:{color:color.muted},automargin:true};
+        const layout = {
+            autosize:true,paper_bgcolor:color.panel,plot_bgcolor:color.panel,
+            font:{family:"-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif",color:color.text,size:13},
+            margin:{l:68,r:24,t:80,b:48},hovermode:"x unified",dragmode:"zoom",uirevision:"forecast-viewer",
+            legend:{orientation:"h",x:0,y:1.14,font:{size:12}},
+            xaxis:{...axis,anchor:"y",tickformat:"d"},
+            yaxis:{...axis,domain:[0.58,1],title:{text:"对数收益"}},
+            xaxis2:{...axis,anchor:"y2",title:{text:"收益序列索引"},tickformat:"d"},
+            yaxis2:{...axis,domain:[0,0.42],title:{text:"对数收益"}},
+            annotations:[
+                {text:"完整测试区间",xref:"paper",yref:"paper",x:0,y:1.055,xanchor:"left",showarrow:false,font:{size:14,color:color.text}},
+                {text:`最近 ${data.length - zoomStart} 个测试时点`,xref:"paper",yref:"paper",x:0,y:0.465,xanchor:"left",showarrow:false,font:{size:14,color:color.text}}
+            ]
+        };
+        document.getElementById("enkf-score-label").textContent = `EnKF CRPS · M=${size}`;
+        document.getElementById("enkf-score").textContent = Number(data.scores[size]).toPrecision(8);
+        if (data.identity_scores) {
+            document.getElementById("identity-label").textContent = `不更新 CRPS · M=${size}`;
+            document.getElementById("identity-score").textContent = Number(data.identity_scores[size]).toPrecision(8);
+        }
+        if (data.resampling_scores) {
+            document.getElementById("resampling-label").textContent = `重采样 CRPS · M=${size}`;
+            document.getElementById("resampling-score").textContent = Number(data.resampling_scores[size]).toPrecision(8);
+        }
+        if (data.kernel_scores) {
+            document.getElementById("kernel-label").textContent = `逻辑核 CRPS · M=${size}`;
+            document.getElementById("kernel-score").textContent = Number(data.kernel_scores[size]).toPrecision(8);
+        }
+        document.getElementById("ar-score").textContent = Number(data.scores.AR1).toPrecision(8);
+        if (data.random_positive) document.getElementById("positive-score").textContent = Number(data.scores.RandomPositive).toPrecision(8);
+        const operation = initialized ? Plotly.react : Plotly.newPlot;
+        initialized = true;
+        return operation(chart,traces,layout,{responsive:true,displaylogo:false,scrollZoom:true,
+            modeBarButtonsToRemove:["lasso2d","select2d"]}).then(() => {status.hidden = true;});
+    }
+    for (const size of data.ensemble_sizes) {
+        const option = document.createElement("option");
+        option.value = size;
+        option.textContent = size;
+        ensemble.append(option);
+    }
+    ensemble.value = data.initial_M;
+    enkfPath.max = arPath.max = positivePath.max = resamplingPath.max = kernelPath.max = data.sample_count;
+    enkfPath.value = data.initial_enkf_path;
+    arPath.value = data.initial_ar_path;
+    positivePath.value = data.initial_random_path || 1;
+    resamplingPath.value = data.initial_resampling_path || 1;
+    kernelPath.value = data.initial_kernel_path || 1;
+    document.documentElement.style.setProperty("--control-count", 3 + Number(Boolean(data.random_positive)) + Number(Boolean(data.resampling)) + Number(Boolean(data.kernel)));
+    document.documentElement.style.setProperty("--score-count", 2 + Number(Boolean(data.random_positive)) + Number(Boolean(data.identity_scores)) + Number(Boolean(data.resampling)) + Number(Boolean(data.kernel)));
+    document.getElementById("kernel-control").hidden = !data.kernel;
+    document.getElementById("kernel-card").hidden = !data.kernel;
+    document.getElementById("resampling-control").hidden = !data.resampling;
+    document.getElementById("resampling-card").hidden = !data.resampling;
+    document.documentElement.classList.toggle("has-random", Boolean(data.random_positive));
+    document.documentElement.classList.toggle("has-identity", Boolean(data.identity_scores));
+    document.getElementById("identity-card").hidden = !data.identity_scores;
+    document.getElementById("positive-control").hidden = !data.random_positive;
+    document.getElementById("positive-card").hidden = !data.random_positive;
+    document.getElementById("positive-description").textContent = data.random_upper ? `均匀分布 U(0, ${Number(data.random_upper).toPrecision(5)})` : "完整预测集合 · 越小越好";
+    const datasetName = data.dataset_name || "Real data";
+    document.title = `${datasetName} · EnKF 与 AR(1) 预测对比`;
+    document.querySelector("h1").textContent = `${datasetName} · EnKF 与 AR(1) 预测对比`;
+    document.getElementById("metadata").textContent = `更新方法：${data.update_name || "自定义"} · 测试索引 ${data.start}—${data.start + data.length - 1} · 每时点 ${data.sample_count} 个预测样本`;
+    document.getElementById("score-note").textContent = `曲线展示选中的一步预测样本序列。CRPS 使用全部 ${data.sample_count} 个预测样本、完整 ${data.length.toLocaleString()} 个测试时点计算，切换路径不改变集合评分。拖动框选可缩放，双击恢复。`;
+    function showError(error) {status.hidden = false; status.textContent = `无法显示图形：${error.message}`;}
+    for (const input of [ensemble, enkfPath, arPath, positivePath, resamplingPath, kernelPath]) input.addEventListener("change", () => {try {render().catch(showError);} catch(error) {showError(error);}});
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {render().catch(showError);});
+    try {render().catch(showError);} catch(error) {showError(error);}
+})();
+</script>
+</body>
+</html>

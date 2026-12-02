@@ -1,76 +1,124 @@
 import unittest
+from unittest.mock import Mock
 
 import numpy as np
 
-from algorithms import enkf, identity_update, squared_return_update
-from utilities import SVParameters
+from algorithms import EnsembleUpdate, OptimalAffineUpdate, enkf, generalized_inverse_update
+from utilities import crps_score
 
 
-class EnKFInterfaceTests(unittest.TestCase):
+class EnKFTests(unittest.TestCase):
     def setUp(self):
-        self.params = SVParameters()
+        self.parameter = np.array([0.0, -2.0, 0.6, 0.2])
+        self.R = np.array([0.1, -0.2, 0.3, -0.1, 0.05])
 
-    def test_default_identity_ignores_observations(self):
-        a = enkf([0.01, 0.02, 0.03], self.params, 8, rng=42, store_particles=True)
-        b = enkf([-1, 7, 9], self.params, 8, rng=42, store_particles=True)
-        np.testing.assert_array_equal(a["particle_history"], b["particle_history"])
-        self.assertIsNone(enkf([0.01], self.params, 8, rng=42)["particle_history"])
+    def test_prediction_shape_seed_and_score(self):
+        original = self.R.copy()
+        a = enkf(self.parameter, self.R, 19, M=8, seed=701)
+        b = enkf(self.parameter, self.R, 19, M=8, seed=701)
+        self.assertEqual(a.shape, (19, self.R.size))
+        self.assertTrue(np.isfinite(a).all())
+        np.testing.assert_array_equal(a, b)
+        np.testing.assert_array_equal(self.R, original)
+        self.assertTrue(np.isfinite(crps_score(a, self.R)))
 
-    def test_named_and_callable_updates_agree(self):
-        a = enkf([0.01, 0.02], self.params, 8, update_fn=identity_update, rng=3)
-        b = enkf([0.01, 0.02], self.params, 8, update_fn="identity_update", rng=3)
-        np.testing.assert_array_equal(a["particles"], b["particles"])
+    def test_identity_update_does_not_use_observations(self):
+        a = enkf(self.parameter, self.R, 7, M=16, seed=42)
+        b = enkf(self.parameter, self.R + 100, 7, M=16, seed=42)
+        np.testing.assert_array_equal(a, b)
 
-    def test_callback_receives_each_observation_and_its_parameters(self):
-        received = []
+    def test_single_state_particle_still_generates_k_return_samples(self):
+        a = enkf(self.parameter, self.R, 7, M=1, seed=42)
+        b = enkf(self.parameter, self.R + 100, 7, M=1, seed=42)
+        self.assertEqual(a.shape, (7, self.R.size))
+        self.assertTrue(np.isfinite(a).all())
+        self.assertTrue(np.all(np.ptp(a, axis=0) > 0))
+        np.testing.assert_array_equal(a, b)
 
-        def update(forecast_particles, observed_return, *, params, rng, offset):
-            received.append(observed_return)
-            self.assertIs(params, self.params)
-            self.assertIsInstance(rng, np.random.Generator)
-            return np.full_like(forecast_particles, observed_return + offset)
+    def test_observation_affects_next_prediction_only_after_update(self):
+        def update(data):
+            return np.full(data.size - 1, data[-1])
 
-        result = enkf(
-            [1, 2, 3],
-            self.params,
-            8,
-            update_fn=update,
-            update_kwargs={"offset": 10},
-            initial_particles=np.zeros(8),
-            rng=5,
-            store_particles=True,
-        )
-        self.assertEqual(received, [1, 2, 3])
-        np.testing.assert_array_equal(result["mean"], [11, 12, 13])
-        np.testing.assert_array_equal(result["particles"], np.full(8, 13))
-        self.assertEqual(result["particle_history"].shape, (3, 8))
+        changed = self.R.copy()
+        changed[2] += 1
+        a = enkf(self.parameter, self.R, 11, M=8, update_fn=update, seed=12)
+        b = enkf(self.parameter, changed, 11, M=8, update_fn=update, seed=12)
+        np.testing.assert_array_equal(a[:, :3], b[:, :3])
+        np.testing.assert_allclose(b[:, 3], np.exp(self.parameter[2] / 2) * a[:, 3])
+        np.testing.assert_array_equal(a[:, 4:], b[:, 4:])
 
-    def test_prediction_runs_once_between_updates(self):
-        def update(forecast_particles, observed_return, *, params, rng):
-            return np.zeros_like(forecast_particles)
+    def test_update_receives_all_particles_and_current_observation(self):
+        class RecordingUpdate(EnsembleUpdate):
+            def __init__(self):
+                self.inputs = []
 
-        deterministic_drift = SVParameters(mu_h=2, phi=0.5, q=0.2)
-        captured = []
+            def _update(self, data):
+                self.inputs.append(data.copy())
+                return data[:-1]
 
-        def capture(forecast_particles, observed_return, *, params, rng):
-            captured.append(forecast_particles.copy())
-            return update(forecast_particles, observed_return, params=params, rng=rng)
+        update = RecordingUpdate()
+        enkf(self.parameter, self.R, 3, M=9, update_fn=update, seed=2)
+        self.assertEqual(len(update.inputs), self.R.size)
+        self.assertTrue(all(data.shape == (10,) for data in update.inputs))
+        np.testing.assert_array_equal([data[-1] for data in update.inputs], self.R)
 
-        enkf([0, 0], deterministic_drift, 8, update_fn=capture, initial_particles=np.zeros(8), rng=23)
-        expected_rng = np.random.default_rng(23)
-        np.testing.assert_array_equal(captured[0], 1 + 0.2 * expected_rng.normal(size=8))
-        np.testing.assert_array_equal(captured[1], 1 + 0.2 * expected_rng.normal(size=8))
+    def test_invalid_update_result_is_rejected(self):
+        for update in [lambda data: data, lambda data: np.full(data.size - 1, np.nan)]:
+            with self.assertRaisesRegex(ValueError, "update_fn must return"):
+                enkf(self.parameter, self.R, 4, M=8, update_fn=update, seed=1)
 
-    def test_invalid_callback_output_is_rejected(self):
-        def update(forecast_particles, observed_return, *, params, rng):
-            return forecast_particles[:-1]
-
-        with self.assertRaisesRegex(ValueError, "update_fn must return"):
-            enkf([0.01], self.params, 8, update_fn=update, rng=1)
-
-    def test_unfinished_algorithm_is_not_silently_identity(self):
+    def test_unfinished_update_does_not_fall_back_to_identity(self):
         with self.assertRaises(NotImplementedError):
-            enkf([0.01], self.params, 8, update_fn=squared_return_update, rng=1)
+            enkf(self.parameter, self.R, 4, M=8, update_fn=generalized_inverse_update, seed=1)
+
+    def test_log_affine_correction_with_known_noise(self):
+        H = np.array([-1.0, -1.0, 1.0, 1.0])
+        eta = np.array([-1.0, 1.0, -1.0, 1.0])
+        update = OptimalAffineUpdate(mu_r=0.3)
+        update.rng = Mock()
+        update.rng.standard_normal.return_value = np.exp(eta / 2)
+        data = np.append(H, 0.3 + np.e)
+        original = data.copy()
+        np.testing.assert_allclose(update(data), H / 2 + 1 - eta / 2)
+        np.testing.assert_array_equal(data, original)
+
+    def test_gaussian_replacement_uses_matched_noise_moments(self):
+        H = np.array([-1.0, -1.0, 1.0, 1.0])
+        Z = np.array([-1.0, 1.0, -1.0, 1.0])
+        update = OptimalAffineUpdate(observation="log_squared_gaussian")
+        update.rng = Mock()
+        update.rng.standard_normal.return_value = Z
+        a = -np.euler_gamma - np.log(2)
+        b = np.pi / np.sqrt(2)
+        expected = H + (2 - H - a - b * Z) / (1 + b**2)
+        np.testing.assert_allclose(update(np.append(H, np.e)), expected)
+
+    def test_squared_return_correction(self):
+        H = np.log([1.0, 1.0, 3.0, 3.0])
+        update = OptimalAffineUpdate(mu_r=0.5, observation="squared")
+        update.rng = Mock()
+        update.rng.standard_normal.return_value = np.sqrt([1.0, 3.0, 1.0, 3.0])
+        expected = H + np.log(3) / 9 * (4 - np.array([1, 3, 3, 9]))
+        np.testing.assert_allclose(update(np.append(H, 2.5)), expected)
+
+    def test_affine_is_reproducible_and_causal(self):
+        update = OptimalAffineUpdate(mu_r=self.parameter[0])
+        a = enkf(self.parameter, self.R, 13, M=32, update_fn=update, seed=12)
+        b = enkf(self.parameter, self.R, 13, M=32, update_fn=update, seed=12)
+        np.testing.assert_array_equal(a, b)
+        changed = self.R.copy()
+        changed[2] = 10
+        c = enkf(self.parameter, changed, 13, M=32, update_fn=update, seed=12)
+        np.testing.assert_array_equal(a[:, :3], c[:, :3])
+        self.assertFalse(np.allclose(a[:, 3], c[:, 3]))
+
+    def test_affine_single_particle_matches_identity_and_zero_return_is_finite(self):
+        update = OptimalAffineUpdate(mu_r=self.parameter[0])
+        a = enkf(self.parameter, self.R, 7, M=1, update_fn=update, seed=42)
+        b = enkf(self.parameter, self.R, 7, M=1, seed=42)
+        np.testing.assert_array_equal(a, b)
+        self.assertTrue(np.isfinite(update(np.array([-3.0, -2.0, -1.0, 0.0]))).all())
+        np.testing.assert_array_equal(update(np.array([-2.0, -2.0, 0.0])), [-2, -2])
 
 
 if __name__ == "__main__":
