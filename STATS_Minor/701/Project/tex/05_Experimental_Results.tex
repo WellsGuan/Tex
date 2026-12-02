@@ -1,0 +1,38 @@
+\section{Experimental Data and Results}
+\label{sec:experimental-results}
+
+\subsection{Data Summary}
+
+The raw data file and its full-history counts are described in
+Section~\ref{sec:prediction-assessment}. This section will report the
+actual experimental window, training and test dates, excluded values,
+and the corresponding price and return plots. Results for a selected
+window should not be presented as results for the entire raw file.
+
+\subsection{Parameter Estimates and Numerical Settings}
+
+After fitting, record the offline estimates of
+$(\mu_h,\mu_r,q,\phi)$, the Gaussian replacement parameter grid and its
+online selections, fitting ensemble sizes, random seeds, and
+optimization settings. For the logistic-kernel method, also record the
+scale, grid bounds, quadrature settings, and inverse-CDF tolerances.
+No fitted parameter values are supplied before the estimation is run.
+
+\subsection{Rolling Forecast Results}
+
+For each horizon and ensemble size, report the common number of test
+forecasts and their mean CRPS for the Gaussian replacement method,
+resampling method, regularized inverse method, original EnKF reference,
+and static AR(1). Add forecast-distribution plots at selected origins
+and repeated-run variability. All numerical entries remain to be
+computed; the methods described above do not by themselves establish
+an improvement over the baseline.
+
+\subsection{Discussion}
+
+Discuss the observed forecast accuracy and computational cost, and
+whether changing the ensemble size or kernel scale changes the
+comparison. The filter-stability assessment will be added after its
+diagnostics are agreed on. Separate numerical integration error,
+Monte Carlo variability, and differences between the original and
+replacement observation models when interpreting the results.
