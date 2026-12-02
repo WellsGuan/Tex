@@ -47,20 +47,20 @@ class ResamplingTests(unittest.TestCase):
         parameter = np.array([0.1, -2.0, 0.6, 0.2])
         R = np.array([0.2, -0.1, 0.3, 0.0, 0.05])
         update = ResamplingUpdate(mu_r=parameter[0])
-        a = enkf(parameter, R, 13, M=32, update_fn=update, seed=12)
-        b = enkf(parameter, R, 13, M=32, update_fn=update, seed=12)
+        a = enkf(parameter, R, 13, M=32, update_fn=update, seed=12)["samples"][:, :, 0]
+        b = enkf(parameter, R, 13, M=32, update_fn=update, seed=12)["samples"][:, :, 0]
         np.testing.assert_array_equal(a, b)
         changed = R.copy()
         changed[2] = 10
-        c = enkf(parameter, changed, 13, M=32, update_fn=update, seed=12)
-        np.testing.assert_array_equal(a[:, :3], c[:, :3])
-        self.assertFalse(np.allclose(a[:, 3], c[:, 3]))
+        c = enkf(parameter, changed, 13, M=32, update_fn=update, seed=12)["samples"][:, :, 0]
+        np.testing.assert_array_equal(a[:, :2], c[:, :2])
+        self.assertFalse(np.allclose(a[:, 2], c[:, 2]))
 
     def test_single_particle_matches_identity(self):
         parameter = np.array([0.1, -2.0, 0.6, 0.2])
         R = np.array([0.2, -0.1, 0.3])
-        a = enkf(parameter, R, 7, M=1, update_fn=ResamplingUpdate(mu_r=0.1), seed=42)
-        b = enkf(parameter, R, 7, M=1, seed=42)
+        a = enkf(parameter, R, 7, M=1, update_fn=ResamplingUpdate(mu_r=0.1), seed=42)["samples"][:, :, 0]
+        b = enkf(parameter, R, 7, M=1, seed=42)["samples"][:, :, 0]
         np.testing.assert_array_equal(a, b)
 
 

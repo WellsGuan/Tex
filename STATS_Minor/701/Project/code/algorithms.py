@@ -1,7 +1,13 @@
 from abc import ABC, abstractmethod
+import hashlib
+import json
+from pathlib import Path
+import tempfile
 
 import numpy as np
 from scipy.special import erf
+
+from utilities import forecast_result
 
 
 class EnsembleUpdate(ABC):
@@ -232,7 +238,7 @@ resampling_update = ResamplingUpdate()
 generalized_inverse_update = GeneralizedInverseUpdate()
 
 
-def enkf(parameter, R, k, M=256, update_fn=identity_update, *, seed=None):
+def filter_ensemble(parameter, R, M=256, update_fn=identity_update, *, seed=None, forecast_start=0, cache_dir=None):
     parameter = np.asarray(parameter, dtype=float)
     R = np.asarray(R, dtype=float)
     if parameter.shape != (4,) or not np.isfinite(parameter).all():
@@ -242,34 +248,102 @@ def enkf(parameter, R, k, M=256, update_fn=identity_update, *, seed=None):
         raise ValueError("require abs(phi) < 1 and q > 0")
     if R.ndim != 1 or R.size == 0 or not np.isfinite(R).all():
         raise ValueError("R must be a finite nonempty one-dimensional observation array")
-    if not isinstance(k, (int, np.integer)) or isinstance(k, (bool, np.bool_)) or k < 1:
-        raise ValueError("k must be a positive integer")
     if not isinstance(M, (int, np.integer)) or isinstance(M, (bool, np.bool_)) or M < 1:
         raise ValueError("M must be a positive integer")
+    if (not isinstance(forecast_start, (int, np.integer)) or isinstance(forecast_start, (bool, np.bool_))
+            or not 0 <= forecast_start < R.size):
+        raise ValueError("forecast_start must be a valid observation index")
     if not callable(update_fn):
         raise TypeError("update_fn must be a callable update object or function")
-    if seed is not None and (
-        not isinstance(seed, (int, np.integer))
-        or isinstance(seed, (bool, np.bool_))
-        or seed < 0
-    ):
+    if seed is not None and (not isinstance(seed, (int, np.integer))
+                             or isinstance(seed, (bool, np.bool_)) or seed < 0):
         raise ValueError("seed must be None or a nonnegative integer")
-
+    origins = np.arange(forecast_start, R.size)
+    cache_path = None
+    builtins = (IdentityUpdate, OptimalAffineUpdate, ResamplingUpdate, RegularizedKernelUpdate)
+    if cache_dir is not None and seed is not None and type(update_fn) in builtins:
+        settings = {name: getattr(update_fn, name) for name in
+                    ("mu_r", "q", "observation", "epsilon", "seed", "bandwidth", "grid_size", "tail_log_drop")
+                    if hasattr(update_fn, name)}
+        settings = {key: value.item() if isinstance(value, np.generic) else value for key, value in settings.items()}
+        metadata = {"version": 1, "parameter": parameter.tolist(), "M": int(M), "seed": int(seed),
+                    "forecast_start": int(forecast_start), "size": int(R.size),
+                    "observations": hashlib.sha256(R.astype("<f8").tobytes()).hexdigest(),
+                    "update": type(update_fn).__name__, "settings": settings,
+                    "implementation": hashlib.sha256(Path(__file__).read_bytes()).hexdigest()}
+        metadata = json.dumps(metadata, sort_keys=True, separators=(",", ":"))
+        key = hashlib.sha256(metadata.encode()).hexdigest()
+        cache_path = Path(cache_dir) / f"{key}.npz"
+        if cache_path.exists():
+            with np.load(cache_path, allow_pickle=False) as cached:
+                states = cached["states"]
+                if (str(cached["metadata"].item()) != metadata or states.shape != (origins.size, M)
+                        or not np.isfinite(states).all()):
+                    raise ValueError("invalid filtering cache; remove that cache file and recompute")
+            return {"states": states, "origins": origins, "cache_hit": True}
     if isinstance(update_fn, EnsembleUpdate):
         update_fn.reset(seed=seed)
     rng = np.random.default_rng(seed)
     H = rng.normal(mu_h, q / np.sqrt(1 - phi**2), size=M)
-    predictions = np.empty((k, R.size))
-
+    states = np.empty((origins.size, M))
     for t, observed_return in enumerate(R):
         H_forecast = mu_h + phi * (H - mu_h) + q * rng.normal(size=M)
-        sampled_H = rng.choice(H_forecast, size=k, replace=True)
-        predictions[:, t] = mu_r + np.exp(sampled_H / 2) * rng.normal(size=k)
-
-        data = np.append(H_forecast, observed_return)
-        H = np.asarray(update_fn(data), dtype=float)
+        H = np.asarray(update_fn(np.append(H_forecast, observed_return)), dtype=float)
         if H.shape != (M,) or not np.isfinite(H).all():
             raise ValueError("update_fn must return a finite array of shape (M,)")
         H = H.copy()
+        if t >= forecast_start:
+            states[t-forecast_start] = H
+    if cache_path is not None:
+        cache_path.parent.mkdir(parents=True, exist_ok=True)
+        temporary = None
+        try:
+            with tempfile.NamedTemporaryFile(dir=cache_path.parent, suffix=".npz", delete=False) as stream:
+                temporary = Path(stream.name)
+                np.savez_compressed(stream, states=states, metadata=np.array(metadata))
+            temporary.replace(cache_path)
+        finally:
+            if temporary is not None:
+                temporary.unlink(missing_ok=True)
+    return {"states": states, "origins": origins, "cache_hit": False}
 
-    return predictions
+
+def forecast_from_ensemble(parameter, filtered, n_samples=100, k=1, *, seed=None):
+    parameter = np.asarray(parameter, dtype=float)
+    if parameter.shape != (4,) or not np.isfinite(parameter).all():
+        raise ValueError("parameter must be a finite array [mu_r, mu_h, phi, q]")
+    mu_r, mu_h, phi, q = parameter
+    if abs(phi) >= 1 or q <= 0:
+        raise ValueError("require abs(phi) < 1 and q > 0")
+    for name, value in (("n_samples", n_samples), ("k", k)):
+        if not isinstance(value, (int, np.integer)) or isinstance(value, (bool, np.bool_)) or value < 1:
+            raise ValueError(f"{name} must be a positive integer")
+    if seed is not None and (not isinstance(seed, (int, np.integer))
+                             or isinstance(seed, (bool, np.bool_)) or seed < 0):
+        raise ValueError("seed must be None or a nonnegative integer")
+    states = np.asarray(filtered["states"], dtype=float)
+    origins = np.asarray(filtered["origins"])
+    if (states.ndim != 2 or 0 in states.shape or not np.isfinite(states).all()
+            or origins.shape != (states.shape[0],) or not np.issubdtype(origins.dtype, np.integer)
+            or np.any(origins < 0) or np.any(np.diff(origins) <= 0)):
+        raise ValueError("filtered states must have one finite ensemble for each increasing origin")
+    entropy = np.random.SeedSequence(seed).entropy
+    predictions = np.empty((n_samples, origins.size, k))
+    for j, t in enumerate(origins):
+        rng = np.random.default_rng(np.random.SeedSequence(entropy, spawn_key=(4, int(t))))
+        paths = rng.choice(states[j], size=n_samples, replace=True)
+        for step in range(k):
+            paths = mu_h + phi * (paths - mu_h) + q * rng.normal(size=n_samples)
+            predictions[:, j, step] = mu_r + np.exp(paths / 2) * rng.normal(size=n_samples)
+    return forecast_result(predictions, origins)
+
+
+def enkf(parameter, R, n_samples=100, k=1, M=256, update_fn=identity_update, *, seed=None, forecast_start=0, cache_dir=None):
+    for name, value in (("n_samples", n_samples), ("k", k)):
+        if not isinstance(value, (int, np.integer)) or isinstance(value, (bool, np.bool_)) or value < 1:
+            raise ValueError(f"{name} must be a positive integer")
+    filtered = filter_ensemble(parameter, R, M=M, update_fn=update_fn, seed=seed,
+                               forecast_start=forecast_start, cache_dir=cache_dir)
+    result = forecast_from_ensemble(parameter, filtered, n_samples=n_samples, k=k, seed=seed)
+    result["filter_cache_hit"] = filtered["cache_hit"]
+    return result

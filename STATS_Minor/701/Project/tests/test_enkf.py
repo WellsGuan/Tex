@@ -4,7 +4,7 @@ from unittest.mock import Mock
 import numpy as np
 
 from algorithms import EnsembleUpdate, OptimalAffineUpdate, enkf, generalized_inverse_update
-from utilities import crps_score
+from utilities import crps_score, forecast_result
 
 
 class EnKFTests(unittest.TestCase):
@@ -14,22 +14,22 @@ class EnKFTests(unittest.TestCase):
 
     def test_prediction_shape_seed_and_score(self):
         original = self.R.copy()
-        a = enkf(self.parameter, self.R, 19, M=8, seed=701)
-        b = enkf(self.parameter, self.R, 19, M=8, seed=701)
+        a = enkf(self.parameter, self.R, 19, M=8, seed=701)["samples"][:, :, 0]
+        b = enkf(self.parameter, self.R, 19, M=8, seed=701)["samples"][:, :, 0]
         self.assertEqual(a.shape, (19, self.R.size))
         self.assertTrue(np.isfinite(a).all())
         np.testing.assert_array_equal(a, b)
         np.testing.assert_array_equal(self.R, original)
-        self.assertTrue(np.isfinite(crps_score(a, self.R)))
+        self.assertTrue(np.isfinite(crps_score(forecast_result(a[:, :, None], np.arange(self.R.size)), self.R)))
 
     def test_identity_update_does_not_use_observations(self):
-        a = enkf(self.parameter, self.R, 7, M=16, seed=42)
-        b = enkf(self.parameter, self.R + 100, 7, M=16, seed=42)
+        a = enkf(self.parameter, self.R, 7, M=16, seed=42)["samples"][:, :, 0]
+        b = enkf(self.parameter, self.R + 100, 7, M=16, seed=42)["samples"][:, :, 0]
         np.testing.assert_array_equal(a, b)
 
     def test_single_state_particle_still_generates_k_return_samples(self):
-        a = enkf(self.parameter, self.R, 7, M=1, seed=42)
-        b = enkf(self.parameter, self.R + 100, 7, M=1, seed=42)
+        a = enkf(self.parameter, self.R, 7, M=1, seed=42)["samples"][:, :, 0]
+        b = enkf(self.parameter, self.R + 100, 7, M=1, seed=42)["samples"][:, :, 0]
         self.assertEqual(a.shape, (7, self.R.size))
         self.assertTrue(np.isfinite(a).all())
         self.assertTrue(np.all(np.ptp(a, axis=0) > 0))
@@ -41,11 +41,11 @@ class EnKFTests(unittest.TestCase):
 
         changed = self.R.copy()
         changed[2] += 1
-        a = enkf(self.parameter, self.R, 11, M=8, update_fn=update, seed=12)
-        b = enkf(self.parameter, changed, 11, M=8, update_fn=update, seed=12)
-        np.testing.assert_array_equal(a[:, :3], b[:, :3])
-        np.testing.assert_allclose(b[:, 3], np.exp(self.parameter[2] / 2) * a[:, 3])
-        np.testing.assert_array_equal(a[:, 4:], b[:, 4:])
+        a = enkf(self.parameter, self.R, 11, M=8, update_fn=update, seed=12)["samples"][:, :, 0]
+        b = enkf(self.parameter, changed, 11, M=8, update_fn=update, seed=12)["samples"][:, :, 0]
+        np.testing.assert_array_equal(a[:, :2], b[:, :2])
+        np.testing.assert_allclose(b[:, 2], np.exp(self.parameter[2] / 2) * a[:, 2])
+        np.testing.assert_array_equal(a[:, 3:], b[:, 3:])
 
     def test_update_receives_all_particles_and_current_observation(self):
         class RecordingUpdate(EnsembleUpdate):
@@ -103,19 +103,19 @@ class EnKFTests(unittest.TestCase):
 
     def test_affine_is_reproducible_and_causal(self):
         update = OptimalAffineUpdate(mu_r=self.parameter[0])
-        a = enkf(self.parameter, self.R, 13, M=32, update_fn=update, seed=12)
-        b = enkf(self.parameter, self.R, 13, M=32, update_fn=update, seed=12)
+        a = enkf(self.parameter, self.R, 13, M=32, update_fn=update, seed=12)["samples"][:, :, 0]
+        b = enkf(self.parameter, self.R, 13, M=32, update_fn=update, seed=12)["samples"][:, :, 0]
         np.testing.assert_array_equal(a, b)
         changed = self.R.copy()
         changed[2] = 10
-        c = enkf(self.parameter, changed, 13, M=32, update_fn=update, seed=12)
-        np.testing.assert_array_equal(a[:, :3], c[:, :3])
-        self.assertFalse(np.allclose(a[:, 3], c[:, 3]))
+        c = enkf(self.parameter, changed, 13, M=32, update_fn=update, seed=12)["samples"][:, :, 0]
+        np.testing.assert_array_equal(a[:, :2], c[:, :2])
+        self.assertFalse(np.allclose(a[:, 2], c[:, 2]))
 
     def test_affine_single_particle_matches_identity_and_zero_return_is_finite(self):
         update = OptimalAffineUpdate(mu_r=self.parameter[0])
-        a = enkf(self.parameter, self.R, 7, M=1, update_fn=update, seed=42)
-        b = enkf(self.parameter, self.R, 7, M=1, seed=42)
+        a = enkf(self.parameter, self.R, 7, M=1, update_fn=update, seed=42)["samples"][:, :, 0]
+        b = enkf(self.parameter, self.R, 7, M=1, seed=42)["samples"][:, :, 0]
         np.testing.assert_array_equal(a, b)
         self.assertTrue(np.isfinite(update(np.array([-3.0, -2.0, -1.0, 0.0]))).all())
         np.testing.assert_array_equal(update(np.array([-2.0, -2.0, 0.0])), [-2, -2])

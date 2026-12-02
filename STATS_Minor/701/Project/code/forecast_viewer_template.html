@@ -42,6 +42,7 @@ footer{padding-top:13px;font-size:13px;color:var(--muted)}
 <p id="metadata"></p>
 </header>
 <section class="controls" aria-label="预测序列选择">
+<label for="horizon">预测步长<select id="horizon"></select></label>
 <label for="ensemble">EnKF 集合规模 M<select id="ensemble"></select></label>
 <label for="enkf-path">EnKF 路径编号<input id="enkf-path" type="number" min="1" step="1"></label>
 <label for="resampling-path" id="resampling-control" hidden>重采样路径编号<input id="resampling-path" type="number" min="1" step="1"></label>
@@ -49,12 +50,12 @@ footer{padding-top:13px;font-size:13px;color:var(--muted)}
 <label for="ar-path">AR(1) 路径编号<input id="ar-path" type="number" min="1" step="1"></label>
 <label for="positive-path" id="positive-control" hidden>随机正数路径编号<input id="positive-path" type="number" min="1" step="1"></label>
 </section>
-<section class="scores" aria-label="完整测试段 CRPS">
-<div class="score"><span class="score-name"><span class="swatch"></span><span id="enkf-score-label">EnKF CRPS</span></span><strong class="score-value" id="enkf-score"></strong><p class="score-note">完整预测集合 · 越小越好</p></div>
+<section class="scores" aria-label="所选预测步长的测试 CRPS">
+<div class="score"><span class="score-name"><span class="swatch"></span><span id="enkf-score-label">EnKF CRPS</span></span><strong class="score-value" id="enkf-score"></strong><p class="score-note">全部样本的 CRPS · 越小越好</p></div>
 <div class="score" id="resampling-card" hidden><span class="score-name"><span class="swatch resampling"></span><span id="resampling-label">重采样 CRPS</span></span><strong class="score-value" id="resampling-score"></strong><p class="score-note">条件噪声 k(v) 更新 · 越小越好</p></div>
 <div class="score" id="kernel-card" hidden><span class="score-name"><span class="swatch kernel"></span><span id="kernel-label">逻辑核 CRPS</span></span><strong class="score-value" id="kernel-score"></strong><p class="score-note">平滑后验数值求逆 · 越小越好</p></div>
 <div class="score" id="identity-card" hidden><span class="score-name" id="identity-label">不更新 CRPS</span><strong class="score-value" id="identity-score"></strong><p class="score-note">同一集合规模 · 越小越好</p></div>
-<div class="score"><span class="score-name"><span class="swatch ar"></span>AR(1) CRPS</span><strong class="score-value" id="ar-score"></strong><p class="score-note">完整预测集合 · 越小越好</p></div>
+<div class="score"><span class="score-name"><span class="swatch ar"></span>AR(1) CRPS</span><strong class="score-value" id="ar-score"></strong><p class="score-note">全部样本的 CRPS · 越小越好</p></div>
 <div class="score" id="positive-card" hidden><span class="score-name"><span class="swatch random"></span>随机正数 CRPS</span><strong class="score-value" id="positive-score"></strong><p class="score-note" id="positive-description"></p></div>
 </section>
 <section class="chart-panel" aria-label="实际收益与选定的预测序列">
@@ -70,145 +71,123 @@ footer{padding-top:13px;font-size:13px;color:var(--muted)}
     const data = JSON.parse(document.getElementById("forecast-data").textContent);
     const chart = document.getElementById("chart");
     const ensemble = document.getElementById("ensemble");
-    const enkfPath = document.getElementById("enkf-path");
-    const arPath = document.getElementById("ar-path");
-    const positivePath = document.getElementById("positive-path");
-    const resamplingPath = document.getElementById("resampling-path");
-    const kernelPath = document.getElementById("kernel-path");
+    const horizon = document.getElementById("horizon");
+    const inputs = {
+        enkf:document.getElementById("enkf-path"),
+        ar:document.getElementById("ar-path"),
+        positive:document.getElementById("positive-path"),
+        resampling:document.getElementById("resampling-path"),
+        kernel:document.getElementById("kernel-path")
+    };
     const status = document.getElementById("status");
     const cache = new Map();
-    const times = Array.from({length:data.length}, (_, i) => data.start + i);
     const zoomStart = Math.max(0, data.length - 200);
     let initialized = false;
-    function decode(encoded) {
-        const raw = atob(encoded);
-        const bytes = new Uint8Array(raw.length);
-        for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
-        return new Float32Array(bytes.buffer);
-    }
     function samples(key) {
         if (!cache.has(key)) {
             const encoded = key === "AR1" ? data.ar1 : key === "RandomPositive" ? data.random_positive : key.startsWith("Resampling:") ? data.resampling[key.slice(11)] : key.startsWith("Kernel:") ? data.kernel[key.slice(7)] : data.enkf[key];
-            cache.set(key, decode(encoded));
+            const raw = atob(encoded);
+            const bytes = Uint8Array.from(raw, x => x.charCodeAt(0));
+            cache.set(key, new Float32Array(bytes.buffer));
         }
         return cache.get(key);
     }
-    function path(key, row) {
-        return samples(key).subarray((row - 1) * data.length, row * data.length);
+    function path(key, row, lead) {
+        const offset = ((row-1)*data.horizon_count+lead-1)*data.length;
+        return samples(key).subarray(offset, offset+data.length);
     }
     function index(input) {
         const value = Number(input.value);
-        return Number.isFinite(value) ? Math.min(data.sample_count, Math.max(1, Math.trunc(value))) : 1;
+        const result = Number.isFinite(value) ? Math.min(data.display_count,Math.max(1,Math.trunc(value))) : 1;
+        input.value = result;
+        return result;
     }
     function colors() {
         const style = getComputedStyle(document.documentElement);
-        const get = name => style.getPropertyValue(name).trim();
-        return {panel:get("--panel"),text:get("--text"),muted:get("--muted"),blue:get("--blue"),orange:get("--orange"),green:get("--green"),red:get("--red"),teal:get("--teal"),observed:get("--observed"),grid:get("--grid")};
+        return Object.fromEntries(["panel","text","muted","blue","orange","green","red","teal","observed","grid"].map(key => [key,style.getPropertyValue(`--${key}`).trim()]));
+    }
+    function score(id, values, lead) {
+        const value = values?.[lead-1];
+        document.getElementById(id).textContent = value == null ? "暂无观测" : Number(value).toPrecision(8);
     }
     function render() {
         const size = ensemble.value;
-        const i = index(enkfPath);
-        const j = index(arPath);
-        const p = index(positivePath);
-        const r = index(resamplingPath);
-        const k = index(kernelPath);
-        enkfPath.value = i;
-        arPath.value = j;
-        positivePath.value = p;
-        resamplingPath.value = r;
-        kernelPath.value = k;
-        const forecast = path(size, i);
-        const baseline = path("AR1", j);
+        const lead = Number(horizon.value);
+        const rows = Object.fromEntries(Object.entries(inputs).map(([key,input]) => [key,index(input)]));
+        const times = data.origins.map(t => t+lead);
+        const observed = times.map(t => t<data.observed.length ? data.observed[t] : null);
         const color = colors();
         const definitions = [
-            {name:"实际收益",y:data.observed,color:color.observed},
-            {name:`EnKF 路径 ${i} · M=${size}`,y:forecast,color:color.blue},
-            {name:`AR(1) 路径 ${j}`,y:baseline,color:color.orange}
+            {name:"实际收益",y:observed,color:color.observed},
+            {name:`EnKF 样本 ${rows.enkf} · M=${size}`,y:path(size,rows.enkf,lead),color:color.blue},
+            {name:`AR(1) 样本 ${rows.ar}`,y:path("AR1",rows.ar,lead),color:color.orange}
         ];
-        if (data.resampling) definitions.push({name:`重采样路径 ${r} · M=${size}`,y:path(`Resampling:${size}`,r),color:color.red});
-        if (data.kernel) definitions.push({name:`逻辑核路径 ${k} · M=${size}`,y:path(`Kernel:${size}`,k),color:color.teal});
-        if (data.random_positive) definitions.push({name:`随机正数路径 ${p}`,y:path("RandomPositive",p),color:color.green});
+        if(data.resampling) definitions.push({name:`重采样样本 ${rows.resampling} · M=${size}`,y:path(`Resampling:${size}`,rows.resampling,lead),color:color.red});
+        if(data.kernel) definitions.push({name:`逻辑核样本 ${rows.kernel} · M=${size}`,y:path(`Kernel:${size}`,rows.kernel,lead),color:color.teal});
+        if(data.random_positive) definitions.push({name:`随机正数样本 ${rows.positive}`,y:path("RandomPositive",rows.positive,lead),color:color.green});
         const traces = [];
-        for (const detail of [false, true]) {
-            for (const series of definitions) {
-                traces.push({type:"scatter",mode:"lines",name:series.name,legendgroup:series.name,
-                    x:detail ? times.slice(zoomStart) : times,
-                    y:detail ? series.y.slice(zoomStart) : series.y,
-                    xaxis:detail ? "x2" : "x",yaxis:detail ? "y2" : "y",
-                    showlegend:!detail,line:{color:series.color,width:detail ? 1.4 : 1},
-                    hovertemplate:"%{y:.6f}<extra>%{fullData.name}</extra>"});
-            }
+        for(const detail of [false,true]) for(const series of definitions) {
+            traces.push({type:"scatter",mode:"lines",name:series.name,legendgroup:series.name,
+                x:detail ? times.slice(zoomStart) : times,y:detail ? series.y.slice(zoomStart) : series.y,
+                xaxis:detail ? "x2" : "x",yaxis:detail ? "y2" : "y",showlegend:!detail,
+                line:{color:series.color,width:detail ? 1.4 : 1},
+                hovertemplate:"目标时点 %{x}<br>%{y:.6f}<extra>%{fullData.name}</extra>"});
         }
         const axis = {gridcolor:color.grid,zerolinecolor:color.grid,tickfont:{color:color.muted},automargin:true};
+        const end = data.observed.length-.5;
         const layout = {
             autosize:true,paper_bgcolor:color.panel,plot_bgcolor:color.panel,
             font:{family:"-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif",color:color.text,size:13},
-            margin:{l:68,r:24,t:80,b:48},hovermode:"x unified",dragmode:"zoom",uirevision:"forecast-viewer",
+            margin:{l:68,r:24,t:80,b:48},hovermode:"x unified",dragmode:"zoom",uirevision:`rolling-lead-${lead}`,
             legend:{orientation:"h",x:0,y:1.14,font:{size:12}},
-            xaxis:{...axis,anchor:"y",tickformat:"d"},
-            yaxis:{...axis,domain:[0.58,1],title:{text:"对数收益"}},
-            xaxis2:{...axis,anchor:"y2",title:{text:"收益序列索引"},tickformat:"d"},
-            yaxis2:{...axis,domain:[0,0.42],title:{text:"对数收益"}},
+            xaxis:{...axis,anchor:"y",tickformat:"d"},yaxis:{...axis,domain:[.58,1],title:{text:"对数收益"}},
+            xaxis2:{...axis,anchor:"y2",title:{text:"目标时点 t + 预测步长"},tickformat:"d"},
+            yaxis2:{...axis,domain:[0,.42],title:{text:"对数收益"}},
             annotations:[
-                {text:"完整测试区间",xref:"paper",yref:"paper",x:0,y:1.055,xanchor:"left",showarrow:false,font:{size:14,color:color.text}},
-                {text:`最近 ${data.length - zoomStart} 个测试时点`,xref:"paper",yref:"paper",x:0,y:0.465,xanchor:"left",showarrow:false,font:{size:14,color:color.text}}
-            ]
+                {text:`全部预测起点 · 未来第 ${lead} 步`,xref:"paper",yref:"paper",x:0,y:1.055,xanchor:"left",showarrow:false,font:{size:14,color:color.text}},
+                {text:`最近 ${data.length-zoomStart} 个预测起点`,xref:"paper",yref:"paper",x:0,y:.465,xanchor:"left",showarrow:false,font:{size:14,color:color.text}}
+            ],
+            shapes:[{type:"line",xref:"x",yref:"paper",x0:end,x1:end,y0:.58,y1:1,line:{color:color.muted,dash:"dot",width:1}},
+                    {type:"line",xref:"x2",yref:"paper",x0:end,x1:end,y0:0,y1:.42,line:{color:color.muted,dash:"dot",width:1}}]
         };
-        document.getElementById("enkf-score-label").textContent = `EnKF CRPS · M=${size}`;
-        document.getElementById("enkf-score").textContent = Number(data.scores[size]).toPrecision(8);
-        if (data.identity_scores) {
-            document.getElementById("identity-label").textContent = `不更新 CRPS · M=${size}`;
-            document.getElementById("identity-score").textContent = Number(data.identity_scores[size]).toPrecision(8);
-        }
-        if (data.resampling_scores) {
-            document.getElementById("resampling-label").textContent = `重采样 CRPS · M=${size}`;
-            document.getElementById("resampling-score").textContent = Number(data.resampling_scores[size]).toPrecision(8);
-        }
-        if (data.kernel_scores) {
-            document.getElementById("kernel-label").textContent = `逻辑核 CRPS · M=${size}`;
-            document.getElementById("kernel-score").textContent = Number(data.kernel_scores[size]).toPrecision(8);
-        }
-        document.getElementById("ar-score").textContent = Number(data.scores.AR1).toPrecision(8);
-        if (data.random_positive) document.getElementById("positive-score").textContent = Number(data.scores.RandomPositive).toPrecision(8);
+        document.getElementById("enkf-score-label").textContent = `EnKF · M=${size}`;
+        score("enkf-score",data.scores[size],lead);
+        score("ar-score",data.scores.AR1,lead);
+        if(data.identity_scores){document.getElementById("identity-label").textContent=`不更新 · M=${size}`;score("identity-score",data.identity_scores[size],lead);}
+        if(data.resampling_scores){document.getElementById("resampling-label").textContent=`重采样 · M=${size}`;score("resampling-score",data.resampling_scores[size],lead);}
+        if(data.kernel_scores){document.getElementById("kernel-label").textContent=`逻辑核 · M=${size}`;score("kernel-score",data.kernel_scores[size],lead);}
+        if(data.random_positive)score("positive-score",data.scores.RandomPositive,lead);
+        document.getElementById("metadata").textContent = `每个时点 t 更新后预测 t+1 至 t+${data.horizon_count} · 当前显示第 ${lead} 步 · ${data.sample_count} 条模拟路径/起点`;
+        document.getElementById("score-note").textContent = `评分使用第 ${lead} 步的全部 ${data.sample_count} 个样本和 ${data.score_counts[lead-1].toLocaleString()} 个有效目标，目标从索引 ${data.score_start} 起且有真实观测。展示前 ${data.display_count} 条路径；同编号曲线由不同起点的同编号样本组成。虚线之后尚无真实观测，只展示预测，不计入评分。`;
         const operation = initialized ? Plotly.react : Plotly.newPlot;
         initialized = true;
-        return operation(chart,traces,layout,{responsive:true,displaylogo:false,scrollZoom:true,
-            modeBarButtonsToRemove:["lasso2d","select2d"]}).then(() => {status.hidden = true;});
+        return operation(chart,traces,layout,{responsive:true,displaylogo:false,scrollZoom:true,modeBarButtonsToRemove:["lasso2d","select2d"]}).then(()=>{status.hidden=true;});
     }
-    for (const size of data.ensemble_sizes) {
-        const option = document.createElement("option");
-        option.value = size;
-        option.textContent = size;
-        ensemble.append(option);
+    for(const size of data.ensemble_sizes){const option=document.createElement("option");option.value=size;option.textContent=size;ensemble.append(option);}
+    for(let lead=1;lead<=data.horizon_count;lead++){const option=document.createElement("option");option.value=lead;option.textContent=`未来第 ${lead} 步`;horizon.append(option);}
+    ensemble.value=data.initial_M;
+    horizon.value=data.initial_horizon;
+    for(const [name,input] of Object.entries(inputs)){
+        input.max=data.display_count;
+        const key=name==="ar" ? "ar" : name==="positive" ? "random" : name;
+        input.value=data[`initial_${key}_path`] || 1;
     }
-    ensemble.value = data.initial_M;
-    enkfPath.max = arPath.max = positivePath.max = resamplingPath.max = kernelPath.max = data.sample_count;
-    enkfPath.value = data.initial_enkf_path;
-    arPath.value = data.initial_ar_path;
-    positivePath.value = data.initial_random_path || 1;
-    resamplingPath.value = data.initial_resampling_path || 1;
-    kernelPath.value = data.initial_kernel_path || 1;
-    document.documentElement.style.setProperty("--control-count", 3 + Number(Boolean(data.random_positive)) + Number(Boolean(data.resampling)) + Number(Boolean(data.kernel)));
-    document.documentElement.style.setProperty("--score-count", 2 + Number(Boolean(data.random_positive)) + Number(Boolean(data.identity_scores)) + Number(Boolean(data.resampling)) + Number(Boolean(data.kernel)));
-    document.getElementById("kernel-control").hidden = !data.kernel;
-    document.getElementById("kernel-card").hidden = !data.kernel;
-    document.getElementById("resampling-control").hidden = !data.resampling;
-    document.getElementById("resampling-card").hidden = !data.resampling;
-    document.documentElement.classList.toggle("has-random", Boolean(data.random_positive));
-    document.documentElement.classList.toggle("has-identity", Boolean(data.identity_scores));
-    document.getElementById("identity-card").hidden = !data.identity_scores;
-    document.getElementById("positive-control").hidden = !data.random_positive;
-    document.getElementById("positive-card").hidden = !data.random_positive;
-    document.getElementById("positive-description").textContent = data.random_upper ? `均匀分布 U(0, ${Number(data.random_upper).toPrecision(5)})` : "完整预测集合 · 越小越好";
-    const datasetName = data.dataset_name || "Real data";
-    document.title = `${datasetName} · EnKF 与 AR(1) 预测对比`;
-    document.querySelector("h1").textContent = `${datasetName} · EnKF 与 AR(1) 预测对比`;
-    document.getElementById("metadata").textContent = `更新方法：${data.update_name || "自定义"} · 测试索引 ${data.start}—${data.start + data.length - 1} · 每时点 ${data.sample_count} 个预测样本`;
-    document.getElementById("score-note").textContent = `曲线展示选中的一步预测样本序列。CRPS 使用全部 ${data.sample_count} 个预测样本、完整 ${data.length.toLocaleString()} 个测试时点计算，切换路径不改变集合评分。拖动框选可缩放，双击恢复。`;
-    function showError(error) {status.hidden = false; status.textContent = `无法显示图形：${error.message}`;}
-    for (const input of [ensemble, enkfPath, arPath, positivePath, resamplingPath, kernelPath]) input.addEventListener("change", () => {try {render().catch(showError);} catch(error) {showError(error);}});
-    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {render().catch(showError);});
-    try {render().catch(showError);} catch(error) {showError(error);}
+    document.documentElement.style.setProperty("--control-count",4+Number(Boolean(data.random_positive))+Number(Boolean(data.resampling))+Number(Boolean(data.kernel)));
+    document.documentElement.style.setProperty("--score-count",2+Number(Boolean(data.random_positive))+Number(Boolean(data.identity_scores))+Number(Boolean(data.resampling))+Number(Boolean(data.kernel)));
+    for(const name of ["resampling","kernel","positive"]){
+        const exists=name==="positive" ? Boolean(data.random_positive) : Boolean(data[name]);
+        document.getElementById(`${name}-control`).hidden=!exists;
+        document.getElementById(`${name}-card`).hidden=!exists;
+    }
+    document.getElementById("identity-card").hidden=!data.identity_scores;
+    document.getElementById("positive-description").textContent=data.random_upper ? `均匀分布 U(0, ${Number(data.random_upper).toPrecision(5)})` : "全部预测样本 · CRPS 越小越好";
+    const title=`${data.dataset_name || "Real data"} · 滚动窗口预测对比`;
+    document.title=title;
+    document.querySelector("h1").textContent=title;
+    function showError(error){status.hidden=false;status.textContent=`无法显示图形：${error.message}`;}
+    for(const input of [ensemble,horizon,...Object.values(inputs)])input.addEventListener("change",()=>{try{render().catch(showError);}catch(error){showError(error);}});
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>render().catch(showError));
+    try{render().catch(showError);}catch(error){showError(error);}
 })();
 </script>
 </body>

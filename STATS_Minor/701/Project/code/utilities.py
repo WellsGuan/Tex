@@ -73,32 +73,59 @@ def parameter_initialization(R, *, epsilon=1e-12, variance_floor=1e-6, persisten
     return np.array([mu_r, mu_h, phi, q], dtype=float)
 
 
-def crps_score(predictions, R, start=0, end=None):
-    predictions = np.asarray(predictions, dtype=float)
+def forecast_result(samples, origins):
+    samples = np.asarray(samples, dtype=float)
+    origins = np.asarray(origins)
+    if samples.ndim != 3 or 0 in samples.shape or not np.isfinite(samples).all():
+        raise ValueError("samples must be a finite nonempty (n_samples, n_origins, k) array")
+    if (origins.shape != (samples.shape[1],) or not np.issubdtype(origins.dtype, np.integer)
+            or np.any(origins < 0) or np.any(np.diff(origins) <= 0)):
+        raise ValueError("origins must be strictly increasing nonnegative integer indices")
+    targets = origins[:, None] + np.arange(1, samples.shape[2] + 1)
+    return {"samples": samples, "origins": origins.copy(), "targets": targets}
+
+
+def crps_score(predictions, R, start=0, end=None, *, horizon=None):
     R = np.asarray(R, dtype=float)
-    if predictions.ndim != 2 or 0 in predictions.shape:
-        raise ValueError("predictions must be a nonempty (k, T) array")
+    samples = np.asarray(predictions["samples"], dtype=float)
+    origins = np.asarray(predictions["origins"])
+    targets = np.asarray(predictions["targets"])
     if R.ndim != 1 or R.size == 0:
         raise ValueError("R must be a nonempty one-dimensional observation array")
-
-    k, T = predictions.shape
-    end = T - 1 if end is None else end
+    if samples.ndim != 3 or 0 in samples.shape:
+        raise ValueError("samples must have shape (n_samples, n_origins, k)")
+    if (origins.shape != (samples.shape[1],) or not np.issubdtype(origins.dtype, np.integer)
+            or np.any(origins < 0) or np.any(np.diff(origins) <= 0)):
+        raise ValueError("invalid forecast origin indices")
+    expected = origins[:, None] + np.arange(1, samples.shape[2] + 1)
+    if targets.shape != expected.shape or not np.array_equal(targets, expected):
+        raise ValueError("targets must equal origins plus forecast leads 1,...,k")
+    end = R.size - 1 if end is None else end
     if any(not isinstance(t, (int, np.integer)) or isinstance(t, (bool, np.bool_)) for t in (start, end)):
-        raise ValueError("start and end must be integer time indices")
-    if not 0 <= start <= end < min(T, R.size):
-        raise ValueError("require 0 <= start <= end within both time arrays")
-
-    samples = predictions[:, start:end + 1]
-    observed = R[start:end + 1]
-    if not np.isfinite(samples).all() or not np.isfinite(observed).all():
-        raise ValueError("selected predictions and observations must be finite")
-
-    samples = np.sort(samples, axis=0)
-    first_term = np.mean(np.abs(samples - observed), axis=0)
-    i = np.arange(1, k, dtype=float)
-    weights = i * (k - i)
-    second_term = np.sum(weights[:, None] * np.diff(samples, axis=0), axis=0) / k**2
-    return float(np.mean(first_term - second_term))
+        raise ValueError("start and end must be integer target indices")
+    if not 0 <= start <= end < R.size:
+        raise ValueError("require 0 <= start <= end < len(R)")
+    if horizon is not None and (not isinstance(horizon, (int, np.integer))
+                                or isinstance(horizon, (bool, np.bool_)) or not 1 <= horizon <= samples.shape[2]):
+        raise ValueError("horizon must lie between 1 and k")
+    scores = np.full(samples.shape[2], np.nan)
+    n_samples = samples.shape[0]
+    i = np.arange(1, n_samples, dtype=float)
+    weights = i * (n_samples - i)
+    steps = range(samples.shape[2]) if horizon is None else (horizon - 1,)
+    for step in steps:
+        mask = (targets[:, step] >= start) & (targets[:, step] <= end)
+        if not np.any(mask):
+            continue
+        values = samples[:, mask, step]
+        observed = R[targets[mask, step]]
+        if not np.isfinite(values).all() or not np.isfinite(observed).all():
+            raise ValueError("scored predictions and observations must be finite")
+        values = np.sort(values, axis=0)
+        first = np.mean(np.abs(values - observed), axis=0)
+        second = np.sum(weights[:, None] * np.diff(values, axis=0), axis=0) / n_samples**2
+        scores[step] = np.mean(first - second)
+    return scores if horizon is None else float(scores[horizon - 1])
 
 
 def ar_1_parameter_initialization(R):
@@ -116,124 +143,133 @@ def ar_1_parameter_initialization(R):
     return np.array([c, phi, sigma2], dtype=float)
 
 
-def ar_1_prediction(R, k, c, phi, sigma2, *, seed=None):
-    R = np.asarray(R, dtype=float)
-    if R.ndim != 1 or R.size < 2 or not np.isfinite(R).all():
-        raise ValueError("R must be a finite one-dimensional array with at least two observations")
-    if not isinstance(k, (int, np.integer)) or isinstance(k, (bool, np.bool_)) or k < 1:
-        raise ValueError("k must be a positive integer")
-    if not all(np.isscalar(value) and np.isfinite(value) for value in (c, phi, sigma2)):
-        raise ValueError("c, phi, and sigma2 must be finite numbers")
-    if sigma2 < 0:
-        raise ValueError("sigma2 must be nonnegative")
-
-    predictions = np.full((k, R.size), np.nan)
-    rng = np.random.default_rng(seed)
-    predictions[:, 1:] = rng.normal(c + phi * R[:-1], np.sqrt(sigma2), size=(k, R.size - 1))
-    return predictions
-
-
-def random_positive_prediction(R, k, upper, *, seed=None):
+def _prediction_arguments(R, n_samples, k, forecast_start, seed):
     R = np.asarray(R, dtype=float)
     if R.ndim != 1 or R.size == 0 or not np.isfinite(R).all():
         raise ValueError("R must be a finite nonempty one-dimensional array")
-    if not isinstance(k, (int, np.integer)) or isinstance(k, (bool, np.bool_)) or k < 1:
-        raise ValueError("k must be a positive integer")
+    for name, value in (("n_samples", n_samples), ("k", k)):
+        if not isinstance(value, (int, np.integer)) or isinstance(value, (bool, np.bool_)) or value < 1:
+            raise ValueError(f"{name} must be a positive integer")
+    if (not isinstance(forecast_start, (int, np.integer)) or isinstance(forecast_start, (bool, np.bool_))
+            or not 0 <= forecast_start < R.size):
+        raise ValueError("forecast_start must be a valid observation index")
+    if seed is not None and (not isinstance(seed, (int, np.integer))
+                             or isinstance(seed, (bool, np.bool_)) or seed < 0):
+        raise ValueError("seed must be None or a nonnegative integer")
+    return R, np.arange(forecast_start, R.size), np.random.SeedSequence(seed).entropy
+
+
+def ar_1_prediction(R, n_samples, c, phi, sigma2, k=1, *, seed=None, forecast_start=0):
+    R, origins, entropy = _prediction_arguments(R, n_samples, k, forecast_start, seed)
+    if not all(np.isscalar(v) and np.isfinite(v) for v in (c, phi, sigma2)) or sigma2 < 0:
+        raise ValueError("AR parameters must be finite and sigma2 must be nonnegative")
+    predictions = np.empty((n_samples, origins.size, k))
+    for j, t in enumerate(origins):
+        rng = np.random.default_rng(np.random.SeedSequence(entropy, spawn_key=(5, int(t))))
+        paths = np.full(n_samples, R[t])
+        for step in range(k):
+            paths = c + phi * paths + np.sqrt(sigma2) * rng.normal(size=n_samples)
+            predictions[:, j, step] = paths
+    return forecast_result(predictions, origins)
+
+
+def random_positive_prediction(R, n_samples, upper, k=1, *, seed=None, forecast_start=0):
+    R, origins, entropy = _prediction_arguments(R, n_samples, k, forecast_start, seed)
     if not np.isscalar(upper) or not np.isfinite(upper) or upper <= 0:
-        raise ValueError("upper must be a positive finite number")
-    rng = np.random.default_rng(seed)
-    return upper * (1 - rng.random((k, R.size)))
+        raise ValueError("upper must be positive and finite")
+    predictions = np.empty((n_samples, origins.size, k))
+    for j, t in enumerate(origins):
+        rng = np.random.default_rng(np.random.SeedSequence(entropy, spawn_key=(6, int(t))))
+        predictions[:, j, :] = upper * (1 - rng.random((k, n_samples)).T)
+    return forecast_result(predictions, origins)
 
 
-def save_prediction_html(R, predictions, ar_predictions, scores, output_path, *, start=0, M=None, seed=None, update_name="", random_predictions=None, random_upper=None, identity_scores=None, dataset_name="", resampling_predictions=None, resampling_scores=None, kernel_predictions=None, kernel_scores=None):
+def save_prediction_html(R, predictions, ar_predictions, scores, output_path, *, start=0, M=None,
+                         seed=None, update_name="", random_predictions=None, random_upper=None,
+                         identity_scores=None, dataset_name="", resampling_predictions=None,
+                         resampling_scores=None, kernel_predictions=None, kernel_scores=None,
+                         horizon=1, path_limit=20):
     from plotly.offline import get_plotlyjs
 
     R = np.asarray(R, dtype=float)
-    ar_predictions = np.asarray(ar_predictions, dtype=float)
-    if R.ndim != 1 or R.size == 0:
-        raise ValueError("R must be a nonempty one-dimensional array")
-    if not isinstance(start, (int, np.integer)) or isinstance(start, (bool, np.bool_)) or not 0 <= start < R.size:
-        raise ValueError("start must be a valid integer time index")
-    if ar_predictions.ndim != 2 or ar_predictions.shape[0] == 0 or ar_predictions.shape[1] != R.size:
-        raise ValueError("ar_predictions must have shape (k, len(R))")
-    if not predictions:
-        raise ValueError("at least one EnKF ensemble size is required")
-    if not np.isfinite(R[start:]).all() or not np.isfinite(ar_predictions[:, start:]).all():
-        raise ValueError("selected observations and AR(1) predictions must be finite")
-
-    encoded = {}
-    for size, values in sorted(predictions.items()):
-        values = np.asarray(values, dtype=float)
-        if values.shape != ar_predictions.shape or not np.isfinite(values[:, start:]).all():
-            raise ValueError("EnKF predictions must match the finite selected AR(1) prediction shape")
-        display_values = np.asarray(values[:, start:], dtype="<f4", order="C")
-        if not np.isfinite(display_values).all():
-            raise ValueError("predictions exceed the supported plotting range")
-        encoded[str(size)] = base64.b64encode(display_values.tobytes()).decode("ascii")
-
+    if R.ndim != 1 or R.size == 0 or not np.isfinite(R).all() or not predictions:
+        raise ValueError("need finite observations and at least one forecast ensemble")
     sizes = sorted(predictions)
     M = sizes[-1] if M is None else M
     if M not in predictions:
         raise ValueError("M must be one of the computed ensemble sizes")
-    selected_scores = {str(size): float(scores[size]) for size in sizes}
-    selected_scores["AR1"] = float(scores["AR1"])
-    identity_selected = None if identity_scores is None else {str(size): float(identity_scores[size]) for size in sizes}
-    if identity_selected is not None and not all(np.isfinite(value) for value in identity_selected.values()):
-        raise ValueError("identity CRPS scores must be finite")
-    def encode_method(method_predictions, method_scores, name):
-        if method_predictions is None:
-            return None, None
-        if method_scores is None or set(method_predictions) != set(sizes):
-            raise ValueError(f"{name} predictions and scores must cover all ensemble sizes")
-        method_encoded = {}
-        method_selected = {str(size): float(method_scores[size]) for size in sizes}
-        if not all(np.isfinite(value) for value in method_selected.values()):
-            raise ValueError(f"{name} CRPS scores must be finite")
-        for size in sizes:
-            values = np.asarray(method_predictions[size], dtype=float)
-            if values.shape != ar_predictions.shape or not np.isfinite(values[:, start:]).all():
-                raise ValueError(f"{name} predictions must match the finite selected prediction shape")
-            display_values = np.asarray(values[:, start:], dtype="<f4", order="C")
-            if not np.isfinite(display_values).all():
-                raise ValueError(f"{name} predictions exceed the supported plotting range")
-            method_encoded[str(size)] = base64.b64encode(display_values.tobytes()).decode("ascii")
-        return method_encoded, method_selected
+    reference = predictions[M]
+    samples = np.asarray(reference["samples"])
+    origins = np.asarray(reference["origins"])
+    targets = np.asarray(reference["targets"])
+    n_samples, n_origins, k = samples.shape
+    forecast_result(samples, origins)
+    if not np.array_equal(targets, origins[:, None] + np.arange(1, k+1)):
+        raise ValueError("invalid target indices")
+    if not isinstance(horizon, (int, np.integer)) or isinstance(horizon, (bool, np.bool_)) or not 1 <= horizon <= k:
+        raise ValueError("horizon must lie between 1 and k")
+    if path_limit is not None and (not isinstance(path_limit, (int, np.integer))
+                                   or isinstance(path_limit, (bool, np.bool_)) or path_limit < 1):
+        raise ValueError("path_limit must be None or a positive integer")
+    display_count = n_samples if path_limit is None else min(n_samples, path_limit)
+    if not isinstance(start, (int, np.integer)) or isinstance(start, (bool, np.bool_)) or not 0 <= start < R.size:
+        raise ValueError("start must be a valid score target index")
 
-    resampling_encoded, resampling_selected = encode_method(resampling_predictions, resampling_scores, "resampling")
-    kernel_encoded, kernel_selected = encode_method(kernel_predictions, kernel_scores, "kernel")
-    random_encoded = None
+    def encode(result):
+        values = np.asarray(result["samples"], dtype=float)
+        if (values.shape != samples.shape or not np.array_equal(result["origins"], origins)
+                or not np.array_equal(result["targets"], targets) or not np.isfinite(values).all()):
+            raise ValueError("all forecasts must share sample counts, origins and target indices")
+        display = np.asarray(values[:display_count].transpose(0, 2, 1), dtype="<f4", order="C")
+        if not np.isfinite(display).all():
+            raise ValueError("predictions exceed the supported plotting range")
+        return base64.b64encode(display.tobytes()).decode("ascii")
+
+    def score_vector(values):
+        values = np.asarray(values, dtype=float)
+        if values.shape != (k,):
+            raise ValueError("each score must have one entry per forecast lead")
+        return [float(v) if np.isfinite(v) else None for v in values]
+
+    def family(values, family_scores):
+        if values is None:
+            return None, None
+        if family_scores is None or set(values) != set(sizes):
+            raise ValueError("forecast families must cover all ensemble sizes")
+        return ({str(size): encode(values[size]) for size in sizes},
+                {str(size): score_vector(family_scores[size]) for size in sizes})
+
+    encoded = {str(size): encode(predictions[size]) for size in sizes}
+    selected_scores = {str(size): score_vector(scores[size]) for size in sizes}
+    selected_scores["AR1"] = score_vector(scores["AR1"])
+    resampling_encoded, resampling_selected = family(resampling_predictions, resampling_scores)
+    kernel_encoded, kernel_selected = family(kernel_predictions, kernel_scores)
+    identity_selected = None if identity_scores is None else {str(size): score_vector(identity_scores[size]) for size in sizes}
+    random_encoded = None if random_predictions is None else encode(random_predictions)
     if random_predictions is not None:
-        random_predictions = np.asarray(random_predictions, dtype=float)
-        if random_predictions.shape != ar_predictions.shape or not np.isfinite(random_predictions[:, start:]).all():
-            raise ValueError("random predictions must match the finite selected prediction shape")
-        random_display = np.asarray(random_predictions[:, start:], dtype="<f4", order="C")
-        if not np.isfinite(random_display).all():
-            raise ValueError("random predictions exceed the supported plotting range")
-        random_encoded = base64.b64encode(random_display.tobytes()).decode("ascii")
-        selected_scores["RandomPositive"] = float(scores["RandomPositive"])
-        if random_upper is not None and (not np.isfinite(random_upper) or random_upper <= 0):
-            raise ValueError("random_upper must be positive and finite")
-    if not all(np.isfinite(value) for value in selected_scores.values()):
-        raise ValueError("CRPS scores must be finite")
+        selected_scores["RandomPositive"] = score_vector(scores["RandomPositive"])
     rng = np.random.default_rng(seed)
-    k = ar_predictions.shape[0]
-    ar_display = np.asarray(ar_predictions[:, start:], dtype="<f4", order="C")
-    if not np.isfinite(ar_display).all():
-        raise ValueError("AR(1) predictions exceed the supported plotting range")
     payload = {
-        "start": int(start),
-        "length": int(R.size - start),
-        "sample_count": int(k),
+        "schema": "rolling-origin-v1",
+        "start": int(origins[0]),
+        "length": int(n_origins),
+        "origins": origins.tolist(),
+        "horizon_count": int(k),
+        "initial_horizon": int(horizon),
+        "sample_count": int(n_samples),
+        "display_count": int(display_count),
+        "score_start": int(start),
+        "score_counts": ((targets >= start) & (targets < R.size)).sum(axis=0).tolist(),
         "ensemble_sizes": [int(size) for size in sizes],
         "initial_M": int(M),
-        "initial_enkf_path": int(rng.integers(k)) + 1,
-        "initial_ar_path": int(rng.integers(k)) + 1,
-        "initial_random_path": int(rng.integers(k)) + 1,
-        "initial_resampling_path": int(rng.integers(k)) + 1,
-        "initial_kernel_path": int(rng.integers(k)) + 1,
+        "initial_enkf_path": int(rng.integers(display_count)) + 1,
+        "initial_ar_path": int(rng.integers(display_count)) + 1,
+        "initial_random_path": int(rng.integers(display_count)) + 1,
+        "initial_resampling_path": int(rng.integers(display_count)) + 1,
+        "initial_kernel_path": int(rng.integers(display_count)) + 1,
         "update_name": str(update_name),
         "dataset_name": str(dataset_name),
-        "observed": R[start:].tolist(),
+        "observed": R.tolist(),
         "scores": selected_scores,
         "identity_scores": identity_selected,
         "resampling": resampling_encoded,
@@ -241,12 +277,11 @@ def save_prediction_html(R, predictions, ar_predictions, scores, output_path, *,
         "kernel": kernel_encoded,
         "kernel_scores": kernel_selected,
         "enkf": encoded,
-        "ar1": base64.b64encode(ar_display.tobytes()).decode("ascii"),
+        "ar1": encode(ar_predictions),
         "random_positive": random_encoded,
         "random_upper": float(random_upper) if random_upper is not None else None,
     }
-    template_path = Path(__file__).with_name("forecast_viewer_template.html")
-    template = template_path.read_text(encoding="utf-8")
+    template = Path(__file__).with_name("forecast_viewer_template.html").read_text(encoding="utf-8")
     data = json.dumps(payload, ensure_ascii=False, allow_nan=False).replace("<", "\\u003c")
     html = template.replace("__SV_PLOTLY_RUNTIME__", get_plotlyjs()).replace("__SV_FORECAST_DATA__", data)
     output_path = Path(output_path)

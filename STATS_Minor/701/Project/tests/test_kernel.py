@@ -85,14 +85,14 @@ class KernelTests(unittest.TestCase):
         parameter = np.array([.1, -2., .6, .2])
         R = np.array([.2, -.1, .3, 0., .05])
         update = RegularizedKernelUpdate(mu_r=.1, q=.2)
-        a = enkf(parameter, R, 13, M=5, update_fn=update, seed=12)
-        b = enkf(parameter, R, 13, M=5, update_fn=update, seed=12)
+        a = enkf(parameter, R, 13, M=5, update_fn=update, seed=12)["samples"][:, :, 0]
+        b = enkf(parameter, R, 13, M=5, update_fn=update, seed=12)["samples"][:, :, 0]
         np.testing.assert_array_equal(a, b)
         changed = R.copy()
         changed[2] = 10
-        c = enkf(parameter, changed, 13, M=5, update_fn=update, seed=12)
-        np.testing.assert_array_equal(a[:, :3], c[:, :3])
-        self.assertFalse(np.allclose(a[:, 3], c[:, 3]))
+        c = enkf(parameter, changed, 13, M=5, update_fn=update, seed=12)["samples"][:, :, 0]
+        np.testing.assert_array_equal(a[:, :2], c[:, :2])
+        self.assertFalse(np.allclose(a[:, 2], c[:, 2]))
 
 
 if __name__ == "__main__":
