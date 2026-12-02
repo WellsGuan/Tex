@@ -3,39 +3,32 @@
 
 \subsection{Project Description and Expectations}
 
-We compare the prediction methods developed above with an AR(1)
-model. The SV methods are the optimal affine update using log-squared
-returns, discrete resampling through the conditional-noise inverse,
-and the logistic-kernel regularized inverse. All SV methods in this
-experiment use
-the original observation noise and fixed parameters estimated from
-the training returns.
+We compare the log-squared affine update, conditional-noise
+resampling, and logistic-kernel update with AR(1). All three SV
+methods use the original observation noise and parameters fitted
+once from the training returns.
 
-We run two data sets. The real series consists of the pound--dollar
-exchange-rate returns described in Section~\ref{sec:prediction-assessment}.
-The second series is generated from the SV model using the parameters
-estimated from the real training sample. It has the same length as
-the real return series. We then estimate parameters again from the
-simulated training sample. Thus the generating parameters are known
-for the simulation, but the forecasting methods use its fitted
-parameters.
+We use two data sets. The first is the pound--dollar return series
+from Section~\ref{sec:prediction-assessment}. The second is an SV
+series of the same length, generated with the parameters fitted to
+the real training sample. We fit parameters again on the simulated
+training sample and use those estimates for its forecasts.
 
-For both data sets, let $T=14{,}014$ and $n=11{,}211$ be the total
-number of returns and the training size. At each origin $t\ge n$,
-we first update using the observed return $r_t$, and then simulate
-$B=100$ paths for $r_{t+1},\ldots,r_{t+5}$. No future observation is
-used inside a forecast window. For lead $a$, the scored origins are
+Both data sets have $T=14{,}014$ returns, with $n=11{,}211$ in the
+training sample. At origin $t\ge n$, we update with $r_t$ and generate
+$B=100$ paths for $r_{t+1},\ldots,r_{t+5}$. The forecast window uses
+no later observations. For lead $a$, we score the origins
 \[
     \mathcal I_a=\{n,n+1,\ldots,T-a\},\qquad
     n_a=|\mathcal I_a|=T-n-a+1.
 \]
-The five leads therefore have $2{,}803$, $2{,}802$, $2{,}801$,
-$2{,}800$, and $2{,}799$ scored origins. Predictions beyond the last
-observed return are generated, but are excluded from scoring.
+The five leads have $2{,}803$, $2{,}802$, $2{,}801$, $2{,}800$, and
+$2{,}799$ scored origins. Forecasts beyond the end of the data are
+kept for display but left out of the scores.
 
-We use CRPS to assess the whole predictive distribution. For method
-$A$ and ensemble size $M$, write its simulated returns as
-$\widetilde r_{t+a\mid t}^{A,M,(b)}$. The empirical score is
+We score the predictive distribution with CRPS. For method $A$ and
+ensemble size $M$, write the simulated returns as
+$\widetilde r_{t+a\mid t}^{A,M,(b)}$. The score is
 \[
 \begin{aligned}
  C_{t,a}^{A,M}
@@ -55,17 +48,17 @@ $\operatorname{Unif}(0,b_0)$, where
 \[
     b_0=\left(\frac3n\sum_{t=1}^n r_t^2\right)^{1/2}.
 \]
-Its second moment matches that of the training returns. This gives a
-simple common reference for the comparison. It is the weakest
-method in the reported run. Define the relative score at lead $a$ by
+This matches the second moment of the training returns. The random
+method has the largest CRPS in this run, and we use it as a common
+reference. At lead $a$, define
 \begin{equation}
     S_a^{A,M}
     =\frac{\overline C_a^{A,M}}{\overline C_a^{\mathrm{rnd}}}.
     \label{eq:experiment-relative-score}
 \end{equation}
-The random reference has score $1$, and a smaller ratio is better.
-Ratios above $1$ are possible if a method performs worse than this
-reference. For the final comparison over all five leads, we use
+The random reference has score $1$. Smaller ratios are better, and
+values above $1$ mean a method did worse than the reference. To
+combine the five leads, we use
 \begin{equation}
     S^{A,M}
     =\frac{\sum_{a=1}^5 n_a\overline C_a^{A,M}}
@@ -76,30 +69,27 @@ This is the ratio of the pooled CRPS values over the same
 $14{,}005$ origin--lead pairs. AR(1) is our main forecasting
 comparison; the random method sets the scale of the final score.
 
-We expect AR(1) to give a reasonable basic prediction. We also expect
-the affine update to work reasonably well, since it uses second-order
-information and retains the regression residuals. The Gaussian result
-gives one reason for this expectation, although the actual joint
-predictive law here is not Gaussian. Discrete resampling uses the
-exact Bayes weights for its empirical forecast distribution. Its
-equal-weight output still has finite-ensemble error, so its numerical
-advantage is a question for the experiment.
+We expect AR(1) to give a reasonable score. The affine update should
+also be useful because it uses covariance information and keeps the
+regression residuals. The Gaussian conditioning result gives some
+support for this choice, although the joint law here is non-Gaussian.
+Resampling uses the Bayes weights of its empirical forecast. Its
+finite ensemble still has sampling error, so we compare its scores
+with the affine method in the experiments.
 
-For the kernel method, we expect smoothing to help most when $M$ is
-small and the point-mass representation is coarse. As $M$ increases,
-the empirical representation should improve and the extra gain from
-smoothing should become smaller. The selected bandwidth also
-shrinks as $1/M$. At large $M$, integration and inverse-CDF errors
-may be comparable to the remaining gain, and hence we do not expect
-a uniform improvement over discrete resampling.
+We expect smoothing to help most when $M$ is small and only a few
+particles represent the distribution. As $M$ grows, the particle
+representation should improve and the extra benefit of smoothing
+should shrink. Our bandwidth also decreases as $1/M$. At large $M$,
+numerical integration and inversion errors may become comparable to
+this small benefit, and hence the kernel may not always improve on
+resampling.
 
-Finally, we expect prediction to become less informative at longer
-leads. The dependence of the future state on the current state is
-scaled by $\phi^a$, while new state noises accumulate. We therefore
-expect the advantage from filtering the current state to weaken as
-$a$ increases. This is an expectation to be checked against the
-results, rather than a requirement that every observed CRPS must
-increase at every lead.
+We expect the current observation to matter less at longer leads.
+Its effect on the future state is scaled by $\phi^a$, while new state
+noise is added along the path. The gain from filtering should then
+weaken as $a$ increases. The observed CRPS need not increase at every
+successive lead.
 
 \subsection{AI Usage}
 
@@ -112,19 +102,17 @@ GPT-6.1 Sol.
 
 \subsection{Experimental Results}
 
-We ran the current program with
+We used the settings
 \[
     M\in\{1,5,10,30,64,128,512\},\qquad B=100,
     \qquad a=1,\ldots,5.
 \]
-The forecasting seed is $701$, and the SV data seed is $1701$.
-We recomputed all filtering ensembles without reusing saved filter caches.
-The logistic-kernel bandwidth is
-$3q\sqrt{2\pi}/(2\pi^2M)$. The numerical update uses $129$ nodes
-per component and expands each integration interval until its
-log-density is at least $32$ below the component peak. The tables
-below are calculated from the full-precision CRPS output; the
-reported ratios are rounded to five decimal places.
+The forecast seed is $701$ and the SV data seed is $1701$. We ran the
+filters without reusing cached ensembles. The logistic bandwidth is
+$3q\sqrt{2\pi}/(2\pi^2M)$. The numerical update uses $129$ nodes for
+each component and expands its integration interval until the
+log-density is at least $32$ below the peak. Ratios are calculated
+from unrounded CRPS values and shown to five decimal places.
 
 \begin{table}[htbp]
 \centering
@@ -185,30 +173,26 @@ among the three SV methods in each row.}
 \label{tab:experiment-overall}
 \end{table}
 
-On the real data, AR(1) is competitive. At $M=512$, the affine,
-resampling, and kernel methods reduce pooled CRPS relative to AR(1)
-by $0.66\%$, $0.84\%$, and
-$0.85\%$. The improvement is small.
+AR(1) is close to the SV methods on the real data. At $M=512$, the
+affine, resampling, and kernel updates lower pooled CRPS by
+$0.66\%$, $0.84\%$, and $0.85\%$ relative to AR(1). These are small
+improvements.
 
-On the simulated SV data, the advantage is larger. At $M=512$,
-the same three improvements over AR(1) are
-$5.51\%$, $5.71\%$, and
-$5.80\%$. This is consistent with using an SV
-model for data generated from that model, though it is only one
-simulated realization.
+The improvements are larger on the SV simulation. At $M=512$, they
+are $5.51\%$, $5.71\%$, and $5.80\%$ for the same three methods.
+Here the data come from the SV model, although we have only tested
+one simulated series.
 
-The affine method gives useful predictions, but resampling usually
-has a slightly smaller score once the ensemble contains several
-particles. At $M=1$, the affine gain is zero, and discrete
-resampling can only select the existing particle. Neither method
-therefore corrects the forecast state in this case. The kernel update
-can move that single particle and improves the pooled score in both
-data sets. For $M=5$ and $M=10$, however, the
-kernel is not consistently better than discrete resampling. At
-$M=512$, their pooled scores are nearly the same. The expected large
-small-ensemble improvement is therefore not established by this run.
-The differences at large $M$ also do not identify numerical inversion
-error as their cause; that would require a separate precision study.
+Resampling usually gives a slightly smaller score than the affine
+update once the ensemble has several particles. At $M=1$, the affine
+gain is zero, and resampling can only return the one available
+particle. The kernel can move this particle and lowers the score
+in both data sets. At $M=5$ and $M=10$, it does not consistently beat
+resampling. At $M=512$, the two scores are nearly equal. This run
+therefore gives only partial support for the expected improvement
+with a small ensemble. The small differences at large $M$ would need
+a separate numerical-precision check before being attributed to
+inversion error.
 
 \begin{figure}[htbp]
 \centering
@@ -249,15 +233,12 @@ $1$ at every lead. Bold entries are the smallest in each row.}
 \label{tab:experiment-horizon}
 \end{table}
 
-On the simulation, the relative advantage of the filtering methods
-generally decreases with the lead. For example, the kernel score
-rises from $0.58280$ at lead one to $0.59862$ at lead five, while
-AR(1) stays near $0.627$. This agrees with the expected loss of
-information about the current volatility state. On the real data,
-the scores fluctuate in a narrow range and are not monotone in the
-lead. Thus the observed results support weaker relative prediction
-at longer leads for the SV simulation, but not a universal
-step-by-step increase of CRPS for both data sets.
+On the simulation, the advantage over AR(1) generally decreases
+with the forecast lead. The kernel score goes from $0.58280$ at lead
+one to $0.59862$ at lead five, while AR(1) stays near $0.627$. This
+fits the expectation that the current volatility state becomes less
+informative further ahead. The real-data scores vary over a narrow
+range and are not monotone in the lead.
 
 \begin{figure}[htbp]
 \centering
@@ -267,15 +248,14 @@ all $100$ simulated returns per available origin at that lead.}
 \label{fig:experiment-horizon}
 \end{figure}
 
-We finally show some sampled forecast windows. The origins and three
-path indices were selected with seed $20261202$, without selecting
-for a small prediction error. The same origin and path indices are
-used for the two ensemble sizes within each data set. Each panel
-shows one method on common axes: black circles are observed future
-returns, and the colored dashed, dash-dotted, and dotted lines are
-three simulated paths. These are sample paths, not predicted means
-or confidence intervals. They illustrate the predictive spread;
-the numerical ranking uses all scored origins and all $100$ paths.
+The following figures show sampled forecast windows. We selected
+the origins and three path indices with seed $20261202$, without
+looking for a low-error window. Within each data set, both ensemble
+sizes use the same origin and path indices. Each panel uses the same
+axes. Black circles show the observed returns; the colored dashed,
+dash-dotted, and dotted curves show three simulated paths. The paths
+show the predictive spread, while scores use all origins and all
+$100$ paths.
 
 \begin{figure}[p]
 \centering
@@ -317,44 +297,40 @@ and the black path is shown in every panel for comparison.}
 \label{fig:experiment-sv-m512}
 \end{figure}
 
-The tables describe this fixed split and these random seeds.
-Small differences between the best methods need repeated samples
-or a paired time-series comparison before being treated as stable
-improvements.
+These scores describe one training split and the stated seeds. We
+next repeat the calculations to see how much the scores change with
+random sampling. Small differences between methods would also need
+a paired time-series comparison before drawing stronger conclusions.
 
 
 \subsection{Repeated Runs with Different Random Seeds}
 \label{sec:seed-repeatability}
 
-We repeat the prediction experiment with seeds
-$701,702,703,704,705$. The seed-$701$ scores are those in the
-preceding tables, and the other four seeds are additional runs.
-Both return series, their training splits, and their fitted parameters
-are fixed. The simulated return series still uses data seed $1701$.
-We keep all seven ensemble sizes, $100$ forecast paths per origin,
-and the same five forecast leads. We use the existing update
-formulas and numerical settings throughout.
+We repeat the experiment with seeds $701,702,703,704,705$. Seed
+$701$ gives the preceding tables; the other four are new runs. The
+data, training split, and fitted parameters stay fixed. The simulated
+series still uses data seed $1701$. Every run uses all seven ensemble
+sizes, $100$ forecast paths per origin, and five forecast leads, with
+the same update formulas and numerical settings.
 
-Each seed controls the random state propagation, random draws in the
-update, forecast simulation, and baseline simulation. We use the
-same seed across methods within each repetition. Thus the comparison
-measures the effect of random sampling on these fixed data sets; it
-does not include uncertainty from fitting parameters or drawing a
-new data set.
+The seed controls state propagation, random draws in the update,
+forecast paths, and baseline draws. Methods in the same repetition
+use the same seed. The differences between runs therefore come from
+random sampling on fixed data, with no refitting of parameters or
+new simulated data.
 
-For seed $j$, let $S_j^{A,M}$ be the pooled relative CRPS in
-\eqref{eq:experiment-overall-score}, using that seed's random-positive
-reference in the denominator. We report
+For seed $j$, let $S_j^{A,M}$ be the ratio in
+\eqref{eq:experiment-overall-score}, using the random-positive score
+from that seed as the denominator. We report
 \[
     \overline S^{A,M}=\frac15\sum_{j=1}^5 S_j^{A,M},\qquad
     s_S^{A,M}=\left[\frac14\sum_{j=1}^5
     \bigl(S_j^{A,M}-\overline S^{A,M}\bigr)^2\right]^{1/2},
 \]
-and the worst observed score $\max_j S_j^{A,M}$.
-The standard deviation describes variation across random seeds,
-rather than a confidence interval for performance on new market
-data. Raw CRPS values, relative scores, and the counts of successful
-and failed runs are saved in the accompanying result files.
+and the worst score $\max_j S_j^{A,M}$. The standard deviation measures
+variation between seeds on these data. It is not a confidence
+interval for prediction on new market data. The result files contain
+raw CRPS, relative scores, and counts of successful and failed runs.
 
 \begin{table}[htbp]
 \centering
@@ -426,115 +402,94 @@ parameters. The random reference equals $1$ within each seed.}
 On the real data, the worst observed relative CRPS at $M=512$
 is $0.62719$, $0.62593$, $0.62574$
 for affine updating, resampling, and the kernel method, respectively.
-For all three methods, the observed standard deviation is smaller
-at $M=512$ than at $M=1$. This comparison does not require the
-standard deviation to decrease at every intermediate ensemble size.
+For all three methods, the standard deviation is smaller at $M=512$
+than at $M=1$, although it does not decrease at every intermediate
+size.
 
 On the simulated data, the worst observed relative CRPS at $M=512$
 is $0.59322$, $0.59169$, $0.59154$
 for affine updating, resampling, and the kernel method, respectively.
-For all three methods, the observed standard deviation is smaller
-at $M=512$ than at $M=1$. This comparison does not require the
-standard deviation to decrease at every intermediate ensemble size.
+For all three methods, the standard deviation is smaller at $M=512$
+than at $M=1$, although it does not decrease at every intermediate
+size.
 
-All 210 filtering runs across the two data sets produced finite
-CRPS values without a reported numerical failure. This includes the
-seed-$701$ runs already reported above.
+All 210 filtering runs gave finite CRPS values with no reported
+numerical failures, including the seed-$701$ runs above.
 
-This experiment checks prediction-score repeatability under random
-sampling. In particular, it is not a direct test of whether the
-filtered latent state follows the unknown market volatility, and
-finite scores alone do not rule out filter divergence. We do not
-interpret a small standard deviation as proof that the posterior
-approximation is correct. The five runs provide a comparison of
-sampling variability alongside the original prediction scores.
+These runs measure how prediction scores vary with random sampling.
+They do not directly check the latent-state estimates against true
+market volatility. Small variation or finite scores alone cannot
+establish posterior accuracy or rule out filter divergence.
 
 \subsection{Discussion}
 \label{sec:discussion}
 
-The results partly agree with the expectations stated above. Larger
-ensembles generally give better predictions, while the remaining gain
-is small once the ensemble contains many particles. The kernel method
-also becomes close to discrete resampling at large $M$. However, the
-expected advantage of smoothing for small ensembles is only partly
-observed. The kernel improves the score at $M=1$ in both data sets,
-but it is not consistently better at $M=5$ or $M=10$. For example,
+The results support some of our expectations. Scores generally
+improve with more particles, and the kernel gets close to resampling
+at large $M$. The kernel improves on resampling at $M=1$ in both
+data sets, but not consistently at $M=5$ or $M=10$.
 Table~\ref{tab:seed-summary} gives real-data mean scores of $0.62474$
-for resampling and $0.62476$ for the kernel at $M=512$. These results
-do not establish a consistent predictive advantage for the chosen
-kernel.
+for resampling and $0.62476$ for the kernel at $M=512$. The chosen
+kernel therefore has no clear advantage across the tested sizes.
 
-The performance of resampling relative to the affine update has a
-reasonable explanation. Given an empirical forecast distribution,
-resampling uses its exact Bayes weights to generate the updated
-particles. The affine correction instead uses sample covariances,
-and it generally does not reproduce the posterior when the joint
-state and observation law is non-Gaussian. Thus resampling retains
-posterior information that the affine correction may miss. This is
-exact conditioning relative to the represented forecast, rather than
-exact recovery of the true filter. The finite forecast ensemble and
-the subsequent random resampling still introduce approximation
-errors.
+Resampling generally scores better than the affine update in our
+runs. It uses the Bayes weights of the empirical forecast to draw
+new particles. The affine method uses sample covariances, which generally
+do not give the posterior for a non-Gaussian joint law. Resampling
+can therefore keep posterior information that an affine correction
+misses. Its weights are exact for the represented forecast, but the
+forecast itself and the resampled ensemble are still finite-particle
+approximations.
 
-For fixed model parameters, let $\mu_t^f$ denote the predictive law
-of $H_t$ given $R_{1:t-1}=r_{1:t-1}$, and put
-$y_t=\log(r_t-\mu_r)^2$. The target conditional law has the Bayes
-representation
+For fixed model parameters, let $\mu_t^f$ be the forecast law of
+$H_t$ given $R_{1:t-1}=r_{1:t-1}$, and put
+$y_t=\log(r_t-\mu_r)^2$. Bayes' formula gives
 \[
     \pi_t(dh)
     =P(H_t\in dh\mid R_{1:t}=r_{1:t})
     =\frac{g(y_t-h)\mu_t^f(dh)}
     {\int g(y_t-u)\mu_t^f(du)}.
 \]
-This gives an explicit integral expression, but it does not generally
-give a closed-form posterior CDF or inverse. In particular, the
-logistic kernel has an explicit quantile function, while the posterior
-formed from its mixture and the observation likelihood still requires
-numerical integration and inversion.
+This is an explicit integral expression for the posterior, but its
+CDF and inverse still need to be computed. An explicit logistic
+quantile does not give an explicit inverse for the posterior formed
+from the kernel mixture and the likelihood.
 
-Numerical inversion is therefore one possible source of error in the
-kernel method. When its gain over resampling is already small,
-integration and inverse-CDF errors may affect which method has the
-smaller score. Random sampling and the bandwidth choice also affect
-the comparison. We did not separately vary the numerical precision
-in the prediction experiments, and hence we cannot attribute a worse
-score at a particular ensemble size to numerical inversion alone.
-The experiment uses one kernel and one bandwidth rule, so it does not
-settle whether a different kernel or scale would give a clearer
-improvement.
+Numerical inversion can introduce error into the kernel update.
+When the difference from resampling is small, integration and
+inversion errors may affect the ranking. Sampling and bandwidth
+also matter. We did not vary numerical precision in these prediction
+runs, and hence we cannot tell how much of the score difference
+comes from inversion error. We tested only one kernel and one
+bandwidth rule.
 
-There is also a difference between the theoretical approximation
-criterion and the prediction score. Proposition~\ref{prop:kernel-improvement}
-gives a squared-$W_2$ improvement for the smoothed forecast
-representation under its assumptions. It does not directly imply a
-smaller error after conditioning or a smaller return CRPS. The
-observation likelihood changes the distribution during updating, and
-the final prediction is generated through the SV observation equation.
-The one-step bound in Proposition~\ref{prop:kernel-recursion} describes
-an ideal represented update; additional sampling and numerical errors
-remain in its implementation. Thus an improvement in representing the
-state distribution need not appear as a uniform improvement in the
-reported prediction scores.
+The theoretical bound and the prediction score measure different
+things. Proposition~\ref{prop:kernel-improvement} gives a squared-$W_2$
+improvement for the forecast representation under its assumptions.
+Conditioning and generating returns add further steps, so this bound
+does not directly give a lower posterior error or CRPS.
+Proposition~\ref{prop:kernel-recursion} concerns an ideal represented
+update. Sampling and numerical errors also enter the implemented
+method. Better representation of the forecast state law need not
+improve every return prediction score.
 
-For the original SV model with fixed parameters, we also have
+For the original SV model with fixed parameters,
 \[
     \mathbb E(R_{t+k}\mid R_{1:t})=\mu_r,
     \qquad k\geq1.
 \]
-Updating the latent state therefore mainly changes the predictive
-spread and shape, rather than the conditional mean of future returns.
-This helps explain why AR(1) remains competitive on the real data,
-while the distribution-based SV methods can still give a smaller
-CRPS. A useful volatility update need not give a large improvement
+The update mainly changes the spread and shape of future returns;
+their conditional mean stays fixed. This helps explain why AR(1) is
+competitive on the real data even though the SV methods give a lower
+CRPS. Better information about volatility need not give a large gain
 in predicting the direction of returns.
 
-Overall, the project partly achieves its aim of improving a
-point-mass representation by combining particles with a smoothing
-kernel. The kernel can update even a single particle, and it gives
-competitive predictions for larger ensembles, but its advantage over
-resampling is not uniform. A further choice of kernel should consider
-both how well it represents the forecast distribution and how its
-product with the likelihood can be integrated and inverted. The
-simplicity of the kernel quantile alone is not enough. Better kernel
-and bandwidth choices, together with control of numerical error,
-remain possible ways to improve this approach.
+Combining particles with a kernel gives us another way to represent
+the forecast distribution. It lets a single particle move during an
+update and gives competitive scores with larger ensembles, but the
+logistic choice does not consistently beat resampling. A better
+choice should take account of both the forecast distribution and the
+likelihood. We also need to consider how easily their product can be
+integrated and inverted. An explicit kernel quantile alone is not
+enough; kernel choice, bandwidth, and numerical precision all leave
+room for improvement.

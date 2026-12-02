@@ -3,90 +3,79 @@
 
 \subsection{Data Source}
 
-We use the daily pound--dollar exchange-rate series DEXUSUK from
-FRED~\cite{fredDEXUSUK}. The source is the Board of Governors of the
-Federal Reserve System, and the quoted unit is U.S. dollars per one
-U.K. pound sterling. The observations are noon buying rates in New
-York rather than exchange closing prices. This is the same currency
-pair type as the example in Durbin and Koopman~\cite{durbin2012statespace},
-but not a claim that the downloaded observations are the same sample.
+We use the daily pound--dollar exchange rate DEXUSUK from
+FRED~\cite{fredDEXUSUK}, supplied by the Board of Governors of the
+Federal Reserve System. It is quoted in U.S. dollars per U.K. pound
+and records noon buying rates in New York. Durbin and
+Koopman~\cite{durbin2012statespace} use the same currency pair in their
+example, but our data cover a different sample.
 
-The unchanged file is stored as \texttt{data/DEXUSUK.csv}. The copy
-downloaded on November 30, 2026 contains 14,581 rows from January 4,
-1971 to November 23, 2026, including 566 missing quotes. Removing
-missing-price rows leaves 14,015 observed prices. For consecutive
-available prices $p_{t-1},p_t$, we define the observed return by
+The file \texttt{data/DEXUSUK.csv} was downloaded on November 30,
+2026. It contains 14,581 rows from January 4, 1971 to November 23,
+2026, with 566 missing quotes. Removing those rows leaves 14,015
+prices. We compute returns from consecutive available prices
+$p_{t-1},p_t$ by
 \[
     r_t=\log p_t-\log p_{t-1}.
 \]
-Thus the full available series gives 14,014 returns. We do not
-interpolate prices, forward-fill missing quotes, or insert zero
-returns. The derived file records the calendar gap between successive
-quotes. One step of the discrete model refers to successive available
-quotes, whose calendar spacing may differ over weekends and holidays.
-The experimental date window is fixed before fitting; a shorter
-window, if used, must be reported with its resulting sample size.
+This gives 14,014 returns. We remove missing quotes before computing
+returns, with no interpolation, forward filling, or insertion of zero
+returns. One model step is the interval between two available quotes,
+so its calendar length can differ over weekends and holidays.
 
-For a selected window of $T$ returns, use the first
-$T_{\mathrm{train}}=\lfloor0.8T\rfloor$ for initial parameter estimation
-and the remainder for rolling out-of-sample prediction. Kernel and
-numerical tuning use only training or validation data within the
-training period. We use the same observed dates, origins, horizons,
-and scoring samples for all methods. The reported data counts above
-are file checks, not forecast results.
+For a series of $T$ returns, we use the first
+$T_{\mathrm{train}}=\lfloor0.8T\rfloor$ to estimate parameters and the
+rest for rolling prediction. Any tuning is restricted to the training
+period. All methods use the same dates, forecast origins, horizons,
+and numbers of simulated returns.
 
 \subsection{Algorithms and Parameter Estimation}
 
-The experiments compare the optimal affine update using log-squared
-returns, particle resampling, and the regularized generalized-inverse
-method. All three use the original SV model and the same training-based
-parameter initialization. Gaussian noise replacement and online
-likelihood selection are also described below, but are not included
-in the reported experiments. The squared-return update in the
-preceding chapter is another affine construction, while the experiments
-use its log-squared counterpart.
+We run the log-squared affine update, particle resampling, and the
+regularized generalized-inverse method. All three use the original
+SV model and the same parameter estimates from the training sample.
+We also describe Gaussian noise replacement and online likelihood
+selection below, although these are not part of the experiments.
+The squared-return update in the preceding chapter is another form
+of the affine method.
 
 \paragraph{Gaussian replacement and online estimation.}
-This method uses the new Gaussian observation model in
-Proposition~\ref{prop:gaussian-replacement-filter}; it does not use the
-original log-squared normal observation noise. The following describes
-the proposed estimation procedure; it was not run in the experiments.
-We first fix
+Proposition~\ref{prop:gaussian-replacement-filter} gives the Gaussian
+replacement model. This changes the original log-squared observation
+noise. The following is an outline of the proposed online estimation
+procedure, which we did not run. First, fix
 \[
     \widehat\mu_r^G
     =T_{\mathrm{train}}^{-1}\sum_{t=1}^{T_{\mathrm{train}}}r_t.
 \]
-This is a training-sample mean estimate, not a joint likelihood estimate
-of all four parameters. We then choose a finite, training-based grid
-for $(\mu_h,\phi,q)$ and maintain its separate filters and cumulative
-loglikelihoods using
+The mean above is fitted once from the training sample. We then
+choose a finite grid for $(\mu_h,\phi,q)$ from that sample and keep a
+filter and cumulative loglikelihood for each candidate, as in
 Algorithm~\ref{alg:gaussian-replacement-online-parameters}.
-At origin $t$, selection uses only $r_{1},r_2,\cdots,r_t$. The parameter choice is
-held fixed over that origin's future forecast horizon. Candidate sets
-and numerical settings are not chosen by looking at test scores.
+At origin $t$, the selection uses $r_{1},r_2,\cdots,r_t$ and stays
+fixed over that forecast window. The grid and numerical settings are
+chosen before looking at test scores.
 
-The likelihood in that algorithm is for transformed observations with
-$\mu_r$ fixed. If $\mu_r$ were also varied, both the transformed values
-and their Jacobian would change. We do not estimate a varying $\mu_r$
-by simply maximizing that transformed-observation likelihood.
+This likelihood is for transformed returns with $\mu_r$ fixed.
+Changing $\mu_r$ also changes the transformed data and their Jacobian.
+Estimating $\mu_r$ by likelihood would therefore require accounting
+for both changes.
 
 \paragraph{Resampling and generalized inverse.}
-The resampling method propagates an equal-weight ensemble, computes
-weights using the original SV observation density, and resamples to
-obtain the next ensemble. The regularized kernel method also keeps the
-original state and observation equations. Its extra choices are the
-kernel and its scale. Both methods, and the log-squared affine update, use
-the same initial parameter values computed from the training returns.
-After initialization, these parameters remain fixed through the test
-period; only the filtering distributions are updated as new returns
-arrive.
+Resampling propagates an equal-weight ensemble, assigns weights
+using the original SV likelihood, and draws the next ensemble from
+those weights. The kernel method smooths the forecast ensemble before
+conditioning, with the kernel and bandwidth as extra choices. Both
+methods and the log-squared affine update use the same initial
+parameter estimates. The parameters stay fixed during the test
+period, while the filtering distribution is updated with each return.
 
 \paragraph{Parameter initialization from the initial returns.}
-We use only $r_1,\ldots,r_n$, where $n=T_{\mathrm{train}}$, to initialize
-$(\mu_r,\mu_h,\phi,q)$. We first compute the sample mean of returns,
-and then use the mean, variance, and lag-one covariance of their
-log-squared centered values. This step does not maximize a likelihood
-or require observations of $H_t$.
+We use the initial returns $r_1,\ldots,r_n$, where
+$n=T_{\mathrm{train}}$, to estimate $(\mu_r,\mu_h,\phi,q)$. We first estimate the
+return mean, then use the mean, variance, and lag-one covariance of
+the log-squared centered returns. This is a moment estimate and does
+not require observations of $H_t$.
 
 \begin{proposition}[Moment Identities for the Initial Parameters]
 \label{prop:sv-initial-moments}
@@ -150,9 +139,9 @@ and define
     \widehat c_1=\frac1n\sum_{t=2}^n
     (s_t-\overline s)(s_{t-1}-\overline s).
 \]
-A finite sample can give $\widehat c_0\le V$ or a persistence estimate
-outside $(-1,1)$. To obtain a valid initial values, fix a small
-variance floor $v_{\min}>0$ and $0<\delta<1$, and set
+The sample estimates may give $\widehat c_0\le V$ or a persistence
+estimate outside $(-1,1)$. To keep the initial parameters valid, choose
+a variance floor $v_{\min}>0$ and $0<\delta<1$, and set
 \begin{equation*}
 \begin{aligned}
     \widehat\mu_h&=\overline s-a,\qquad
@@ -165,14 +154,13 @@ variance floor $v_{\min}>0$ and $0<\delta<1$, and set
 \end{equation*}
 We define $\operatorname{clip}(x,l,u)=\min\{u,\max\{l,x\}\}$.
 
-To start each original-model filter, use the initialized stationary law
+We start each original-model filter from the fitted stationary law
 \[
     H_0\sim\mathcal N(\widehat\mu_h,\widehat v_H),\qquad
     \widehat v_H=\frac{\widehat q^2}{1-\widehat\phi^2},
 \]
-and assimilate the training returns with these fixed parameters.
-This is a chosen initial distribution for the unobserved state, not
-an observed value of $H_0$.
+and update through the training returns with fixed parameters.
+The starting distribution of $H_0$ is fitted from the returns.
 
 \begin{algorithm}[htbp]
 \caption{SV Parameter Initialization from the Initial Returns}
@@ -206,23 +194,21 @@ variance floor $v_{\min}>0$; persistence margin $0<\delta<1$.
 
 \subsection{Prediction Evaluation and the AR(1) Baseline}
 
-We use CRPS as the main prediction score. The project already has an
-empirical-ensemble CRPS function, so it can be used without estimating
-unobserved volatility. At each origin $t\ge T_{\mathrm{train}}$, a forecast uses only
-$r_{1},r_2,\cdots,r_t$. For each chosen horizon $k$, draw $M$ return predictions
-$r_{t+k\mid t}^{f,(j)}$ and score them against the later observed
-$r_{t+k}$. No future observations are assimilated along a forecast
-path. For the original-model filters, draw the current latent state
-from the represented filter, propagate the original state equation
-$k$ times, and then use
+We use CRPS to score return predictions, since the future returns
+can be observed. At each origin $t\ge T_{\mathrm{train}}$, we use
+$r_{1},r_2,\cdots,r_t$. For horizon $k$, draw $M$ simulated returns
+$r_{t+k\mid t}^{f,(j)}$ and compare them with $r_{t+k}$. Each forecast
+path uses only the data available at its origin. For the original
+SV model, draw a state from the current filter, propagate it $k$
+times, and generate the return by
 \[
     r_{t+k\mid t}^{f,(j)}
     =\widehat\mu_r+\exp(h_{t+k\mid t}^{f,(j)}/2)z_{2,t+k}^{(j)}.
 \]
 Fresh state and observation noises are used for every forecast path.
 
-The Gaussian replacement method has a different observation model.
-For a prediction consistent with that replacement model, generate
+For the Gaussian replacement model, return forecasts could instead
+be generated by
 \[
 \begin{aligned}
     s_{t+k\mid t}^{f,(j)}
@@ -232,13 +218,11 @@ For a prediction consistent with that replacement model, generate
     \qquad P(B_j=1)=P(B_j=-1)=\tfrac12,
 \end{aligned}
 \]
-with independent signs and noises. This explicitly extends its
-log-squared observation model to returns using the independent fair
-sign present in the original symmetric SV model. It does not give
-the original Gaussian conditional return distribution. We therefore
-compare the two observation-model choices as distinct forecasting
-methods, rather than silently using the original return density for
-the replacement method.
+with independent signs and noises. The fair signs follow the symmetry
+of returns in the original model. Replacing the log-squared noise
+changes the return distribution as well. These forecasts would
+therefore belong to the replacement model; the reported experiments
+use the original return equation.
 
 For any of the return ensembles, the score is
 \[
@@ -250,23 +234,21 @@ For any of the return ensembles, the score is
     |r_{t+k\mid t}^{f,(j)}-r_{t+k\mid t}^{f,(l)}|.
 \end{aligned}
 \]
-Lower values are better. This is the exact CRPS of the empirical
-forecast distribution, which approximates the model forecast. The
-implementation sorts the ensemble to evaluate the pairwise term in
-$O(M\log M)$ time rather than storing an $M\times M$ distance matrix.
-Use the same $M$, common valid forecast origins, horizons, and repeated
-run protocol across methods. We report the average score separately
-for each horizon and ensemble size. Model selection and numerical
-tuning do not use the reported test scores.
+Smaller scores are better. The formula gives the CRPS of the empirical
+forecast distribution. Sorting the samples evaluates the pairwise
+term in $O(M\log M)$ time, avoiding an $M\times M$ distance matrix.
+We keep $M$ and the evaluation origins, horizons, and repetition
+settings the same across methods. Scores are averaged separately
+for each horizon and ensemble size. Test scores are not used for
+model selection or tuning.
 
 \paragraph{Static AR(1) comparison.}
-For the same observed return target, fit the baseline
+For comparison, fit the AR(1) return model
 \[
     R_t=c+\beta R_{t-1}+E_t,\qquad
     E_t\overset{\mathrm{iid}}{\sim}\mathcal N(0,\tau^2).
 \]
-This is a separate baseline model, not the SV state equation.
-Estimate $c,\beta$ by least squares using training returns only:
+Estimate $c,\beta$ by least squares on the training returns:
 \[
     (\widehat c,\widehat\beta)
     \in\operatorname*{arg\,min}_{c,\beta}
@@ -279,11 +261,11 @@ With a rank-two regression design and $T_{\mathrm{train}}>3$, set
     (r_t-\widehat c-\widehat\beta r_{t-1})^2}
     {T_{\mathrm{train}}-3}.
 \]
-Keep these coefficients fixed during the test period. At each rolling
-origin, replace the starting value by the latest observed $r_t$;
-this does not refit the coefficients. Finite-horizon forecasts do not
-require a stationary fitted AR coefficient, but we record the fitted
-$\widehat\beta$ and any unstable behavior.
+The coefficients stay fixed during the test period. Each forecast
+starts from the latest observed $r_t$. A finite-horizon forecast can
+still be computed if the fitted AR coefficient is outside the
+stationary range. We record $\widehat\beta$ and check for unstable
+behavior.
 
 \begin{algorithm}[htbp]
 \caption{Static AR(1) Rolling Return Forecasts}
@@ -312,8 +294,8 @@ and fitted baseline parameters.
 \end{algorithmic}
 \end{algorithm}
 
-The same forecasts may also give volatility and return-quantile
-summaries. If reporting loss VaR at level $1-\alpha$ for loss $-R$,
-use minus the return forecast's $\alpha$-quantile. We do not claim that
-real-data latent-state RMSE is observable, or that these forecasts have
-been evaluated before running the experiments.
+The same forecast samples can also give volatility and return-quantile
+summaries. For loss VaR at level $1-\alpha$ for loss $-R$, use minus
+the return forecast's $\alpha$-quantile. We use return CRPS here;
+latent-state RMSE cannot be computed for the real data because the
+state is unobserved.
