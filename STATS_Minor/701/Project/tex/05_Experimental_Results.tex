@@ -1,6 +1,313 @@
 \section{Experimental Data and Results}
 \label{sec:experimental-results}
 
-\subsection{Data Summary}
+\subsection{Project Description and Expectations}
 
+We compare the prediction methods developed above with an AR(1)
+model. The SV methods are the optimal affine update using log-squared
+returns, discrete resampling through the conditional-noise inverse,
+and the logistic-kernel regularized inverse. We also include the
+identity update, which propagates the SV ensemble without using the
+new observation to correct it. All SV methods in this experiment use
+the original observation noise and fixed parameters estimated from
+the training returns.
 
+We run two data sets. The real series consists of the pound--dollar
+exchange-rate returns described in Section~\ref{sec:prediction-assessment}.
+The second series is generated from the SV model using the parameters
+estimated from the real training sample. It has the same length as
+the real return series. We then estimate parameters again from the
+simulated training sample. Thus the generating parameters are known
+for the simulation, but the forecasting methods use its fitted
+parameters.
+
+For both data sets, let $T=14{,}014$ and $n=11{,}211$ be the total
+number of returns and the training size. At each origin $t\ge n$,
+we first update using the observed return $r_t$, and then simulate
+$B=100$ paths for $r_{t+1},\ldots,r_{t+5}$. No future observation is
+used inside a forecast window. For lead $a$, the scored origins are
+\[
+    \mathcal I_a=\{n,n+1,\ldots,T-a\},\qquad
+    n_a=|\mathcal I_a|=T-n-a+1.
+\]
+The five leads therefore have $2{,}803$, $2{,}802$, $2{,}801$,
+$2{,}800$, and $2{,}799$ scored origins. Predictions beyond the last
+observed return are generated, but are excluded from scoring.
+
+We use CRPS to assess the whole predictive distribution. For method
+$A$ and ensemble size $M$, write its simulated returns as
+$\widetilde r_{t+a\mid t}^{A,M,(b)}$. The empirical score is
+\[
+\begin{aligned}
+ C_{t,a}^{A,M}
+ &=\frac1B\sum_{b=1}^B
+   \left|\widetilde r_{t+a\mid t}^{A,M,(b)}-r_{t+a}\right|\\
+ &\quad-\frac1{2B^2}\sum_{b=1}^B\sum_{c=1}^B
+   \left|\widetilde r_{t+a\mid t}^{A,M,(b)}
+   -\widetilde r_{t+a\mid t}^{A,M,(c)}\right|,\\
+ \overline C_a^{A,M}
+ &=\frac1{n_a}\sum_{t\in\mathcal I_a}C_{t,a}^{A,M}.
+\end{aligned}
+\]
+A smaller CRPS is better.
+
+Our random reference draws independent positive returns from
+$\operatorname{Unif}(0,b_0)$, where
+\[
+    b_0=\left(\frac3n\sum_{t=1}^n r_t^2\right)^{1/2}.
+\]
+Its second moment matches that of the training returns. This gives a
+simple common reference for the comparison. It is the weakest
+method in the reported run. Define the relative score at lead $a$ by
+\begin{equation}
+    S_a^{A,M}
+    =\frac{\overline C_a^{A,M}}{\overline C_a^{\mathrm{rnd}}}.
+    \label{eq:experiment-relative-score}
+\end{equation}
+The random reference has score $1$, and a smaller ratio is better.
+Ratios above $1$ are possible if a method performs worse than this
+reference. For the final comparison over all five leads, we use
+\begin{equation}
+    S^{A,M}
+    =\frac{\sum_{a=1}^5 n_a\overline C_a^{A,M}}
+           {\sum_{a=1}^5 n_a\overline C_a^{\mathrm{rnd}}}.
+    \label{eq:experiment-overall-score}
+\end{equation}
+This is the ratio of the pooled CRPS values over the same
+$14{,}005$ origin--lead pairs. AR(1) is our main forecasting
+comparison; the random method sets the scale of the final score.
+
+We expect AR(1) to give a reasonable basic prediction. We also expect
+the affine update to work reasonably well, since it uses second-order
+information and retains the regression residuals. The Gaussian result
+gives one reason for this expectation, although the actual joint
+predictive law here is not Gaussian. Discrete resampling uses the
+exact Bayes weights for its empirical forecast distribution. Its
+equal-weight output still has finite-ensemble error, so its numerical
+advantage is a question for the experiment.
+
+For the kernel method, we expect smoothing to help most when $M$ is
+small and the point-mass representation is coarse. As $M$ increases,
+the empirical representation should improve and the extra gain from
+smoothing should become smaller. The selected bandwidth also
+shrinks as $1/M$. At large $M$, integration and inverse-CDF errors
+may be comparable to the remaining gain, and hence we do not expect
+a uniform improvement over discrete resampling.
+
+Finally, we expect prediction to become less informative at longer
+leads. The dependence of the future state on the current state is
+scaled by $\phi^a$, while new state noises accumulate. We therefore
+expect the advantage from filtering the current state to weaken as
+$a$ increases. This is an expectation to be checked against the
+results, rather than a requirement that every observed CRPS must
+increase at every lead.
+
+\subsection{Experimental Results}
+
+We ran the current program with
+\[
+    M\in\{1,5,10,30,64,128,512\},\qquad B=100,
+    \qquad a=1,\ldots,5.
+\]
+The forecasting seed is $701$, and the SV data seed is $1701$.
+The logistic-kernel bandwidth is
+$3q\sqrt{2\pi}/(2\pi^2M)$. The numerical update uses $129$ nodes
+per component and expands each integration interval until its
+log-density is at least $32$ below the component peak. The tables
+below are calculated from the full-precision CRPS output; the
+reported ratios are rounded to five decimal places.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{lrrrr}
+\hline
+Parameter source & $\mu_r$ & $\mu_h$ & $\phi$ & $q$\\
+\hline
+Real training fit & $-3.9688\times10^{-5}$ & $-10.9274$ & $0.8254$ & $0.8518$\\
+SV generating values & $-3.9688\times10^{-5}$ & $-10.9274$ & $0.8254$ & $0.8518$\\
+SV training fit & $4.0223\times10^{-5}$ & $-10.9415$ & $0.8384$ & $0.7981$\\
+\hline
+\end{tabular}
+\caption{Parameters used to generate and fit the two experiments.
+The real training estimates are also the SV generating values.}
+\label{tab:experiment-parameters}
+\end{table}
+
+The pooled raw CRPS of the random reference is $0.00488243$
+for the real data and $0.00623780$ for the simulation.
+The corresponding AR(1) values are $0.00307728$ and
+$0.00391335$. Thus AR(1) has pooled relative scores
+$0.63028$ and $0.62736$, respectively.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{rrrrr}
+\hline
+$M$ & Identity & Affine & Resampling & Kernel\\
+\hline
+\multicolumn{5}{c}{Real exchange-rate returns}\\
+\hline
+1 & 0.65012 & 0.65012 & 0.65012 & \textbf{0.64454}\\
+5 & 0.63228 & 0.63381 & \textbf{0.62918} & 0.62990\\
+10 & 0.63071 & 0.63038 & 0.62748 & \textbf{0.62613}\\
+30 & 0.62791 & 0.62717 & 0.62544 & \textbf{0.62534}\\
+64 & 0.62823 & 0.62649 & 0.62518 & \textbf{0.62515}\\
+128 & 0.62785 & 0.62632 & \textbf{0.62489} & 0.62532\\
+512 & 0.62848 & 0.62610 & 0.62497 & \textbf{0.62495}\\
+\multicolumn{5}{l}{AR(1): $0.63028$; random reference: $1$.}\\
+\hline
+\multicolumn{5}{c}{Simulated SV returns}\\
+\hline
+1 & 0.61765 & 0.61765 & 0.61765 & \textbf{0.61064}\\
+5 & 0.60565 & 0.60170 & \textbf{0.59682} & 0.59820\\
+10 & 0.60389 & 0.59596 & \textbf{0.59385} & 0.59474\\
+30 & 0.60276 & 0.59363 & \textbf{0.59217} & 0.59221\\
+64 & 0.60185 & 0.59298 & 0.59174 & \textbf{0.59120}\\
+128 & 0.60221 & 0.59272 & \textbf{0.59105} & 0.59129\\
+512 & 0.60218 & 0.59279 & 0.59152 & \textbf{0.59096}\\
+\multicolumn{5}{l}{AR(1): $0.62736$; random reference: $1$.}\\
+\hline
+\end{tabular}
+\caption{Pooled relative CRPS over all five leads, as defined in
+\eqref{eq:experiment-overall-score}. Bold entries are the smallest
+among the four SV methods in each row.}
+\label{tab:experiment-overall}
+\end{table}
+
+On the real data, AR(1) is competitive. At $M=512$, the affine,
+resampling, and kernel methods reduce pooled CRPS relative to AR(1)
+by $0.66\%$, $0.84\%$, and
+$0.85\%$. The improvement is small, and even the
+identity forecast is close to AR(1).
+
+On the simulated SV data, the advantage is larger. At $M=512$,
+the same three improvements over AR(1) are
+$5.51\%$, $5.71\%$, and
+$5.80\%$. This is consistent with using an SV
+model for data generated from that model, though it is only one
+simulated realization.
+
+The affine method gives useful predictions, but resampling usually
+has a slightly smaller score once the ensemble contains several
+particles. At $M=1$, both methods coincide with the identity update.
+The kernel update can move that single particle and improves the
+pooled score in both data sets. For $M=5$ and $M=10$, however, the
+kernel is not consistently better than discrete resampling. At
+$M=512$, their pooled scores are nearly the same. The expected large
+small-ensemble improvement is therefore not established by this run.
+The differences at large $M$ also do not identify numerical inversion
+error as their cause; that would require a separate precision study.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{png/chapter5_relative_size_scores.png}
+\caption{Pooled relative CRPS against ensemble size. The dashed line
+is AR(1). The random reference has score $1$; the vertical scale
+focuses on the forecasting methods.}
+\label{fig:experiment-size}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{rrrrrr}
+\hline
+Lead $a$ & AR(1) & Identity & Affine & Resampling & Kernel\\
+\hline
+\multicolumn{6}{c}{Real exchange-rate returns, $M=512$}\\
+\hline
+1 & 0.62929 & 0.62850 & 0.62653 & \textbf{0.62395} & 0.62403\\
+2 & 0.63064 & 0.62767 & 0.62491 & 0.62329 & \textbf{0.62322}\\
+3 & 0.63109 & 0.63059 & 0.62828 & \textbf{0.62712} & 0.62724\\
+4 & 0.62962 & 0.62770 & 0.62496 & 0.62457 & \textbf{0.62441}\\
+5 & 0.63075 & 0.62793 & \textbf{0.62584} & 0.62593 & 0.62585\\
+\hline
+\multicolumn{6}{c}{Simulated SV returns, $M=512$}\\
+\hline
+1 & 0.62781 & 0.60108 & 0.58492 & 0.58396 & \textbf{0.58280}\\
+2 & 0.62729 & 0.60178 & 0.58945 & 0.58713 & \textbf{0.58599}\\
+3 & 0.62896 & 0.60392 & 0.59615 & 0.59464 & \textbf{0.59447}\\
+4 & 0.62493 & 0.60086 & 0.59416 & \textbf{0.59282} & 0.59297\\
+5 & 0.62782 & 0.60329 & 0.59931 & 0.59909 & \textbf{0.59862}\\
+\hline
+\end{tabular}
+\caption{Relative CRPS at each prediction lead, using
+\eqref{eq:experiment-relative-score}. The random reference equals
+$1$ at every lead. Bold entries are the smallest in each row.}
+\label{tab:experiment-horizon}
+\end{table}
+
+On the simulation, the relative advantage of the filtering methods
+generally decreases with the lead. For example, the kernel score
+rises from $0.58280$ at lead one to $0.59862$ at lead five, while
+AR(1) stays near $0.627$. This agrees with the expected loss of
+information about the current volatility state. On the real data,
+the scores fluctuate in a narrow range and are not monotone in the
+lead. Thus the observed results support weaker relative prediction
+at longer leads for the SV simulation, but not a universal
+step-by-step increase of CRPS for both data sets.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{png/chapter5_relative_horizon_scores.png}
+\caption{Relative CRPS by forecast lead for $M=512$. Each point uses
+all $100$ simulated returns per available origin at that lead.}
+\label{fig:experiment-horizon}
+\end{figure}
+
+We finally show some sampled forecast windows. The origins and three
+path indices were selected with seed $20261202$, without selecting
+for a small prediction error. The same origin and path indices are
+used for the two ensemble sizes within each data set. Each panel
+shows one method on common axes: black circles are observed future
+returns, and the colored dashed, dash-dotted, and dotted lines are
+three simulated paths. These are sample paths, not predicted means
+or confidence intervals. They illustrate the predictive spread;
+the numerical ranking uses all scored origins and all $100$ paths.
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=0.94\linewidth]{png/chapter5_real_m5_paths.png}
+\caption{Five-step predictive paths for the real exchange-rate data, $M=5$,
+from origin $t=11566$ (one-based indexing). The selected path
+indices are 71, 38, 16. Each method uses the same observed history
+and the black path is shown in every panel for comparison.}
+\label{fig:experiment-real-m5}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=0.94\linewidth]{png/chapter5_real_m512_paths.png}
+\caption{Five-step predictive paths for the real exchange-rate data, $M=512$,
+from origin $t=11566$ (one-based indexing). The selected path
+indices are 71, 38, 16. Each method uses the same observed history
+and the black path is shown in every panel for comparison.}
+\label{fig:experiment-real-m512}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=0.94\linewidth]{png/chapter5_sv_m5_paths.png}
+\caption{Five-step predictive paths for the SV simulation, $M=5$,
+from origin $t=12637$ (one-based indexing). The selected path
+indices are 17, 80, 37. Each method uses the same observed history
+and the black path is shown in every panel for comparison.}
+\label{fig:experiment-sv-m5}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=0.94\linewidth]{png/chapter5_sv_m512_paths.png}
+\caption{Five-step predictive paths for the SV simulation, $M=512$,
+from origin $t=12637$ (one-based indexing). The selected path
+indices are 17, 80, 37. Each method uses the same observed history
+and the black path is shown in every panel for comparison.}
+\label{fig:experiment-sv-m512}
+\end{figure}
+
+The tables describe this fixed split and these random seeds.
+Small differences between the best methods need repeated samples
+or a paired time-series comparison before being treated as stable
+improvements.
