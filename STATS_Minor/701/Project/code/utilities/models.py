@@ -26,3 +26,10 @@ def transformed_returns(returns, mu_r):
     if not np.isfinite(centered).all() or np.any(centered == 0):
         raise ValueError("log-squared returns require finite nonzero centered returns")
     return 2 * np.log(np.abs(centered))
+
+
+def simulate_observations(states, params, rng):
+    states = np.asarray(states, dtype=float)
+    if states.ndim != 1 or states.size == 0 or not np.isfinite(states).all():
+        raise ValueError("states must be a finite nonempty one-dimensional array")
+    return params.mu_r + np.exp(states / 2) * rng.normal(size=states.size)

@@ -3,7 +3,7 @@ from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 DATA_DIR = ROOT / "data"
 FIGURE_DIR = ROOT / "png"
 RESULT_DIR = ROOT / "results"
@@ -32,3 +32,14 @@ class ExperimentConfig:
     forecast_samples: int = 500
     kernel_scale: float = 0.02
     test_fraction: float = 0.2
+
+
+def initialize_parameters(training_returns, variance_floor=1e-6, persistence_margin=1e-3):
+    raise NotImplementedError("Implement the training-only moment initialization in Chapter 4")
+
+
+def initialize_ensemble(params, ensemble_size, rng):
+    if not isinstance(ensemble_size, (int, np.integer)) or isinstance(ensemble_size, bool) or ensemble_size < 2:
+        raise ValueError("ensemble_size must be an integer of at least two")
+    scale = params.q / np.sqrt(1 - params.phi**2)
+    return rng.normal(params.mu_h, scale, size=ensemble_size)

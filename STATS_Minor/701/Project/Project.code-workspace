@@ -67,6 +67,18 @@
         ],
         "cwd": "${workspaceFolder}",
         "console": "integratedTerminal"
+      },
+      {
+        "name": "Project: EnKF identity demo",
+        "type": "debugpy",
+        "request": "launch",
+        "program": "${workspaceFolder}/code/main.py",
+        "args": [
+          "--task",
+          "enkf"
+        ],
+        "cwd": "${workspaceFolder}",
+        "console": "integratedTerminal"
       }
     ]
   },
@@ -98,6 +110,23 @@
           "${workspaceFolder}/code/main.py",
           "--task",
           "data"
+        ],
+        "options": {
+          "cwd": "${workspaceFolder}",
+          "env": {
+            "MPLBACKEND": "Agg"
+          }
+        },
+        "problemMatcher": []
+      },
+      {
+        "label": "Project: EnKF identity demo",
+        "type": "process",
+        "command": "${command:python.interpreterPath}",
+        "args": [
+          "${workspaceFolder}/code/main.py",
+          "--task",
+          "enkf"
         ],
         "options": {
           "cwd": "${workspaceFolder}",

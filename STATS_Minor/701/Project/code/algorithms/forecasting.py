@@ -1,6 +1,6 @@
 import numpy as np
 
-from models import propagate_states
+from utilities.models import propagate_states
 
 
 def forecast_paths(posterior_samples, params, horizon, rng):
