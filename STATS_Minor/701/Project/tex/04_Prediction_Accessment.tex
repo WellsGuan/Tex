@@ -57,7 +57,7 @@ of all four parameters. We then choose a finite, training-based grid
 for $(\mu_h,\phi,q)$ and maintain its separate filters and cumulative
 loglikelihoods using
 Algorithm~\ref{alg:gaussian-replacement-online-parameters}.
-At origin $t$, selection uses only $r_{1:t}$. The parameter choice is
+At origin $t$, selection uses only $r_{1},r_2,\cdots,r_t$. The parameter choice is
 held fixed over that origin's future forecast horizon. Candidate sets
 and numerical settings are not chosen by looking at test scores.
 
@@ -69,8 +69,7 @@ by simply maximizing that transformed-observation likelihood.
 \paragraph{Resampling and generalized inverse.}
 The resampling method propagates an equal-weight ensemble, computes
 weights using the original SV observation density, and resamples to
-obtain the next ensemble. The regularized method uses
-Algorithm~\ref{alg:logistic-noise-transport} instead. Both keep the
+obtain the next ensemble. The regularized kernel method only require twp extra parameters of kernel and scaling constant. Both keep the
 original SV state and observation equations. They share an offline
 estimate of
 \[
