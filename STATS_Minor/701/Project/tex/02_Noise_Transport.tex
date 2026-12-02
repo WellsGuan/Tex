@@ -307,9 +307,9 @@ v_t(\vartheta)=s_t-a_t(\vartheta)-a,
 F_t(\vartheta)=P_t^-(\vartheta)+V.
 \]
 
-Then the likelihood of $s_{1:t}$ under the replacement model is
+Then the likelihood of $s_{1}，s_{2},\cdots,s_t$ under the replacement model is
 \[
-L_t^G(\vartheta;s_{1:t})
+L_t^G(\vartheta;s_{1},s_2,\cdots s_t)
 =
 \prod_{k=1}^t
 \varphi\bigl(s_k;a_k(\vartheta)+a,F_k(\vartheta)\bigr),
@@ -357,7 +357,7 @@ posterior distribution over parameters.
 Fix $\vartheta\in\Theta$. By
 Proposition~\ref{prop:gaussian-replacement-filter},
 \[
-H_t\mid S_{1:t-1}=s_{1:t-1}
+(H_t\mid S_{1}=s_{1},S_2=s_2,\cdots,S_{t-1}=s_{e-1})
 \sim
 \mathcal N\bigl(a_t(\vartheta),P_t^-(\vartheta)\bigr).
 \]
@@ -367,47 +367,25 @@ S_t=H_t+a+\sqrt V Z_{2,t}
 \]
 and independence of the new observation noise imply
 \[
-S_t\mid S_{1:t-1}=s_{1:t-1}
+(S_t\mid S_{1}=s_{1},\cdots,S_{t-1}=s_{t-1})
 \sim
 \mathcal N\bigl(a_t(\vartheta)+a,F_t(\vartheta)\bigr).
 \]
 Consequently, the chain rule for joint densities gives
 \[
 \begin{aligned}
-L_t^G(\vartheta;s_{1:t})
+L_t^G(\vartheta;s_{1},s_2,\cdots,s_t)
 &=\prod_{k=1}^t
-p_\vartheta(s_k\mid s_{1:k-1})\\
+p_\vartheta(s_k\mid s_{1},s_2,\cdots,s_{k-1})\\
 &=\prod_{k=1}^t
 \varphi\bigl(s_k;a_k(\vartheta)+a,F_k(\vartheta)\bigr).
 \end{aligned}
 \]
-Here $s_{1:0}$ denotes the empty observation history.
 Taking logarithms and using
 \[
 s_t-a_t(\vartheta)-a=v_t(\vartheta)
 \]
 yields the stated recursion.
-
-For a finite candidate set, each candidate retains its own
-filtering mean, filtering variance, and cumulative log-likelihood.
-Thus all candidate likelihoods can be evaluated recursively, and
-their maximum is attained because the set is finite. The selected
-candidate's state is not substituted into the other candidate
-filters.
-
-The grid restricts the parameter search but does not modify the
-state or observation equations. On a continuous parameter space,
-the same likelihood formula applies, although evaluating a new
-candidate generally requires rerunning the filter through the
-observed history. Changing the parameters of a single running
-filter does not generally evaluate the fixed-parameter likelihood.
-
-Finally, the predictive densities used above are those of the
-Gaussian replacement model, not the original non-Gaussian SV
-observation model. The recursion is an evaluation identity and
-contains no asymptotic consistency assertion. Maximizing a
-likelihood selects parameter values; it does not construct a
-posterior distribution over them.
 \end{proof}
 
 \begin{algorithm}[H]
@@ -443,12 +421,6 @@ with $|\phi_j|<1$, $q_j>0$; sequential returns $r_t\ne\mu_r$.
 \EndFor
 \end{algorithmic}
 \end{algorithm}
-
-For a fixed grid, the online procedure uses $O(J)$ storage and $O(J)$
-work per new observation when historical outputs are not retained.
-The selected Gaussian law is the replacement-model filtering law at
-the selected parameter, not a parameter-averaged posterior. Filtering
-at known parameters does not require this parameter estimation step.
 
 \subsection{Abstraction of Noise Updating Problem}
 
@@ -558,20 +530,20 @@ F_{\eta}(u) = \int_{-\infty}^u g(y)dy.
 G_y^{-1}(v)=\inf\{u\in\mathbb R:G_y(u)\ge v\}.
 \]
 This generalized inverse also applies when $G_y$ has jumps. Define
-\begin{equation}
+\begin{equation*}
 T_y(u)=G_y^{-1}(F_\eta(u)).
 \label{eq:noise-transport:noise-map}
-\end{equation}
+\end{equation*}
 \end{definition}
 
 \begin{theorem}[Noise-transport representation]
 Let $H^f\sim\mu$ and let $\eta^f$ be independent of $H^f$ with density $g$.
 Set $Y^f=H^f+\eta^f$. For every fixed $y\in\mathbb R$, define
-\begin{equation}
+\begin{equation*}
 H^a=f_y(H^f,Y^f),\qquad
 f_y(h,z)=y-T_y(z-h).
 \label{eq:noise-transport:update}
-\end{equation}
+\end{equation*}
 Then $H^a \sim \pi_y$, the posterior version specified in the Proposition \ref{prop: noise-condition-distribution}.
 \end{theorem}
 

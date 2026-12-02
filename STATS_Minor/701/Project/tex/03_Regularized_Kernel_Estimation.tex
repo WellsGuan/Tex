@@ -1,74 +1,27 @@
 \section{Kernel-Regularized Noise-Transport Filtering}
 \label{sec:kernel-filter}
 
-\subsection{Abstraction of the Algorithm}
-
-We keep the original SV model in Definition~\ref{def: sv-model}.
-The observation noise is not replaced by Gaussian noise. We instead
-change the way in which a predictive distribution is represented.
-Write
-\[
-    \pi_t=P(H_t\in\cdot\mid R_{1:t}=r_{1:t}),\qquad
-    s_t=\log(r_t-\mu_r)^2,
-\]
-where the actual observations $r_{1:t}$ are fixed and $r_t\ne\mu_r$.
-The transformed random observation satisfies
-\[
-    S_t=H_t+\xi_t,\qquad \xi_t=\log Z_{2,t}^2.
-\]
-Its noise density and CDF are
-\begin{equation}
-    g(u)=\frac1{\sqrt{2\pi}}\exp\left(\frac u2-\frac{e^u}{2}\right),
-    \qquad F_\xi(u)=2\Phi(e^{u/2})-1.
-    \label{eq:kernel-noise}
-\end{equation}
-Uppercase letters denote random variables; the centers, observations,
-and numerical outputs below are lowercase values.
+\subsection{Kernel-Regularized Mass Representation}
 
 \begin{definition}[Kernel Representation of a Particle Distribution]
-Let $k$ be a probability density on $\mathbb R$, with CDF $K$,
+Let $\kappa$ be a probability density on $\mathbb R$, with CDF $K$,
 zero mean and finite second moment
 \[
-    m_2(k)=\int z^2k(z)\,dz>0.
+    0 < \int x^2\kappa(x)\,dx<\infty.
 \]
 For a scale $\varepsilon>0$, define
 \[
-    k_\varepsilon(x)=\varepsilon^{-1}k(x/\varepsilon).
+    \kappa_\varepsilon(x)=\varepsilon^{-1}\kappa(x/\varepsilon).
 \]
 Given centers $h_1,\ldots,h_N$, replace the point-mass representation by
-\begin{equation}
+\begin{equation*}
     p^{N,\varepsilon}(h)=\frac1N\sum_{i=1}^Nk_\varepsilon(h-h_i),
     \qquad \mu^{N,\varepsilon}(dh)=p^{N,\varepsilon}(h)\,dh.
     \label{eq:kernel-representation}
-\end{equation}
-Thus the representation retains the centers, the kernel, and its scale.
-For unequal nonnegative weights summing to one, the same definition
-uses $\sum_iw_i k_\varepsilon(h-h_i)$.
+\end{equation*}
 \end{definition}
 
-We describe one step inductively. Assume that a density
-$\widehat p_{t-1}$ represents the previous filtering approximation
-$\widehat\pi_{t-1}$. Denote the original state transition kernel by $P$.
-Its exact predictive density is
-\[
-    p_t^{\mathrm{pred}}(h)
-    =\int \varphi\bigl(h;\mu_h+\phi(u-\mu_h),q^2\bigr)
-    \widehat\pi_{t-1}(du),
-\]
-where $\varphi(x;m,v)$ is the $\mathcal N(m,v)$ density. We draw
-independent values from $\widehat\pi_{t-1}$ and propagate each through
-the state equation. Denote the resulting prediction values by
-$\widetilde h_t^{(1)},\ldots,\widetilde h_t^{(N)}$.
-Conditional on the represented previous distribution, these are
-independent samples from its prediction. Define
-\[
-    \nu_t^N=\frac1N\sum_i\delta_{\widetilde h_t^{(i)}},\qquad
-    p_t^{f,N}(h)=\frac1N\sum_i
-    k_{\varepsilon_t}(h-\widetilde h_t^{(i)}).
-\]
-The superscript $f$ refers to the forecast representation.
-
-\begin{definition}[Regularized Noise-Transport Update]
+\begin{proposition}[Regularized Noise-Transport Update]
 \label{def:kernel-update}
 Given the forecast density $p_t^{f,N}$ and observed $s_t$, let
 \[
@@ -77,53 +30,28 @@ Given the forecast density $p_t^{f,N}$ and observed $s_t$, let
     \widehat p_t(h)=\frac{g(s_t-h)p_t^{f,N}(h)}{c_t^N}.
 \]
 The conditional noise CDF associated with this forecast is
-\begin{equation}
+\begin{equation*}
     G_{t,s_t}^N(u)
     =\frac{\int_{s_t-u}^{\infty}
     g(s_t-h)p_t^{f,N}(h)\,dh}{c_t^N}.
     \label{eq:kernel-noise-cdf}
-\end{equation}
+\end{equation*}
 For an auxiliary noise variable $\xi^f$ with density $g$, set
 \[
-    H^a=s_t-(G_{t,s_t}^N)^{-1}(F_\xi(\xi^f)).
+    H^a=s_t-(G_{t,s_t}^N)^{-1}(F_\xi(\xi^f)),
 \]
-Then $H^a$ has density $\widehat p_t$, by the noise-transport argument
-in the previous chapter. We retain $\widehat p_t$ as the filtering
-representation rather than immediately replacing it by point masses.
-\end{definition}
-
-The normalizing constant is positive and finite since $g$ is strictly
-positive and bounded. The update is exact for the represented forecast,
-not necessarily for the unknown true predictive distribution. The
-auxiliary noise may equivalently be replaced by a fresh uniform
-variable $U$ in the expression $s_t-(G_{t,s_t}^N)^{-1}(U)$.
-This particular construction uses the noise as a sampling seed; it does
-not preserve an individual forecast member's rank.
-
-To retain the kernel information, define
-\begin{equation}
-\begin{aligned}
-    a_{t,i}&=\int g(s_t-h)
-    k_{\varepsilon_t}(h-\widetilde h_t^{(i)})\,dh,\\
-    w_{t,i}^a&=\frac{a_{t,i}}{\sum_ja_{t,j}},\qquad
-    k_{t,i}^a(h)
-    =\frac{g(s_t-h)k_{\varepsilon_t}(h-\widetilde h_t^{(i)})}
-    {a_{t,i}}.
-\end{aligned}
-\label{eq:kernel-retained-components}
-\end{equation}
-Then $c_t^N=N^{-1}\sum_i a_{t,i}$ and
+where
 \[
-    \widehat p_t(h)=\sum_iw_{t,i}^a k_{t,i}^a(h).
+F_{\xi}(u) = \int_{-\infty}^ug(v)dv.
 \]
-The updated components are generally not translates of the original
-kernel. We keep their displayed likelihood-times-kernel form. Restoring
-a common kernel family after the update would be an additional
-approximation and would require a separate error term.
+\end{proposition}
+\begin{proof}
+    Refer to the Proposition \ref{prop: noise-update-formula}.
+\end{proof}
 
-\subsection{Error Analysis}
+\subsection{Space of Distribtuions}
 
-\begin{definition}[Wasserstein Distance]
+\begin{definition}[Wasserstein Distance]\label{def: wasser}
 For $p\ge1$ and probability measures with finite $p$th moments, write
 \[
     W_p^p(\mu,\nu)
@@ -136,38 +64,33 @@ On $\mathbb R$, if $Q_\mu,Q_\nu$ are the generalized inverse CDFs, then
     =\int_0^1|Q_\mu(v)-Q_\nu(v)|^p\,dv.
 \]
 \end{definition}
-
-First, for any centers and any target $\mu$ with finite second moment,
-the coupling of $X$ and $X+\varepsilon Z$, where
-$X\sim\mu^N$ and $Z\sim k$ are independent, gives
-\[
-    W_2(\mu^N*k_\varepsilon,\mu)
-    \le W_2(\mu^N,\mu)+\varepsilon\sqrt{m_2(k)}.
-\]
-Here and below $\mu^N*k_\varepsilon$ denotes convolution with the
-probability measure having density $k_\varepsilon$.
-This bound only controls the extra error. The following estimate
-instead shows an improvement when the target CDF is regular.
+\begin{proof}
+    Refer to the Appendix \ref{append: wasser}.
+\end{proof}
 
 \begin{proposition}[A Smoothing Improvement in One Dimension]
 \label{prop:kernel-improvement}
 Suppose that $\mu$ has finite second moment and its CDF is
 $L$-Lipschitz. Let $\mu^N=N^{-1}\sum_i\delta_{h_i}$, with the centers
-ordered increasingly, allowing ties. Let $Q_k$ be the kernel quantile
+ordered increasingly, allowing ties. Let $Q_{\kappa}$ be the kernel quantile, i.e. the generalised inverse of $K$,
 and define
 \[
-    c_k=\int_0^1vQ_k(v)\,dv>0.
+    c_{\kappa}=\int_0^1vQ_{\kappa}(v)\,dv>0.
 \]
 For the centered, nondegenerate kernel above,
-\begin{equation}
-    W_2^2(\mu^N*k_\varepsilon,\mu)
+\begin{equation*}
+    W_2^2(\mu^N*\kappa_\varepsilon,\mu)
     \le W_2^2(\mu^N,\mu)
-    -\frac{2c_k\varepsilon}{LN}+m_2(k)\varepsilon^2.
+    -\frac{2c_{\kappa}\varepsilon}{LN}+M(\kappa)\varepsilon^2,
     \label{eq:kernel-improvement}
-\end{equation}
+\end{equation*}
+where
+\[
+M(\kappa) = \int_{-\infty}^{\infty} x^2\kappa(x)dx < \infty
+\]
 In particular, the choice
-$\varepsilon=c_k/(LN m_2(k))$ gives a decrease of at least
-$c_k^2/(L^2N^2m_2(k))$ in this squared-distance bound.
+$\varepsilon=c_{\kappa}/(LNM(\kappa))$ gives a decrease of at least
+$c_k^2/(L^2N^2M(\kappa))$ in this squared-distance bound.
 \end{proposition}
 
 \begin{proof}
@@ -194,11 +117,6 @@ is at least $c_k/(LN)$. This proves the bound. Completing the square
 in $\varepsilon$ gives the stated scale.
 \end{proof}
 
-This is a relative improvement for a fixed point set. It does not say
-that arbitrary centers approximate $\mu$, or that the leading
-statistical convergence rate has improved. Sampling error and its
-behavior under the recursive algorithm must still be controlled.
-
 For the SV transition, every predictive density satisfies
 \[
     p_t^{\mathrm{pred}}(h)\le\frac1{q\sqrt{2\pi}},
@@ -208,21 +126,22 @@ Thus Proposition~\ref{prop:kernel-improvement} applies to the prediction
 of any represented previous filter with finite second moment, using
 $L_0$ without knowing its exact density.
 
-To describe propagation of error, define
+\begin{definition}
+    To describe propagation of error, define
 \[
     \mathcal B_s(\nu)(dh)
-    =\frac{g(s-h)\nu(dh)}{\int g(s-u)\nu(du)},\qquad
-    e_t=W_1(\widehat\pi_t,\pi_t).
+    :=\frac{g(s-h)\nu(dh)}{\int g(s-u)\nu(du)},\qquad
+    e_t:=W_1(\widehat\pi_t,\pi_t).
 \]
-Let $\alpha_t=\widehat\pi_{t-1}P$ and
-$d_t=W_1(\mu_t^{f,N},\alpha_t)$, where
-$\mu_t^{f,N}(dh)=p_t^{f,N}(h)\,dh$. Common-noise coupling gives
+Let 
 \[
-    W_1(\alpha_t,\pi_{t-1}P)\le|\phi|e_{t-1}.
+\widetilde{\pi}_t(A) = \int\int_A\varphi(h;\mu_h+\phi(x-\mu_h),q^2)dhd\widehat{\pi}_{t-1}(x) 
 \]
-An observation-update stability bound is needed in addition to this
-prediction contraction. The following gives one possible form for the
-present likelihood.
+and
+$d_t:=W_1(\mu_t^{f,N},\widetilde{\pi}_t)$, where
+$\mu_t^{f,N}(dh)=p_t^{f,N}(h)\,dh$.
+\end{definition}
+
 
 \begin{proposition}[One-Step Error Recursion]
 \label{prop:kernel-recursion}
@@ -242,10 +161,10 @@ $\widehat c_t>0$ in the SV model. With
     C_t=\frac{M_t+A_t+b_tB_t}{\widehat c_t},
 \]
 the ideal represented update satisfies
-\begin{equation}
+\begin{equation*}
     e_t\le C_t\bigl(|\phi|e_{t-1}+d_t\bigr).
     \label{eq:kernel-recursion}
-\end{equation}
+\end{equation*}
 \end{proposition}
 
 \begin{proof}
@@ -259,56 +178,37 @@ $\pi_t(f)$. If $\beta_t=\pi_{t-1}P$, the exact update gives
 Since $|\pi_t(f)|\le b_t$, the Lipschitz constant of the function in
 brackets is at most $M_t+A_t+b_tB_t$. The dual formula for $W_1$
 and the triangle inequality give \eqref{eq:kernel-recursion}.
-The specific $g$ in \eqref{eq:kernel-noise} has bounded derivative
+The specific $g$ has bounded derivative
 and sufficient decay to make the weighted suprema finite. Also
 $\sup_h|h|L_t(h)<\infty$, which implies $b_t<\infty$ after updating.
 \end{proof}
 
-The smoothing result controls $d_t$ through $W_1\le W_2$; it does not
-itself prove a strict improvement in $W_1$. If numerical integration,
-inversion, or an additional compression produces a measure within
-$\zeta_t$ in $W_1$ of the ideal represented posterior, then
-\[
-    e_t\le |\phi|C_te_{t-1}+C_td_t+\zeta_t.
-\]
-Writing $\rho_t=|\phi|C_t$ and $\delta_t=C_td_t+\zeta_t$, iteration gives
-\[
-    e_t\le e_0\prod_{j=1}^t\rho_j
-    +\sum_{k=1}^t\delta_k\prod_{j=k+1}^t\rho_j.
-\]
-These are pathwise bounds for the fixed observations and realized
-particle sets. Rates in expectation or probability require separate
-bounds for sampling error and the random constants. If
-$\rho_t\le\rho<1$ and $\delta_t\le\delta$ uniformly, then
-$e_t\le\rho^te_0+\delta/(1-\rho)$. We have not proved those uniform
-conditions for the SV model. In particular, $\widehat c_t$ can be small,
-so a time-uniform bound does not follow from $|\phi|<1$ alone.
 
-\subsection{Concrete Kernel Calculations}
+\subsection{Concrete Kernel Choice}
 
-For a first implementation, we take the centered logistic kernel
+We take the centered logistic kernel for a explicit general inverse as following:
 \begin{equation}
-    k(z)=\frac{e^{-z}}{(1+e^{-z})^2},\qquad
+    \kappa(z)=\frac{e^{-z}}{(1+e^{-z})^2},\qquad
     K(z)=\frac1{1+e^{-z}},\qquad
-    Q_k(v)=\log\frac{v}{1-v}.
+    Q_{\kappa}(v)=\log\frac{v}{1-v}.
     \label{eq:kernel-logistic}
 \end{equation}
-It has a smooth positive density, $m_2(k)=\pi^2/3$, and
+It has a smooth positive density, $M(\kappa)=\pi^2/3$, and
 \[
-    c_k=\int_0^1v\log\frac{v}{1-v}\,dv=\frac12.
+    c_{\kappa}=\int_0^1v\log\frac{v}{1-v}\,dv=\frac12.
 \]
 Consequently the forecast density and CDF are explicitly
 \[
 \begin{aligned}
-    p_t^{f,N}(h)&=\frac1{N\varepsilon_t}
-    \sum_i k\left(\frac{h-\widetilde h_t^{(i)}}{\varepsilon_t}\right),\\
+    p_t^{f,N}(h)&=\frac1{N\varepsilon}
+    \sum_i \kappa\left(\frac{h-\widetilde h_t^{(i)}}{\varepsilon}\right),\\
     F_t^{f,N}(h)&=\frac1N\sum_i
-    K\left(\frac{h-\widetilde h_t^{(i)}}{\varepsilon_t}\right).
+    K\left(\frac{h-\widetilde h_t^{(i)}}{\varepsilon}\right).
 \end{aligned}
 \]
 The scale guaranteed by the preceding squared-$W_2$ bound is
 \[
-    \varepsilon_t=\frac{3}{2\pi^2L_0N},\qquad
+    \varepsilon=\frac{3}{2\pi^2L_0N},\qquad
     L_0=\frac1{q\sqrt{2\pi}}.
 \]
 It gives a guaranteed decrease of at least

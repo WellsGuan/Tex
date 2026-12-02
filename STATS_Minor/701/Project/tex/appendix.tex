@@ -86,3 +86,110 @@ E[\log(Z^2)]=-\gamma-\log 2,
 \operatorname{Var}(\log(Z^2))=\frac{\pi^2}{2}.
 \]
 \end{proof}
+
+\begin{proposition}
+    [Wasserstein Distance]\label{append: wasser}
+For $p\ge1$ and probability measures with finite $p$th moments, write
+\[
+    W_p^p(\mu,\nu)
+    =\inf_{\lambda\in\Pi(\mu,\nu)}
+    \int|x-y|^p\,\lambda(dx,dy).
+\]
+On $\mathbb R$, if $Q_\mu,Q_\nu$ are the generalized inverse CDFs, then
+\[
+    W_p^p(\mu,\nu)
+    =\int_0^1|Q_\mu(v)-Q_\nu(v)|^p\,dv.
+\]
+\end{proposition}
+\begin{proof}
+Write $F_\mu,F_\nu$ for the CDFs of $\mu,\nu$. Let
+$U\sim\operatorname{Unif}(0,1)$ and define
+\[
+    X^*=Q_\mu(U),\qquad Y^*=Q_\nu(U).
+\]
+By the generalized inverse construction, $X^*\sim\mu$ and
+$Y^*\sim\nu$. Thus their joint law is a coupling, and
+\[
+    \mathbb E|X^*-Y^*|^p
+    =\int_0^1|Q_\mu(v)-Q_\nu(v)|^p\,dv.
+\]
+We show that this coupling minimizes the expected cost.
+
+First consider $p=1$. For any real $x,y$,
+\[
+    |x-y|
+    =\int_{\mathbb R}
+    \left|\mathbf1_{\{x\le z\}}-\mathbf1_{\{y\le z\}}\right|\,dz.
+\]
+Therefore, for any coupling $(X,Y)$ of $\mu,\nu$, Tonelli's
+theorem gives
+\[
+\begin{aligned}
+    \mathbb E|X-Y|
+    &=\int_{\mathbb R}
+    \mathbb E\left|
+    \mathbf1_{\{X\le z\}}-\mathbf1_{\{Y\le z\}}
+    \right|\,dz\\
+    &\ge\int_{\mathbb R}|F_\mu(z)-F_\nu(z)|\,dz.
+\end{aligned}
+\]
+For the proposed coupling,
+\[
+    \{X^*\le z\}=\{U\le F_\mu(z)\},\qquad
+    \{Y^*\le z\}=\{U\le F_\nu(z)\}.
+\]
+These two events are nested, so equality holds in the last
+inequality. Hence the proposed coupling is optimal for $p=1$.
+
+Now suppose $p>1$. For any real $x,y$, direct integration gives
+\[
+\begin{aligned}
+    |x-y|^p
+    =p(p-1)\int_{\{s<t\}}(t-s)^{p-2}
+    \bigl[
+        \mathbf1_{\{x\le s,\ y>t\}}
+        +\mathbf1_{\{y\le s,\ x>t\}}
+    \bigr]\,ds\,dt.
+\end{aligned}
+\]
+Indeed, when $x<y$, the nonzero region is $x\le s<t<y$, and
+\[
+    p(p-1)\int_x^y\int_s^y(t-s)^{p-2}\,dt\,ds
+    =(y-x)^p.
+\]
+The case $y<x$ is the same with the roles reversed.
+
+For any coupling $(X,Y)$ and $s<t$, we have
+\[
+\begin{aligned}
+    P(X\le s,Y>t)
+    &\ge [F_\mu(s)-F_\nu(t)]_+,\\
+    P(Y\le s,X>t)
+    &\ge [F_\nu(s)-F_\mu(t)]_+,
+\end{aligned}
+\]
+where $[a]_+=\max\{a,0\}$. For $(X^*,Y^*)$, both bounds are
+equalities, since
+\[
+\begin{aligned}
+    P(X^*\le s,Y^*>t)
+    &=P(F_\nu(t)<U\le F_\mu(s))\\
+    &=[F_\mu(s)-F_\nu(t)]_+,
+\end{aligned}
+\]
+and similarly with $\mu,\nu$ exchanged.
+
+Applying Tonelli's theorem to the cost representation above,
+we obtain
+\[
+    \mathbb E|X-Y|^p
+    \ge\mathbb E|X^*-Y^*|^p
+\]
+for every coupling. Thus the proposed coupling attains the
+infimum, and hence
+\[
+    W_p^p(\mu,\nu)
+    =\int_0^1|Q_\mu(v)-Q_\nu(v)|^p\,dv.
+\]
+The finite $p$th moment assumptions ensure that this cost is finite.
+\end{proof}
