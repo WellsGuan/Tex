@@ -1,0 +1,42 @@
+{
+  "seeds": [
+    701,
+    702,
+    703,
+    704,
+    705
+  ],
+  "simulation_data_seed": 1701,
+  "ensemble_sizes": [
+    1,
+    5,
+    10,
+    30,
+    64,
+    128,
+    512
+  ],
+  "n_samples": 100,
+  "horizons": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "n_returns": 14014,
+  "n_training_returns": 11211,
+  "n_origin_lead_pairs": 14005,
+  "baseline_seed_701_files": [
+    "results/prediction_scores.csv",
+    "results/simulated_sv_prediction_scores.csv"
+  ],
+  "relative_score": "Within each seed, pooled method CRPS divided by pooled random-positive CRPS.",
+  "standard_deviation": "Sample standard deviation across successful runs, ddof=1.",
+  "scope": "Random-seed repeatability on fixed data and parameters. No inflation or algorithm changes.",
+  "source_sha256": {
+    "algorithms.py": "dbccb8b4aed7d1f523764a172ab67f7f80b479e50224304babd8f790ebed3dab",
+    "main.py": "0597ec5611850c06423d214a95a82789bdb9ed66c88a3154ed795f77eb208d14",
+    "utilities.py": "5e8830a3e6bef01b3c39310e42f0979223a9494042fa80e1bb5d04b4b934e6d6"
+  }
+}

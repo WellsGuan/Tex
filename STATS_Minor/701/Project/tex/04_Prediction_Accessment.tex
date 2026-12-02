@@ -1,4 +1,4 @@
-\section{Prediction Accessment}
+\section{Prediction Assessment}
 \label{sec:prediction-assessment}
 
 \subsection{Data Source}
@@ -37,16 +37,21 @@ are file checks, not forecast results.
 
 \subsection{Algorithms and Parameter Estimation}
 
-We compare Gaussian noise replacement with online likelihood selection,
-particle resampling with training-based parameter initialization, and
-the regularized generalized-inverse method with the same initialization. The squared-return EnKF from the preceding chapter remains
-our EnKF reference. The kernel method is an additional comparison,
-not a replacement for implementing that EnKF.
+The experiments compare the optimal affine update using log-squared
+returns, particle resampling, and the regularized generalized-inverse
+method. All three use the original SV model and the same training-based
+parameter initialization. Gaussian noise replacement and online
+likelihood selection are also described below, but are not included
+in the reported experiments. The squared-return update in the
+preceding chapter is another affine construction, while the experiments
+use its log-squared counterpart.
 
 \paragraph{Gaussian replacement and online estimation.}
 This method uses the new Gaussian observation model in
 Proposition~\ref{prop:gaussian-replacement-filter}; it does not use the
-original log-squared normal observation noise. We first fix
+original log-squared normal observation noise. The following describes
+the proposed estimation procedure; it was not run in the experiments.
+We first fix
 \[
     \widehat\mu_r^G
     =T_{\mathrm{train}}^{-1}\sum_{t=1}^{T_{\mathrm{train}}}r_t.
@@ -70,7 +75,7 @@ The resampling method propagates an equal-weight ensemble, computes
 weights using the original SV observation density, and resamples to
 obtain the next ensemble. The regularized kernel method also keeps the
 original state and observation equations. Its extra choices are the
-kernel and its scale. Both methods, and the squared-return EnKF, use
+kernel and its scale. Both methods, and the log-squared affine update, use
 the same initial parameter values computed from the training returns.
 After initialization, these parameters remain fixed through the test
 period; only the filtering distributions are updated as new returns

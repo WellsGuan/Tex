@@ -64,12 +64,19 @@ then $h_t$ will be a stationary process.
     We have
     \[
     \begin{aligned}
-    \text{Cov}(p_s,p_t) &= \phi^{t+s}\mathbb Ep_0^2 + \sum\limits_{k=1}^{t\wedge s} q^2\phi^{t+s-2k} \\
-    &= \phi^{t+s}\left(\mathbb Ep_0^2 +q^2\dfrac{\phi^{2(t\wedge s)}-1}{1-\phi^2}\right) \\
-    &=q^2\phi^{|t-s|}/(1-\phi^2)
+    \operatorname{Cov}(p_s,p_t)
+    &= \phi^{t+s}\mathbb Ep_0^2
+       +\sum\limits_{k=1}^{t\wedge s}q^2\phi^{t+s-2k} \\
+    &= \frac{q^2\phi^{t+s}}{1-\phi^2}
+       +\frac{q^2\phi^{|t-s|}
+       \bigl(1-\phi^{2(t\wedge s)}\bigr)}{1-\phi^2} \\
+    &=\frac{q^2\phi^{|t-s|}}{1-\phi^2}.
     \end{aligned}
     \]
-    if $p_0$ has the required distribution.
+    Also, $\mathbb Ep_t=0$ for every $t$. The process is jointly Gaussian,
+    and its mean is constant and covariance depends only on the lag.
+    Thus its finite-dimensional distributions are unchanged by time
+    shifts, and hence $h_t=p_t+\mu_h$ is stationary.
 \end{proof}
 
 \begin{theorem}[Optimal Affine Prediction]

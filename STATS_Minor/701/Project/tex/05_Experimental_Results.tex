@@ -321,3 +321,133 @@ The tables describe this fixed split and these random seeds.
 Small differences between the best methods need repeated samples
 or a paired time-series comparison before being treated as stable
 improvements.
+
+
+\subsection{Repeated Runs with Different Random Seeds}
+\label{sec:seed-repeatability}
+
+We repeat the prediction experiment with seeds
+$701,702,703,704,705$. The seed-$701$ scores are those in the
+preceding tables, and the other four seeds are additional runs.
+Both return series, their training splits, and their fitted parameters
+are fixed. The simulated return series still uses data seed $1701$.
+We keep all seven ensemble sizes, $100$ forecast paths per origin,
+and the same five forecast leads. We use the existing update
+formulas and numerical settings throughout.
+
+Each seed controls the random state propagation, random draws in the
+update, forecast simulation, and baseline simulation. We use the
+same seed across methods within each repetition. Thus the comparison
+measures the effect of random sampling on these fixed data sets; it
+does not include uncertainty from fitting parameters or drawing a
+new data set.
+
+For seed $j$, let $S_j^{A,M}$ be the pooled relative CRPS in
+\eqref{eq:experiment-overall-score}, using that seed's random-positive
+reference in the denominator. We report
+\[
+    \overline S^{A,M}=\frac15\sum_{j=1}^5 S_j^{A,M},\qquad
+    s_S^{A,M}=\left[\frac14\sum_{j=1}^5
+    \bigl(S_j^{A,M}-\overline S^{A,M}\bigr)^2\right]^{1/2},
+\]
+and the worst observed score $\max_j S_j^{A,M}$.
+The standard deviation describes variation across random seeds,
+rather than a confidence interval for performance on new market
+data. Raw CRPS values, relative scores, and the counts of successful
+and failed runs are saved in the accompanying result files.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{rrrr}
+\hline
+$M$ & Affine & Resampling & Kernel\\
+\hline
+\multicolumn{4}{c}{Real exchange-rate returns}\\
+\hline
+1 & $0.65016\pm0.00207$ & $0.65016\pm0.00207$ & $0.64614\pm0.00333$\\
+5 & $0.63524\pm0.00380$ & $0.62853\pm0.00076$ & $0.62900\pm0.00074$\\
+10 & $0.62912\pm0.00091$ & $0.62688\pm0.00095$ & $0.62642\pm0.00059$\\
+30 & $0.62700\pm0.00064$ & $0.62525\pm0.00046$ & $0.62536\pm0.00061$\\
+64 & $0.62649\pm0.00046$ & $0.62511\pm0.00058$ & $0.62510\pm0.00077$\\
+128 & $0.62626\pm0.00060$ & $0.62488\pm0.00067$ & $0.62492\pm0.00069$\\
+512 & $0.62600\pm0.00075$ & $0.62474\pm0.00075$ & $0.62476\pm0.00061$\\
+\multicolumn{4}{l}{AR(1): $0.63019\pm0.00028$; random reference: $1$.}\\
+\hline
+\multicolumn{4}{c}{Simulated SV returns}\\
+\hline
+1 & $0.61782\pm0.00227$ & $0.61782\pm0.00227$ & $0.61231\pm0.00292$\\
+5 & $0.60394\pm0.00554$ & $0.59684\pm0.00107$ & $0.59700\pm0.00082$\\
+10 & $0.59578\pm0.00082$ & $0.59354\pm0.00054$ & $0.59395\pm0.00095$\\
+30 & $0.59346\pm0.00063$ & $0.59210\pm0.00068$ & $0.59208\pm0.00039$\\
+64 & $0.59308\pm0.00064$ & $0.59170\pm0.00068$ & $0.59152\pm0.00068$\\
+128 & $0.59290\pm0.00058$ & $0.59119\pm0.00066$ & $0.59134\pm0.00054$\\
+512 & $0.59277\pm0.00062$ & $0.59129\pm0.00055$ & $0.59118\pm0.00050$\\
+\multicolumn{4}{l}{AR(1): $0.62683\pm0.00055$; random reference: $1$.}\\
+\hline
+\end{tabular}
+\caption{Pooled relative CRPS, reported as the mean $\pm$ sample
+standard deviation over five random seeds. Lower means give better
+average predictions; smaller standard deviations indicate less
+variation across these runs.}
+\label{tab:seed-summary}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{rrrrr}
+\hline
+Seed & AR(1) & Affine & Resampling & Kernel\\
+\hline
+\multicolumn{5}{c}{Real exchange-rate returns, $M=512$}\\
+\hline
+701 & 0.63028 & 0.62610 & 0.62497 & 0.62495\\
+702 & 0.63060 & 0.62515 & 0.62403 & 0.62427\\
+703 & 0.62991 & 0.62719 & 0.62593 & 0.62574\\
+704 & 0.63021 & 0.62592 & 0.62454 & 0.62457\\
+705 & 0.62996 & 0.62563 & 0.62425 & 0.62429\\
+\hline
+\multicolumn{5}{c}{Simulated SV returns, $M=512$}\\
+\hline
+701 & 0.62736 & 0.59279 & 0.59152 & 0.59096\\
+702 & 0.62729 & 0.59322 & 0.59148 & 0.59154\\
+703 & 0.62697 & 0.59309 & 0.59145 & 0.59153\\
+704 & 0.62641 & 0.59305 & 0.59169 & 0.59146\\
+705 & 0.62610 & 0.59170 & 0.59033 & 0.59040\\
+\hline
+\end{tabular}
+\caption{Individual pooled relative CRPS values for the five seeds
+at $M=512$. These runs use the same observations and fitted
+parameters. The random reference equals $1$ within each seed.}
+\label{tab:seed-individual}
+\end{table}
+
+On the real data, the worst observed relative CRPS at $M=512$
+is $0.62719$, $0.62593$, $0.62574$
+for affine updating, resampling, and the kernel method, respectively.
+For all three methods, the observed standard deviation is smaller
+at $M=512$ than at $M=1$. This comparison does not require the
+standard deviation to decrease at every intermediate ensemble size.
+
+On the simulated data, the worst observed relative CRPS at $M=512$
+is $0.59322$, $0.59169$, $0.59154$
+for affine updating, resampling, and the kernel method, respectively.
+For all three methods, the observed standard deviation is smaller
+at $M=512$ than at $M=1$. This comparison does not require the
+standard deviation to decrease at every intermediate ensemble size.
+
+All 210 filtering runs across the two data sets produced finite
+CRPS values without a reported numerical failure. This includes the
+seed-$701$ runs already reported above.
+
+This experiment checks prediction-score repeatability under random
+sampling. In particular, it is not a direct test of whether the
+filtered latent state follows the unknown market volatility, and
+finite scores alone do not rule out filter divergence. We do not
+interpret a small standard deviation as proof that the posterior
+approximation is correct. The five runs provide a comparison of
+sampling variability alongside the original prediction scores.
+
+\subsection{Discussion}
+\label{sec:discussion}

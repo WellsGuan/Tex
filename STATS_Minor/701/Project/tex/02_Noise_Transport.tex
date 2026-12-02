@@ -180,7 +180,7 @@ independently of all noises, with $|\phi|<1$ and $q>0$.
 
 Then, for every $t\geq1$,
 \[
-(H_t\mid S_1=s_1,\cdots,S_t=  s_ts)\sim\mathcal N(m_t,P_t),
+(H_t\mid S_1=s_1,\cdots,S_t=s_t)\sim\mathcal N(m_t,P_t),
 \]
 where the filtering means and variances satisfy
 \[
@@ -576,6 +576,7 @@ and we are done.
 \mu^N=\frac1N\sum_{i=1}^N\delta_{h_i}.
 \]
 for some discrete points $h_i$ on $\mathbb R$, without loss of generality, we let $h_1 \leq h_2 \leq \cdots \leq h_N$.
+Assume that $\sum_{j=1}^N g(y-h_j)>0$.
 Its exact update is
 \[
 \pi_y^N=\sum_{i=1}^N w_i\delta_{h_i},\qquad
@@ -586,25 +587,26 @@ The conditional noise law and CDF are
 \nu_y^N=\sum_{i=1}^N w_i\delta_{y-h_i},\qquad
 G_y^N(u)=\sum_{i=1}^N w_i\mathbf 1_{\{y-h_i\le u\}}.
 \]
-then
+For $v\in(0,1)$, define
 \[
-H^a = h
+k(v)=\min\left\{k\in\{1,\ldots,N\}:
+\sum_{i=1}^k w_{N+1-i}\geq v\right\}.
 \]
-where
-\[k(v)= \inf_{k\in \mathbb N}\left\{\sum\limits_{i=1}^k \omega_{N+1-i} \geq v\right\}\]
+Then, for $V\sim\operatorname{Unif}(0,1)$,
+\[
+H^a=y-(G_y^N)^{-1}(V)=h_{N+1-k(V)}
+\sim\pi_y^N.
+\]
 \end{proposition}
 \begin{proof}
-    We know that $G_y^N$ is a step-function, with image:
+    The noise values are ordered as
+    $y-h_N\leq\cdots\leq y-h_1$, with corresponding weights
+    $w_N,\ldots,w_1$. Thus, for $v\in(0,1)$,
     \[
-    \{w_N,w_N+w_{N-1},\cdots,w_N+{w}_{N-1}+\cdots w_{1}\}
+    (G_y^N)^{-1}(v)=y-h_{N+1-k(v)}.
     \]
-    with the jumps occur at
-    \[
-    (y-h_N,y-h_{N-1},\cdots,y-h_1)
-    \]
-    correspondently. Then we know that
-    \[
-    (G_y^N)^{-1}(v) = y-h_{N+1-k(v)},\quad h_{N+1}:=+\infty
-    \]
-    in an obvious way.
+    Since $V$ is uniform, $P(k(V)=k)=w_{N+1-k}$. Therefore
+    $h_{N+1-k(V)}$ selects each indexed particle with its Bayes weight.
+    Repeated particle values contribute their combined weights, and
+    hence the resulting distribution is $\pi_y^N$.
 \end{proof}
