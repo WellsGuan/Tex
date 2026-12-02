@@ -1,0 +1,395 @@
+%!TEX program = xelatex
+\PassOptionsToPackage{full}{textcomp}
+\documentclass[lang=en,11pt,a4paper,citestyle=authoryear,nobib=true]{elegantpaper}
+\title{HW10 - STAT 709}
+\author{Wells Guan}
+\usepackage{array,url,stix}
+\usepackage{enumitem,amsmath,amssymb,needspace}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\renewcommand{\P}{\mathbb{P}}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\ind}{\mathbf{1}}
+\begin{document}
+\maketitle
+\noindent All exercise numbers refer to Vershynin, \textit{High-Dimensional
+Probability}, second edition, online PDF dated October 23, 2026.
+The optional problems are included below.
+
+\subsection*{Problem 1. Required reading}
+Sections 4.1 (pp.~101--109) and 4.5--4.7 (pp.~120--129).
+
+\par\vspace{0.5em}\noindent\textbf{Reading notes.}\par
+For $A\in\R^{m\times n}$, we use the Euclidean operator norm
+\[
+\norm A=\sup_{\norm x_2=1}\norm{Ax}_2.
+\]
+For $A\in\R^{n\times p}$, $n\ge p$, its smallest singular value is
+$\sigma_{\min}(A)=\inf_{\norm x_2=1}\norm{Ax}_2$.
+For symmetric matrices, Weyl inequality gives
+$|\lambda_j(A)-\lambda_j(B)|\le\norm{A-B}$.
+If the top eigenvalue of $A$ has gap $\delta>0$, Davis--Kahan inequality
+gives $\sin\angle(u_1(A),u_1(B))\le 2\norm{A-B}/\delta$.
+These are Lemma 4.1.14 and Theorem 4.1.15, p.~107.
+
+For a mean-zero random vector $X\in\R^n$ with covariance $\Sigma$, put
+\[
+\Sigma_m=\frac1m\sum_{i=1}^mX_iX_i^{\mathsf T}.
+\]
+If $\norm{\langle X,z\rangle}_{\psi_2}\le
+K\norm{\langle X,z\rangle}_{L^2}$ for every $z$, Theorem 4.7.1 and
+Remark 4.7.3 (pp.~126--127) give
+\[
+\E\norm{\Sigma_m-\Sigma}
+\le CK^2\left(\sqrt{\frac nm}+\frac nm\right)\norm\Sigma,
+\]
+and, with probability at least $1-2e^{-u}$,
+\[
+\norm{\Sigma_m-\Sigma}
+\le CK^2\left(\sqrt{\frac{n+u}{m}}+\frac{n+u}{m}\right)\norm\Sigma.
+\]
+
+\subsection*{Problem 2. Random matrices and clustering}
+\subsubsection*{Exercise 4.41(a). Expected operator norm (required)}
+Deduce from Theorem 4.4.3 that $\E\norm A\le CK(\sqrt m+\sqrt n)$,
+where $A$ has independent, mean-zero, subgaussian entries and
+$K=\max_{i,j}\norm{A_{ij}}_{\psi_2}$.
+
+\par\vspace{0.5em}\Needspace{3\baselineskip}\noindent\textbf{Sol.}\par
+By Theorem 4.4.3 (p.~118), for an absolute constant $C_1$,
+\[
+\P\{\norm A>C_1K(\sqrt m+\sqrt n+t)\}\le2e^{-t^2},\qquad t>0.
+\]
+If $K=0$, all entries are zero almost surely. Otherwise, put
+$b=C_1K(\sqrt m+\sqrt n)$. For a nonnegative random variable $V$,
+Tonelli's theorem applied to $V=\int_0^\infty\ind_{\{V>s\}}\,ds$
+gives $\E V=\int_0^\infty\P(V>s)\,ds$. Therefore,
+\[
+\begin{aligned}
+\E\norm A&\le b+\int_b^\infty\P(\norm A>s)\,ds\\
+&\le b+2C_1K\int_0^\infty e^{-t^2}\,dt\\
+&=C_1K(\sqrt m+\sqrt n+\sqrt\pi)
+\le CK(\sqrt m+\sqrt n),
+\end{aligned}
+\]
+where we used $m,n\ge1$ in the last step.
+
+\subsubsection*{Exercise 4.42. A lower bound (required)}
+Let $A$ be an $m\times n$ matrix with independent, subgaussian entries
+satisfying $\E A_{ij}^2=1$. Show that, for any $t>0$,
+\[
+\P\left\{\norm A\ge\tfrac12(\sqrt m+\sqrt n-t)\right\}
+\ge1-2\exp(-ct^2/K^4),\qquad K=\max_{i,j}\norm{A_{ij}}_{\psi_2}.
+\]
+
+\par\vspace{0.5em}\Needspace{3\baselineskip}\noindent\textbf{Sol.}\par
+Notice that Theorem 3.1.1 (p.~60) only requires independent coordinates
+with second moment one; it does not require mean zero. Its tail form is
+\[
+\P\{|\norm Z_2-\sqrt d|\ge s\}\le2e^{-cs^2/K^4}.
+\]
+If $m\ge n$, take the first column $Z=Ae_1\in\R^m$. We have
+$\norm A\ge\norm{Ae_1}_2$, and hence, with probability at least
+$1-2e^{-ct^2/(4K^4)}$,
+\[
+\norm A\ge\sqrt m-\frac t2
+\ge\frac12(\sqrt m+\sqrt n-t).
+\]
+If $n>m$, apply this argument to the first column of $A^{\mathsf T}$,
+using $\norm{A^{\mathsf T}}=\norm A$. Absorb $1/4$ into $c$.
+
+\subsubsection*{Exercise 4.51(a)--(e). Gaussian mixture clustering (optional)}
+Prove Theorem 4.7.5 by (a) computing $\Sigma$ and its top eigenvector
+$u$; (b) classifying most points using $\operatorname{sign}\langle X_i,u\rangle$;
+(c) bounding $\norm{\Sigma_m-\Sigma}$; (d) applying Davis--Kahan
+inequality to the top eigenvector $v$ of $\Sigma_m$; and (e) classifying
+using $v$.
+
+\par\vspace{0.5em}\Needspace{3\baselineskip}\noindent\textbf{Sol.}\par
+Write $X_i=\theta_i\mu+g_i$, where $\theta_i$ are independent
+Rademacher variables and $g_i\sim\mathcal N(0,I_n)$ are independent of
+the labels and each other. Put $a=\norm\mu_2$. We will show that
+$a\ge C$ and $m\ge Cn$ imply at most $1\%$ errors with probability
+at least $0.99$. Labels can be interchanged, since the eigenvector is
+defined up to sign.
+\begin{enumerate}[label=(\alph*),leftmargin=*]
+\item We have $\E X_i=0$ and
+\[
+\Sigma=\E X_iX_i^{\mathsf T}=I_n+\mu\mu^{\mathsf T}.
+\]
+For $a>0$, $u=\mu/a$ has eigenvalue $1+a^2$; every vector orthogonal
+to $u$ has eigenvalue $1$. The top eigengap is therefore $a^2$.
+If $n=1$, the top direction is already determined and the perturbation
+step below is unnecessary.
+
+\item Since $\theta_i\langle X_i,u\rangle
+=a+\theta_i\langle g_i,u\rangle$ and the second term is standard normal,
+the classifier has error probability $\Phi(-a)$. We also need a margin.
+Set
+\[
+B=\frac1m\sum_i
+\ind_{\{\theta_i\langle X_i,u\rangle\le a/2\}}.
+\]
+Then $\E B=\Phi(-a/2)\le e^{-a^2/8}$. Choose $a$ so large that
+$e^{-a^2/8}\le1/40000$. Markov's inequality gives
+\[
+\P(B>0.005)\le\frac{1/40000}{0.005}=0.005.
+\]
+Thus, with probability at least $0.995$, at least $99.5\%$ of the
+points have correct sign and margin greater than $a/2$.
+
+\item For every $z\in\R^n$, independence and $\cosh s\le e^{s^2/2}$ give
+\[
+\E e^{t\langle X_i,z\rangle}
+=\cosh(t\langle\mu,z\rangle)e^{t^2\norm z_2^2/2}
+\le e^{t^2z^{\mathsf T}\Sigma z/2}.
+\]
+By the subgaussian characterizations (Proposition 2.6.6),
+$\norm{\langle X_i,z\rangle}_{\psi_2}
+\le C\sqrt{z^{\mathsf T}\Sigma z}$, with an absolute $C$ independent
+of $a$. Apply Remark 4.7.3 with $u_0=\log400$. For sufficiently large
+absolute $C_0$, $m\ge C_0n$ implies
+\[
+\norm{\Sigma_m-\Sigma}\le\eta\norm\Sigma
+=\eta(1+a^2),\qquad \eta=10^{-3},
+\]
+with probability at least $1-2e^{-u_0}=0.995$.
+
+\item On this covariance event, for $a\ge1$ put
+$e=\norm{\Sigma_m-\Sigma}\le2\eta a^2$.
+Davis--Kahan inequality (Theorem 4.1.15, p.~107) gives
+\[
+\sin\angle(u,v)\le2e/a^2\le4\eta.
+\]
+Orient $v$ so that $\langle u,v\rangle\ge0$. Since this angle is at most
+$\pi/2$,
+\[
+\norm{v-u}_2^2=2(1-\cos\angle(u,v))\le2\sin^2\angle(u,v),
+\]
+and hence $\norm{v-u}_2\le4\sqrt2\eta<0.01$.
+
+\item If a point with $\theta_i\langle X_i,u\rangle>a/2$ is classified
+incorrectly by $v$, then $|\langle X_i,v-u\rangle|\ge a/2$.
+For any $d$, including the data-dependent $d=v-u$, we have
+\[
+\begin{aligned}
+\frac1m\sum_i\ind_{\{|\langle X_i,d\rangle|\ge a/2\}}
+&\le\frac4{a^2m}\sum_i\langle X_i,d\rangle^2\\
+&=\frac4{a^2}d^{\mathsf T}\Sigma_m d
+\le\frac{4\norm{\Sigma_m}\norm d_2^2}{a^2}.
+\end{aligned}
+\]
+This is deterministic and does not require independence of $d$ and the
+sample. On the covariance event,
+$\norm{\Sigma_m}\le(1+\eta)(1+a^2)\le2(1+\eta)a^2$.
+Thus the additional error fraction is at most
+$8(1+\eta)(0.01)^2<0.005$.
+On the intersection with the margin event, the total error fraction is
+less than $0.005+0.005=0.01$. A union bound gives probability at least
+$1-0.005-0.005=0.99$, which proves Theorem 4.7.5.
+\end{enumerate}
+
+\subsection*{Problem 3. Smallest singular value of a Gaussian matrix}
+Let $A\in\R^{n\times p}$ have independent $\mathcal N(0,1)$ entries,
+$n>p$. Using the supplied bound
+$\E\sigma_{\min}(A)\ge\sqrt n-\sqrt p$ and Theorem 5.2.3, show that
+\[
+\P\{\sigma_{\min}(A)\ge\sqrt n-\sqrt p-t\}\ge1-2e^{-ct^2},\quad t>0.
+\]
+
+\par\vspace{0.5em}\Needspace{3\baselineskip}\noindent\textbf{Sol.}\par
+For matrices $A,B$ of the same size and any unit vector $x$,
+\[
+\norm{Ax}_2\ge\norm{Bx}_2-\norm{(A-B)x}_2
+\ge\sigma_{\min}(B)-\norm{A-B}.
+\]
+Taking the infimum over $x$ and interchanging $A,B$ gives
+\[
+|\sigma_{\min}(A)-\sigma_{\min}(B)|
+\le\norm{A-B}\le\norm{A-B}_{\mathrm F}.
+\]
+Thus $f(A)=\sigma_{\min}(A)$ is $1$-Lipschitz when a matrix is viewed
+as its vector of entries in $\R^{np}$. These entries form a standard
+Gaussian vector. Gaussian concentration (Theorem 5.2.3, p.~146) and
+the subgaussian tail characterization give
+\[
+\P\{\sigma_{\min}(A)<\E\sigma_{\min}(A)-t\}\le2e^{-ct^2}.
+\]
+The event $\{\sigma_{\min}(A)<\sqrt n-\sqrt p-t\}$ is contained in
+the event above, and hence the result follows. We used the expectation
+bound as supplied in the assignment.
+
+\subsection*{Problem 4. Moment estimation and truncation (optional)}
+Let $X_1,\ldots,X_n$ be iid, $\norm{X_i}_{\psi_2}\le C$, $n\ge2$,
+and let $k\ge1$ be fixed. Write
+$m_k=\E X_i^k$, $\widehat m_k=n^{-1}\sum_iX_i^k$.
+Constants may depend on $C,k$, but not on $n$.
+
+\begin{enumerate}[label=(\arabic*),leftmargin=*]
+\item For $k>2$, show that $X_i^k$ need not be subgaussian or
+subexponential by considering a standard normal variable.
+
+\par\vspace{0.5em}\Needspace{3\baselineskip}\noindent\textbf{Sol.}\par
+Let $Z\sim\mathcal N(0,1)$. For every $b>0$,
+\[
+\E e^{|Z^k|/b}=\frac2{\sqrt{2\pi}}\int_0^\infty
+\exp\left(\frac{x^k}{b}-\frac{x^2}{2}\right)dx=\infty,
+\]
+because $k>2$ and the exponent tends to $+\infty$.
+Thus $\norm{Z^k}_{\psi_1}=\infty$. Also,
+\[
+\E e^{(Z^k)^2/b^2}=\frac2{\sqrt{2\pi}}\int_0^\infty
+\exp\left(\frac{x^{2k}}{b^2}-\frac{x^2}{2}\right)dx=\infty,
+\]
+and hence $Z^k$ is not subgaussian either.
+
+\item For $M_n>0$ put $Y_i=X_i\ind_{\{|X_i|\le M_n\}}$.
+Show that an absolute $C_0$ satisfies
+\[
+\P\left(\left|\frac1n\sum_i(Y_i^k-\E Y_i^k)\right|
+\ge C_0M_n^k\sqrt{\frac{\log n}{n}}\right)\le C_0n^{-10}.
+\]
+
+\par\vspace{0.5em}\Needspace{3\baselineskip}\noindent\textbf{Sol.}\par
+For both odd and even $k$, $-M_n^k\le Y_i^k\le M_n^k$.
+The $Y_i^k$ are independent. Two-sided Hoeffding inequality
+(Theorem 2.2.6, p.~30) gives
+\[
+\P\left(\left|\frac1n\sum_i(Y_i^k-\E Y_i^k)\right|\ge t\right)
+\le2\exp\left(-\frac{nt^2}{2M_n^{2k}}\right).
+\]
+Taking $t=5M_n^k\sqrt{\log n/n}$ gives $2n^{-25/2}\le5n^{-10}$,
+so $C_0=5$ is one possible choice.
+
+\item Choose $M_n=C'\sqrt{\log n}$ so that the probability of changing
+the empirical moment and the absolute moment bias are at most $C'n^{-10}$.
+
+\par\vspace{0.5em}\Needspace{3\baselineskip}\noindent\textbf{Sol.}\par
+If $C=0$, all variables are zero almost surely. Suppose $C>0$.
+The norm convention and Markov's inequality give
+\[
+\P(|X_i|>u)\le2e^{-u^2/C^2}.
+\]
+The estimate at $C$ follows by a decreasing limit if necessary.
+For $r>0$, tail integration gives
+\[
+\E|X_i|^r\le2r\int_0^\infty u^{r-1}e^{-u^2/C^2}\,du
+=rC^r\Gamma(r/2).
+\]
+Put $D_k=(\E|X_i|^{2k})^{1/2}\le
+\{2kC^{2k}\Gamma(k)\}^{1/2}$ and choose
+\[
+A\ge\max\{C\sqrt{24},2,\sqrt2D_k\},\qquad M_n=A\sqrt{\log n}.
+\]
+If all $|X_i|\le M_n$, the empirical moments agree. By a union bound,
+\[
+\P\left\{\frac1n\sum_iX_i^k\ne\frac1n\sum_iY_i^k\right\}
+\le2n^{1-A^2/C^2}\le2n^{-23}.
+\]
+Cauchy--Schwarz inequality also gives
+\[
+\begin{aligned}
+|\E X_i^k-\E Y_i^k|
+&\le\E[|X_i|^k\ind_{\{|X_i|>M_n\}}]\\
+&\le D_k\P(|X_i|>M_n)^{1/2}
+\le\sqrt2D_kn^{-A^2/(2C^2)}\le An^{-12}.
+\end{aligned}
+\]
+The requested bounds therefore hold with $C'=A$.
+
+\item Combine (2)--(3) to bound $|\widehat m_k-m_k|$ with high probability.
+
+\par\vspace{0.5em}\Needspace{3\baselineskip}\noindent\textbf{Sol.}\par
+Outside an event of probability at most $5n^{-10}+2n^{-23}$,
+the empirical moments agree and the truncated moment concentrates.
+On this event,
+\[
+\begin{aligned}
+|\widehat m_k-m_k|
+&\le\left|\frac1n\sum_i(Y_i^k-\E Y_i^k)\right|
++|\E Y_i^k-\E X_i^k|\\
+&\le5A^k\frac{(\log n)^{(k+1)/2}}{\sqrt n}+An^{-12}.
+\end{aligned}
+\]
+Since $n\ge2$, enlarging a constant $C_k$ gives
+\[
+\P\left\{|\widehat m_k-m_k|>
+C_k\frac{(\log n)^{(k+1)/2}}{\sqrt n}\right\}\le C_kn^{-10}.
+\]
+This is the bound given by truncation; the logarithmic factor is not
+asserted to be optimal.
+\end{enumerate}
+
+\subsection*{Problem 5. Hoeffding versus Bernstein (optional)}
+Let $X_i$ be iid, $|X_i|\le M$, $M>0$, $n\ge2$. Find the order of
+the smallest threshold certified by each usual exponential bound for
+\[
+\P\left\{\left|\frac1n\sum_iX_i-\E X_i\right|\ge t_n\right\}\le n^{-10}.
+\]
+
+\par\vspace{0.5em}\Needspace{3\baselineskip}\noindent\textbf{Sol.}\par
+Put $\ell_n=\log(4n^{10})\asymp\log n$ and
+$\sigma^2=\operatorname{Var}(X_i)$.
+If $a\le X_i\le b$, two-sided Hoeffding inequality gives
+\[
+\P(|\overline X-\E X_i|\ge t)
+\le2\exp\left(-\frac{2nt^2}{(b-a)^2}\right).
+\]
+Thus $t_H=(b-a)\sqrt{\ell_n/(2n)}$ is certified.
+If $|X_i-\E X_i|\le B$, apply Theorem 2.9.5 (p.~49) to both signs:
+\[
+\P(|\overline X-\E X_i|\ge t)
+\le4\exp\left(-\frac{nt^2}{2(\sigma^2+Bt/3)}\right).
+\]
+Solving $nt^2/[2(\sigma^2+Bt/3)]\ge\ell_n$ gives
+\[
+t_B^*=\frac{B\ell_n}{3n}
++\sqrt{\frac{2\sigma^2\ell_n}{n}+\frac{B^2\ell_n^2}{9n^2}}
+\asymp\sqrt{\frac{\sigma^2\log n}{n}}+\frac{B\log n}{n}.
+\]
+The quadratic expression gives both a sufficient threshold and its
+smallest order for this bound.
+\begin{enumerate}[label=(\arabic*),leftmargin=*]
+\item If $X_i\sim\operatorname{Unif}[-M,M]$, then
+\[
+\E X_i=0,\qquad \sigma^2=\frac1{2M}\int_{-M}^M x^2\,dx=M^2/3.
+\]
+We have $b-a=2M$ and $B=M$, so
+\[
+t_H\asymp M\sqrt{\frac{\log n}{n}},\qquad
+t_B^*\asymp M\left(\sqrt{\frac{\log n}{n}}+\frac{\log n}{n}\right)
+\asymp M\sqrt{\frac{\log n}{n}}.
+\]
+We used $\log n/n<1$ for $n\ge2$. Both inequalities give the same order.
+
+\item If $\P(X_i=M)=q_n$ and $\P(X_i=0)=1-q_n$, then
+\[
+\E X_i=Mq_n,\qquad \sigma^2=M^2q_n(1-q_n).
+\]
+Here $b-a=M$ and we may take $B=M$. Since $q_n\to0$,
+\[
+t_H\asymp M\sqrt{\frac{\log n}{n}},\qquad
+t_B^*\asymp M\left(\sqrt{\frac{q_n\log n}{n}}+\frac{\log n}{n}\right).
+\]
+Therefore,
+\[
+\frac{t_B^*}{t_H}\le C\left(\sqrt{q_n}
++\sqrt{\frac{\log n}{n}}\right)\longrightarrow0.
+\]
+This holds whether the square-root term or the linear term dominates
+Bernstein's threshold.
+\end{enumerate}
+
+\subsection*{References}
+\begin{enumerate}[leftmargin=*]
+\item R.~Vershynin, \textit{High-Dimensional Probability}, second edition,
+online PDF dated October 23, 2026. Theorem 2.2.6 (p.~30),
+Proposition 2.6.6 (p.~39), Theorem 2.9.5 (p.~49),
+Theorem 3.1.1 (p.~60), Lemma 4.1.14 and Theorem 4.1.15 (p.~107),
+Theorem 4.4.3 (p.~118), Theorem 4.7.1 and Remark 4.7.3 (pp.~126--127),
+Theorem 4.7.5 (p.~129), and Theorem 5.2.3 (p.~146).
+\item STAT 709, Homework 10, Fall 2026. The expectation bound in Problem 3
+is supplied by the assignment. The handout is saved as
+\texttt{HW10\_assignment.pdf}.
+\end{enumerate}
+\end{document}

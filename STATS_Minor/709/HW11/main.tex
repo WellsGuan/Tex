@@ -1,0 +1,341 @@
+%!TEX program = xelatex
+\PassOptionsToPackage{full}{textcomp}
+\documentclass[lang=en,11pt,a4paper,citestyle=authoryear,nobib=true]{elegantpaper}
+\title{HW11 - STAT 709}
+\author{Wells Guan}
+\usepackage{array,url,stix}
+\usepackage{enumitem,amsmath,amssymb,booktabs,needspace}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\renewcommand{\P}{\mathbb{P}}
+\newcommand{\ind}{\mathbf{1}}
+\begin{document}
+\maketitle
+\noindent All exercise numbers refer to Casella and Berger,
+\textit{Statistical Inference}, second edition.
+The optional exercise is included below.
+
+\subsection*{Problem 1. Required reading}
+Sections 8.1, 8.2.1, 8.3.1, 8.3.2, 9.1, 9.2.1, and 9.2.2.
+
+\par\vspace{0.5em}\noindent\textbf{Reading notes.}\par
+For testing $H_0:\theta\in\Theta_0$ against
+$H_1:\theta\in\Theta\setminus\Theta_0$, the likelihood-ratio statistic is
+\[
+\lambda(x)=\frac{\sup_{\theta\in\Theta_0}L(\theta;x)}
+{\sup_{\theta\in\Theta}L(\theta;x)}.
+\]
+We reject for small $\lambda(x)$. If $\varphi(x)$ is a test function,
+its power is $\beta(\theta)=\E_\theta\varphi(X)$ and its size is
+$\sup_{\theta\in\Theta_0}\beta(\theta)$. For a simple null, the
+Neyman--Pearson lemma gives a most powerful test against a simple
+alternative by thresholding the alternative-to-null density ratio.
+
+If $A(\theta_0)$ is an acceptance region with
+$\P_{\theta_0}(X\in A(\theta_0))\ge1-\alpha$, then its inversion
+\[
+C(x)=\{\theta_0:x\in A(\theta_0)\}
+\]
+satisfies $\P_\theta\{\theta\in C(X)\}\ge1-\alpha$.
+Alternatively, if $Q(X,\theta)$ has a distribution independent of
+$\theta$, we may invert
+$\P_\theta\{a\le Q(X,\theta)\le b\}=1-\alpha$.
+These are the test inversion and pivotal quantity methods in
+Sections 9.2.1--9.2.2.
+
+\subsection*{Problem 2. Likelihood-ratio tests and confidence intervals}
+\subsubsection*{Exercise 8.6(a)--(c), p.~403 (required)}
+Take independent samples $X_i\sim\operatorname{Exp}(\theta)$,
+$i=1,\ldots,n$, and $Y_j\sim\operatorname{Exp}(\mu)$,
+$j=1,\ldots,m$.
+(a) Derive the LRT for equality of the two parameters.
+(b) Express it using $T=\sum_iX_i/(\sum_iX_i+\sum_jY_j)$.
+(c) Obtain the null distribution of $T$.
+
+\par\vspace{0.5em}\Needspace{3\baselineskip}\noindent\textbf{Sol.}\par
+We use the scale convention
+$f(x;\theta)=\theta^{-1}e^{-x/\theta}\ind_{\{x>0\}}$, $\theta>0$.
+Write $U=\sum_iX_i$, $V=\sum_jY_j$, and $N=n+m$.
+On the sample support, the likelihood is
+\[
+L(\theta,\mu)=\theta^{-n}\mu^{-m}e^{-U/\theta-V/\mu}.
+\]
+\begin{enumerate}[label=(\alph*),leftmargin=*]
+\item The unrestricted log-likelihood has derivatives
+\[
+\frac{\partial\ell}{\partial\theta}=-\frac n\theta+\frac U{\theta^2},
+\qquad
+\frac{\partial\ell}{\partial\mu}=-\frac m\mu+\frac V{\mu^2}.
+\]
+Each derivative changes from positive to negative at its zero, so
+$\widehat\theta=U/n$, $\widehat\mu=V/m$ maximize the likelihood.
+Under $H_0:\theta=\mu=\tau$, the likelihood is
+$\tau^{-N}e^{-(U+V)/\tau}$, maximized at $\widehat\tau=(U+V)/N$.
+Therefore,
+\[
+\begin{aligned}
+\lambda(X,Y)
+&=\frac{\{(U+V)/N\}^{-N}e^{-N}}
+{(U/n)^{-n}(V/m)^{-m}e^{-N}}\\
+&=\frac{N^N}{n^nm^m}\frac{U^nV^m}{(U+V)^N}.
+\end{aligned}
+\]
+The LRT rejects when this quantity is sufficiently small.
+
+\item With $T=U/(U+V)$,
+\[
+\lambda=\frac{N^N}{n^nm^m}T^n(1-T)^m.
+\]
+Notice that
+\[
+\frac d{dt}\log\{t^n(1-t)^m\}
+=\frac nt-\frac m{1-t}=\frac{n-Nt}{t(1-t)}.
+\]
+Thus the function increases on $(0,n/N)$ and decreases on $(n/N,1)$.
+The rejection region is $T<a$ or $T>b$, where
+$0<a<n/N<b<1$ and
+$a^n(1-a)^m=b^n(1-b)^m$.
+The two cutoffs have the same likelihood-ratio value; the two tail
+probabilities need not be equal.
+
+\item Under $H_0$, independence gives
+$U\sim\operatorname{Gamma}(n,\tau)$ and
+$V\sim\operatorname{Gamma}(m,\tau)$, with shape and scale notation.
+Set $D=U+V$ and $T=U/(U+V)$. The inverse is
+$U=TD$, $V=(1-T)D$, whose absolute Jacobian is $D$. For $0<t<1$, $d>0$,
+\[
+f_{T,D}(t,d)=\frac{t^{n-1}(1-t)^{m-1}d^{N-1}e^{-d/\tau}}
+{\Gamma(n)\Gamma(m)\tau^N}.
+\]
+Since $\int_0^\infty d^{N-1}e^{-d/\tau}\,dd=\tau^N\Gamma(N)$,
+\[
+f_T(t)=\frac{\Gamma(N)}{\Gamma(n)\Gamma(m)}t^{n-1}(1-t)^{m-1},
+\qquad 0<t<1.
+\]
+Thus $T\sim\operatorname{Beta}(n,m)$, independently of the unknown
+common scale. If $F_{n,m}$ is its CDF, an exact size $\alpha$ LRT is
+obtained by choosing $a,b$ to satisfy
+\[
+a^n(1-a)^m=b^n(1-b)^m,\qquad
+F_{n,m}(a)+1-F_{n,m}(b)=\alpha.
+\]
+Boundary equality has probability zero.
+\end{enumerate}
+
+\subsubsection*{Exercise 8.41(a)--(b), p.~409 (required)}
+For independent normal samples of sizes $n,m$, with means $\mu_X,\mu_Y$
+and common unknown variance $\sigma^2$, derive the LRT for equal means
+and the null law of the pooled two-sample statistic.
+
+\par\vspace{0.5em}\Needspace{3\baselineskip}\noindent\textbf{Sol.}\par
+Write $N=n+m$, $\nu=N-2>0$, and
+\[
+Q_1=\sum_i(X_i-\overline X)^2+\sum_j(Y_j-\overline Y)^2,
+\qquad S_p^2=Q_1/\nu.
+\]
+\begin{enumerate}[label=(\alph*),leftmargin=*]
+\item The likelihood is
+\[
+L(\mu_X,\mu_Y,\sigma^2)
+=(2\pi\sigma^2)^{-N/2}
+\exp\left\{-\frac{\sum_i(X_i-\mu_X)^2+\sum_j(Y_j-\mu_Y)^2}
+{2\sigma^2}\right\}.
+\]
+Without the restriction, the two sample means minimize the sum of
+squares. The MLEs are therefore
+$\widehat\mu_X=\overline X$, $\widehat\mu_Y=\overline Y$,
+$\widehat\sigma_1^2=Q_1/N$.
+Under the null, both means equal
+$\widehat\mu=(n\overline X+m\overline Y)/N$. Put
+$Q_0=\sum_i(X_i-\widehat\mu)^2+\sum_j(Y_j-\widehat\mu)^2$.
+The cross terms within each sample sum to zero, so
+\[
+\begin{aligned}
+Q_0&=Q_1+n(\overline X-\widehat\mu)^2
++m(\overline Y-\widehat\mu)^2\\
+&=Q_1+\frac{nm}{N}(\overline X-\overline Y)^2.
+\end{aligned}
+\]
+The restricted variance MLE is $Q_0/N$.
+Maximizing over $\sigma^2$ gives a likelihood proportional to
+$Q^{-N/2}e^{-N/2}$, and hence
+\[
+\lambda=\left(\frac{Q_1}{Q_0}\right)^{N/2}
+=\left(1+\frac{T^2}{\nu}\right)^{-N/2},
+\qquad
+T=\frac{\overline X-\overline Y}{S_p\sqrt{1/n+1/m}}.
+\]
+Indeed, $T^2=\nu(nm/N)(\overline X-\overline Y)^2/Q_1$.
+Thus the LRT rejects for large $|T|$.
+
+\item Under $H_0$, we know that
+\[
+Z=\frac{\overline X-\overline Y}{\sigma\sqrt{1/n+1/m}}
+\sim\mathcal N(0,1).
+\]
+For normal samples, the sample means are independent of their residual
+sums of squares, and
+\[
+\frac{\sum_i(X_i-\overline X)^2}{\sigma^2}\sim\chi^2_{n-1},
+\qquad
+\frac{\sum_j(Y_j-\overline Y)^2}{\sigma^2}\sim\chi^2_{m-1}.
+\]
+The samples are independent. Thus $W=Q_1/\sigma^2\sim\chi^2_\nu$
+is independent of $Z$. By the definition of the Student distribution,
+\[
+T=\frac Z{\sqrt{W/\nu}}\sim t_\nu.
+\]
+If $t_{\nu,u}$ denotes the lower-tail $u$ quantile, the exact size
+$\alpha$ LRT rejects when $|T|>t_{\nu,1-\alpha/2}$.
+The normal-sample facts are Theorem 5.3.1 (p.~218); the Student
+ distribution is discussed in Section 5.3.2 (pp.~222--224).
+\end{enumerate}
+
+\subsubsection*{Exercise 9.17(a)--(b), p.~453 (required)}
+Find exact $1-\alpha$ confidence intervals for $\theta$ from iid samples
+with densities (a) $f(x;\theta)=1$ on
+$(\theta-1/2,\theta+1/2)$; (b) $f(x;\theta)=2x/\theta^2$ on
+$(0,\theta)$, $\theta>0$.
+
+\par\vspace{0.5em}\Needspace{3\baselineskip}\noindent\textbf{Sol.}\par
+Assume $0<\alpha<1$ and write $M=X_{(n)}=\max_iX_i$.
+We use the maximum to construct a pivot in each case.
+\begin{enumerate}[label=(\alph*),leftmargin=*]
+\item The variables $U_i=X_i-\theta+1/2$ are iid uniform on $(0,1)$.
+Thus $U=M-\theta+1/2$ has CDF
+\[
+\P_\theta(U\le u)=\prod_{i=1}^n\P_\theta(U_i\le u)=u^n,
+\qquad 0\le u\le1.
+\]
+Put $a=(\alpha/2)^{1/n}$ and $b=(1-\alpha/2)^{1/n}$. Then
+\[
+\P_\theta\{a\le M-\theta+1/2\le b\}=b^n-a^n=1-\alpha.
+\]
+Solving these inequalities for $\theta$ gives the confidence interval
+\[
+\boxed{\left[M+\frac12-(1-\alpha/2)^{1/n},\quad
+M+\frac12-(\alpha/2)^{1/n}\right].}
+\]
+Its coverage is exactly $1-\alpha$ for every $\theta\in\R$.
+
+\item For $0<x<\theta$,
+\[
+F_\theta(x)=\int_0^x\frac{2u}{\theta^2}\,du=\frac{x^2}{\theta^2}.
+\]
+It follows that $V=M/\theta$ has parameter-free CDF
+\[
+\P_\theta(V\le v)=\{F_\theta(\theta v)\}^n=v^{2n},
+\qquad 0\le v\le1.
+\]
+Taking $a=(\alpha/2)^{1/(2n)}$ and $b=(1-\alpha/2)^{1/(2n)}$ gives
+$\P_\theta(a\le M/\theta\le b)=1-\alpha$.
+Since $\theta>0$ and $M>0$ almost surely, inversion yields
+\[
+\boxed{\left[\frac{M}{(1-\alpha/2)^{1/(2n)}},\quad
+\frac{M}{(\alpha/2)^{1/(2n)}}\right].}
+\]
+This interval also has exact coverage $1-\alpha$.
+\end{enumerate}
+
+\subsubsection*{Exercise 9.49(a)--(b). Cox's paradox, pp.~459--460 (optional)}
+An observed label gives $\sigma=10$ with probability $p$ and $\sigma=1$
+with probability $1-p$; conditional on the label,
+$X\sim\mathcal N(\theta,\sigma^2)$. Test $H_0:\theta=\theta_0$
+against $H_1:\theta>\theta_0$.
+(a) Analyze rejection when $X>\theta_0+\sigma z_\alpha$.
+(b) For $0<p<\alpha<1$, instead always reject when $\sigma=10$ and,
+when $\sigma=1$, reject if
+$X>\theta_0+z_{(\alpha-p)/(1-p)}$. Derive size, confidence sets, and power.
+Here $z_u=\Phi^{-1}(1-u)$ is the upper-tail standard normal quantile.
+
+\par\vspace{0.5em}\Needspace{3\baselineskip}\noindent\textbf{Sol.}\par
+The observed data are the pair $(X,\sigma)$; the value of $\sigma$
+is not an unknown parameter. We regard $p$ as fixed and known.
+\begin{enumerate}[label=(\alph*),leftmargin=*]
+\item Conditional on either label under the null,
+\[
+\P_{\theta_0}(X>\theta_0+\sigma z_\alpha\mid\sigma)
+=\P(Z>z_\alpha)=\alpha.
+\]
+The unconditional rejection probability is therefore
+$(1-p)\alpha+p\alpha=\alpha$, so the test has size $\alpha$.
+The acceptance inequality is $x\le\theta_0+\sigma z_\alpha$.
+Inverting with respect to $\theta_0$ gives
+\[
+C_a(x,\sigma)=[x-\sigma z_\alpha,\infty).
+\]
+For every true $\theta$, the conditional coverage for either label,
+and hence also the unconditional coverage, is $1-\alpha$.
+
+\item Put $\gamma=(\alpha-p)/(1-p)$. The assumption
+$0<p<\alpha<1$ gives $0<\gamma<\alpha<1$. Under the null, the
+conditional rejection probabilities are $\gamma$ when $\sigma=1$
+and $1$ when $\sigma=10$. Thus
+\[
+\P_{\theta_0}(\text{reject})=(1-p)\gamma+p=\alpha.
+\]
+When $\sigma=1$, acceptance means $x\le\theta_0+z_\gamma$.
+When $\sigma=10$, no value of $\theta_0$ is accepted. Therefore,
+\[
+C_b(x,\sigma)=
+\begin{cases}
+[x-z_\gamma,\infty),&\sigma=1,\\
+\varnothing,&\sigma=10.
+\end{cases}
+\]
+In particular $\P_\theta(C_b(X,\sigma)=\varnothing)=p>0$.
+The conditional coverages are $1-\gamma$ and $0$, respectively, but
+the unconditional coverage remains
+$(1-p)(1-\gamma)=1-\alpha$.
+
+To compare power, write $d=\theta-\theta_0>0$ and
+$\overline\Phi=1-\Phi$. The two power functions are
+\[
+\begin{aligned}
+\beta_a(d)&=(1-p)\overline\Phi(z_\alpha-d)
++p\overline\Phi(z_\alpha-d/10),\\
+\beta_b(d)&=(1-p)\overline\Phi(z_\gamma-d)+p.
+\end{aligned}
+\]
+Both equal $\alpha$ at $d=0$. Their difference is
+\[
+\beta_b(d)-\beta_a(d)
+=p\Phi(z_\alpha-d/10)
+-(1-p)\{\Phi(z_\gamma-d)-\Phi(z_\alpha-d)\}.
+\]
+The first term is the power gained on the noisy population. The
+second is the power lost on the precise population, since
+$z_\gamma>z_\alpha$. The sign need not be positive for all $d>0$.
+For example, take $p=0.01$ and $\alpha=0.05$. Then
+$z_\alpha\approx1.644854$, $z_\gamma\approx1.746017$, and direct
+evaluation of the formulas gives
+\begin{center}
+\begin{tabular}{ccc}
+\toprule
+$d$ & $\beta_a(d)$ & $\beta_b(d)$\\
+\midrule
+$1$ & $0.257528$ & $0.235550$\\
+$5$ & $0.990869$ & $0.999437$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Thus (b) has higher power at some alternatives, but it does not
+uniformly dominate (a). These numerical values are obtained by
+substitution into the displayed normal CDF formulas.
+The empty set is consistent with the unconditional coverage requirement:
+that requirement averages over the observed labels, while conditional
+coverage for the label $\sigma=10$ is zero.
+\end{enumerate}
+
+\subsection*{References}
+\begin{enumerate}[leftmargin=*]
+\item G.~Casella and R.~L.~Berger, \textit{Statistical Inference}, second
+edition. Theorem 5.3.1 (p.~218) for normal sample means and residual sums
+of squares, and Section 5.3.2 (pp.~222--224) for Student distributions; Sections 8.1--8.3.2 for likelihood-ratio tests,
+size and power; Sections 9.1--9.2.2 for confidence sets, inversion and
+pivots. Exercise statements: 8.6 (p.~403), 8.41 (p.~409),
+9.17 (p.~453), and 9.49 (pp.~459--460).
+\item STAT 709, Homework 11, Fall 2026, including its clarification for
+Exercise 9.49. The handout is saved as \texttt{HW11\_assignment.pdf}.
+\end{enumerate}
+\end{document}
