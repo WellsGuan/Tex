@@ -38,9 +38,8 @@ are file checks, not forecast results.
 \subsection{Algorithms and Parameter Estimation}
 
 We compare Gaussian noise replacement with online likelihood selection,
-particle resampling with offline parameter estimation, and the
-regularized generalized-inverse method with offline parameter
-estimation. The squared-return EnKF from the preceding chapter remains
+particle resampling with training-based parameter initialization, and
+the regularized generalized-inverse method with the same initialization. The squared-return EnKF from the preceding chapter remains
 our EnKF reference. The kernel method is an additional comparison,
 not a replacement for implementing that EnKF.
 
@@ -69,118 +68,147 @@ by simply maximizing that transformed-observation likelihood.
 \paragraph{Resampling and generalized inverse.}
 The resampling method propagates an equal-weight ensemble, computes
 weights using the original SV observation density, and resamples to
-obtain the next ensemble. The regularized kernel method only require twp extra parameters of kernel and scaling constant. Both keep the
-original SV state and observation equations. They share an offline
-estimate of
-\[
-    \vartheta=(\mu_h,\mu_r,q,\phi),\qquad q>0,\quad |\phi|<1,
-\]
-obtained from training returns only. The shared estimate helps separate
-filtering differences from parameter-fitting differences. We also use
-it for the original squared-return EnKF when making that comparison.
-After fitting, these parameters remain fixed through the test period;
-only the filtering distributions are updated as new returns arrive.
+obtain the next ensemble. The regularized kernel method also keeps the
+original state and observation equations. Its extra choices are the
+kernel and its scale. Both methods, and the squared-return EnKF, use
+the same initial parameter values computed from the training returns.
+After initialization, these parameters remain fixed through the test
+period; only the filtering distributions are updated as new returns
+arrive.
 
-\paragraph{Offline likelihood for all four SV parameters.}
-Write
+\paragraph{Parameter initialization from the initial returns.}
+We use only $r_1,\ldots,r_n$, where $n=T_{\mathrm{train}}$, to initialize
+$(\mu_r,\mu_h,\phi,q)$. We first compute the sample mean of returns,
+and then use the mean, variance, and lag-one covariance of their
+log-squared centered values. This step does not maximize a likelihood
+or require observations of $H_t$.
+
+\begin{proposition}[Moment Identities for the Initial Parameters]
+\label{prop:sv-initial-moments}
+Suppose the original SV model is stationary, $|\phi|<1$, $q>0$, and
+its state and observation noises are mutually independent standard
+normal variables. Put
+\[
+    S_t=\log(R_t-\mu_r)^2=H_t+\xi_t,\qquad
+    \xi_t=\log Z_{2,t}^2,
+\]
+and write
+\[
+    a=-\gamma-\log2,\qquad V=\frac{\pi^2}{2},\qquad
+    v_H=\operatorname{Var}(H_t).
+\]
+Then
 \[
 \begin{aligned}
-    f_\vartheta(h\mid u)
-    &=\varphi\bigl(h;\mu_h+\phi(u-\mu_h),q^2\bigr),\\
-    L_{\vartheta,t}(h)
-    &=p_\vartheta(r_t\mid H_t=h)
-    =\frac1{\sqrt{2\pi e^h}}
-    \exp\left[-\frac{(r_t-\mu_r)^2}{2e^h}\right].
+    \mathbb E R_t&=\mu_r, &
+    \mathbb E S_t&=\mu_h+a,\\
+    \operatorname{Var}(S_t)&=v_H+V, &
+    \operatorname{Cov}(S_t,S_{t-1})&=\phi v_H,\\
+    v_H&=\frac{q^2}{1-\phi^2}. &&
 \end{aligned}
 \]
-For a fixed candidate, use the stationary initial distribution and
-let $\mu_{\vartheta,t}^-$ be its prediction given the past training
-returns. The original-model likelihood is
+Consequently, the population moments determine
 \begin{equation}
 \begin{aligned}
-    L(\vartheta;r_{1:T_{\mathrm{train}}})
-    &=\prod_{t=1}^{T_{\mathrm{train}}}c_{\vartheta,t},\\
-    c_{\vartheta,t}
-    &=\int L_{\vartheta,t}(h)\,\mu_{\vartheta,t}^-(dh).
+    \mu_h&=\mathbb E S_t-a,\\
+    v_H&=\operatorname{Var}(S_t)-V,\\
+    \phi&=\frac{\operatorname{Cov}(S_t,S_{t-1})}{v_H},\\
+    q&=\sqrt{(1-\phi^2)v_H}.
 \end{aligned}
-\label{eq:assessment-offline-likelihood}
+\label{eq:assessment-initial-moments}
 \end{equation}
-Equivalently, it integrates the state path out of the joint density
-of the states and observed returns. We use the raw-return density,
-not only $g(\log(r_t-\mu_r)^2-h)$, because
-\[
-    g\bigl(\log(r_t-\mu_r)^2-h\bigr)
-    =|r_t-\mu_r|\,L_{\vartheta,t}(h).
-\]
-The factor on the right depends on $\mu_r$. It cannot be omitted when
-estimating $\mu_r$ jointly. The raw-return likelihood remains defined
-at $r_t=\mu_r$, even though the log-squared transform does not.
+\end{proposition}
 
-We evaluate \eqref{eq:assessment-offline-likelihood} by a bootstrap
-particle filter with a separate fitting ensemble size $N_{\mathrm{fit}}$.
-For its predictive particles, use
+\begin{proof}
+Stationarity and the state equation give
+$\mathbb E H_t=\mu_h$ and $v_H=\phi^2v_H+q^2$.
+Also,
 \[
-    \widehat c_{\vartheta,t}
-    =\frac1{N_{\mathrm{fit}}}\sum_i
-    L_{\vartheta,t}(\widetilde h_t^{(i)}),\qquad
-    \widehat\ell(\vartheta)=\sum_t\log\widehat c_{\vartheta,t}.
+    \operatorname{Cov}(H_t,H_{t-1})=\phi v_H.
 \]
-Use log weights and log-sum-exp evaluation for small densities. The
-filter is restarted from the candidate's stationary distribution for
-each likelihood evaluation; latent states are not held fixed while
-changing parameters. This estimates the original SV likelihood, with
-Monte Carlo error, rather than the kernel-smoothed model likelihood.
+The variables $\xi_t$ are iid and independent of the entire state
+process, with mean $a$ and variance $V$ by
+Proposition~\ref{append: Log-Chi}. Taking the mean, variance, and
+lag-one covariance of $S_t=H_t+\xi_t$ gives the stated identities.
+Finally, $\mathbb E(R_t\mid H_t)=\mu_r$, so
+$\mathbb E R_t=\mu_r$.
+\end{proof}
 
-We optimize over a stated bounded parameter set with
-$q\ge q_{\min}>0$ and $|\phi|\le1-\delta$ for $\delta>0$. A convenient
-parameterization is $q=e^\lambda$, $\phi=\tanh\psi$, with corresponding
-bounds. We use training-based starting points, fixed underlying random
-seeds during optimization, and several starts. Fresh seeds and larger
-fitting ensembles are used to check the final candidates. For $B$
-replicates, combine likelihoods by
+For the observed initial sample, set
 \[
-    \widehat\ell_B(\vartheta)
-    =\log\left(\frac1B\sum_{b=1}^B
-    \exp\{\widehat\ell_b(\vartheta)\}\right),
+    \widehat\mu_r=\frac1n\sum_{t=1}^n r_t,\qquad
+    s_t=\log(r_t-\widehat\mu_r)^2,\qquad
+    \overline s=\frac1n\sum_{t=1}^n s_t.
 \]
-computed by log-sum-exp, rather than by averaging their logarithms.
-The resulting estimate is a numerical maximizer of a simulated
-likelihood, not a guaranteed global maximizer of the exact likelihood.
+The transformed values are computed from the returns, not additional
+observations. They require $r_t\ne\widehat\mu_r$; an exact zero must be
+reported and handled before applying this initialization, rather than
+silently taking its logarithm. Define
+\[
+    \widehat c_0=\frac1n\sum_{t=1}^n(s_t-\overline s)^2,
+    \qquad
+    \widehat c_1=\frac1n\sum_{t=2}^n
+    (s_t-\overline s)(s_{t-1}-\overline s).
+\]
+We replace the population moments in
+\eqref{eq:assessment-initial-moments} by these sample moments.
+A finite sample can give $\widehat c_0\le V$ or a persistence estimate
+outside $(-1,1)$. To obtain admissible initial values, fix a small
+variance floor $v_{\min}>0$ and $0<\delta<1$, and set
+\begin{equation}
+\begin{aligned}
+    \widehat\mu_h&=\overline s-a,\\
+    \widehat v_H&=\max\{\widehat c_0-V,v_{\min}\},\\
+    \widehat\phi&=\operatorname{clip}
+    \left(\frac{\widehat c_1}{\widehat v_H},-1+\delta,1-\delta\right),\\
+    \widehat q&=\sqrt{(1-\widehat\phi^2)\widehat v_H}.
+\end{aligned}
+\label{eq:assessment-parameter-initialization}
+\end{equation}
+Here $\operatorname{clip}(x,l,u)=\min\{u,\max\{l,x\}\}$.
+The floor and clipping are numerical choices, not extra SV parameters;
+we record their values and whether either correction was used.
+The population identities use the true $\mu_r$, whereas $s_t$ uses
+$\widehat\mu_r$. Thus these formulas provide a sample-based
+initialization, not an exact recovery of the parameters from a finite
+sample. No Gaussian replacement of $\xi_t$ is made in this step.
+
+To start each original-model filter, use the initialized stationary law
+\[
+    H_0\sim\mathcal N(\widehat\mu_h,\widehat v_H),\qquad
+    \widehat v_H=\frac{\widehat q^2}{1-\widehat\phi^2},
+\]
+and assimilate the training returns with these fixed parameters.
+This is a chosen initial distribution for the unobserved state, not
+an observed value of $H_0$.
 
 \begin{algorithm}[htbp]
-\caption{Offline Likelihood Estimation of the SV Parameters}
-\label{alg:offline-sv-parameters}
+\caption{SV Parameter Initialization from the Initial Returns}
+\label{alg:sv-moment-initialization}
 \begin{algorithmic}[1]
-\Require Training returns $r_{1:T_{\mathrm{train}}}$; admissible
-parameter set $\Theta$; fitting ensemble size $N_{\mathrm{fit}}$;
-optimization settings and random seeds.
-\Function{ParticleLogLikelihood}{$\vartheta,r_{1:T_{\mathrm{train}}}$}
-    \State $(\mu_h,\mu_r,q,\phi)\gets\vartheta$; $\ell\gets0$
-    \State Draw $h_0^{(i)}\sim
-    \mathcal N(\mu_h,q^2/(1-\phi^2))$, $i=1,\ldots,N_{\mathrm{fit}}$.
-    \For{$t=1,\ldots,T_{\mathrm{train}}$}
-        \State Independently propagate each $h_{t-1}^{(i)}$
-        through $f_\vartheta$ to obtain $\widetilde h_t^{(i)}$.
-        \State $\lambda_i\gets-\tfrac12[\log(2\pi)
-        +\widetilde h_t^{(i)}+(r_t-\mu_r)^2e^{-\widetilde h_t^{(i)}}]$
-        \State $c\gets\max_i\lambda_i$
-        \State $\ell\gets\ell+c+
-        \log(N_{\mathrm{fit}}^{-1}\sum_i e^{\lambda_i-c})$
-        \State $w_i\gets e^{\lambda_i-c}/\sum_j e^{\lambda_j-c}$
-        \State Resample the predictive particles with weights $w_i$
-        to obtain $(h_t^{(i)})_{i=1}^{N_{\mathrm{fit}}}$.
-    \EndFor
-    \State \Return $\ell$
-\EndFunction
-\State Numerically maximize the returned loglikelihood over $\Theta$
-with several starts and fixed seeds.
-\State Re-evaluate final candidates with fresh seeds and larger
-$N_{\mathrm{fit}}$.
-\State Select and record $\widehat\vartheta$, its likelihood checks,
-optimization bounds, and seeds.
-\State Reinitialize each original-model filter and assimilate the
-training returns using the selected $\widehat\vartheta$.
-\State \Return $\widehat\vartheta$ and the fitted filters at the end of training.
+\Require Initial returns $r_{1:n}$, $n\ge3$;
+variance floor $v_{\min}>0$; persistence margin $0<\delta<1$.
+\Ensure Initial parameters $(\widehat\mu_r,\widehat\mu_h,
+\widehat\phi,\widehat q)$ and initial state variance $\widehat v_H$.
+\State $\widehat\mu_r\gets n^{-1}\sum_{t=1}^n r_t$
+\If{some $r_t=\widehat\mu_r$}
+    \State Stop and report the zero centered return before taking logarithms.
+\EndIf
+\For{$t=1,\ldots,n$}
+    \State $s_t\gets2\log|r_t-\widehat\mu_r|$
+\EndFor
+\State $\overline s\gets n^{-1}\sum_{t=1}^n s_t$
+\State $\widehat c_0\gets n^{-1}\sum_{t=1}^n(s_t-\overline s)^2$
+\State $\widehat c_1\gets n^{-1}\sum_{t=2}^n
+(s_t-\overline s)(s_{t-1}-\overline s)$
+\State $\widehat\mu_h\gets\overline s+\gamma+\log2$
+\State $\widehat v_H\gets\max\{\widehat c_0-\pi^2/2,v_{\min}\}$
+\State $\widehat\phi\gets\operatorname{clip}
+(\widehat c_1/\widehat v_H,-1+\delta,1-\delta)$
+\State $\widehat q\gets\sqrt{(1-\widehat\phi^2)\widehat v_H}$
+\State Record the initial window, $v_{\min}$, $\delta$, and any corrections.
+\State \Return $(\widehat\mu_r,\widehat\mu_h,\widehat\phi,
+\widehat q,\widehat v_H)$.
 \end{algorithmic}
 \end{algorithm}
 

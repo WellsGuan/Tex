@@ -11,12 +11,15 @@ window should not be presented as results for the entire raw file.
 
 \subsection{Parameter Estimates and Numerical Settings}
 
-After fitting, record the offline estimates of
-$(\mu_h,\mu_r,q,\phi)$, the Gaussian replacement parameter grid and its
-online selections, fitting ensemble sizes, random seeds, and
-optimization settings. For the logistic-kernel method, also record the
+Record the moment-based initial values of $(\mu_h,\mu_r,q,\phi)$,
+the initial data window, sample moments, variance floor, persistence
+margin, and any corrections in
+Algorithm~\ref{alg:sv-moment-initialization}. Also record the Gaussian
+replacement parameter grid and its online selections, filtering
+ensemble sizes, and random seeds. For the logistic-kernel method, also record the
 scale, grid bounds, quadrature settings, and inverse-CDF tolerances.
-No fitted parameter values are supplied before the estimation is run.
+No numerical initial parameter values are supplied before this
+initialization is run.
 
 \subsection{Rolling Forecast Results}
 
