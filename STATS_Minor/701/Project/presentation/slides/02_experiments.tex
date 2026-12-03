@@ -165,19 +165,24 @@ $N_e=512$. Five-seed mean relative CRPS at each forecast lead.
 \end{frame}
 
 \begin{frame}[t]{Discussion and Conclusions}
+\small
 \begin{itemize}
 \item More particles usually improve prediction, with smaller gains
 at large ensemble sizes.
 \item Resampling uses posterior weights that an affine correction
 may miss in a non-Gaussian problem.
-\item The kernel helps at one particle, but does not consistently
-beat resampling across the tested sizes.
-\item A forecast Wasserstein improvement does not directly guarantee
-better CRPS. Kernel choice, bandwidth, and numerical precision remain
-open parts of the comparison.
+\item With few particles, the represented law depends more on kernel
+shape. At one particle, a suitable kernel adds spread and allows the
+observation to change the particle.
+\item With more particles, the point set carries more distributional
+information. Our bandwidth scales as $1/N_e$, so smoothing has a
+smaller extra effect.
+\item Kernel choice and bandwidth affect scores across ensemble sizes;
+the effect need not be monotone. A forecast Wasserstein improvement
+does not directly guarantee better CRPS.
 \end{itemize}
-\source{Next goal: kernel choices that work well with the likelihood and permit stronger filtering-error control.}
-\talknote{The posterior has a Bayes integral expression, but its inverse is generally numerical. The current tests do not attribute small differences to one error source or prove time-uniform stability. All tested parameters remain fixed after training.}{Project report, Discussion, Section 5.5.}
+\source{The kernel helps at one particle, but does not consistently beat resampling across the tested sizes.}
+\talknote{With a small ensemble, the kernel's own shape has more influence on the represented forecast distribution. At one particle, a suitable kernel can give a more useful representation than a point mass and permits an observation-dependent update. More particles provide more distributional information, while the bandwidth decreases as one over ensemble size. Kernel choice, bandwidth, and ensemble size therefore jointly affect the update and prediction scores. This interpretation does not assert an advantage at every small or intermediate size. Numerical integration and posterior-error control remain further questions.}{Project report, Discussion, Section 5.5.}
 \end{frame}
 
 \begin{frame}[plain]

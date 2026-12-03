@@ -436,6 +436,17 @@ Table~\ref{tab:seed-summary} gives real-data mean scores of $0.62474$
 for resampling and $0.62476$ for the kernel at $M=512$. The chosen
 kernel therefore has no clear advantage across the tested sizes.
 
+The role of the kernel can also change with ensemble size. With
+few particles, the represented distribution depends more on the
+kernel's own shape. At $M=1$, a suitable kernel can give a more
+useful representation of the forecast law than a single point mass,
+and the observation can then change the particle in the update.
+As $M$ increases, the point set carries more information about the
+distribution. Our bandwidth also decreases as $1/M$, so the extra
+effect of smoothing becomes smaller. Kernel choice and bandwidth
+therefore affect the results differently across ensemble sizes;
+their effect on prediction scores need not be monotone in $M$.
+
 Resampling generally scores better than the affine update in our
 runs. It uses the Bayes weights of the empirical forecast to draw
 new particles. The affine method uses sample covariances, which generally
