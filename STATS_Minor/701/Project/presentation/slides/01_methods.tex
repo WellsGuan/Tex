@@ -1,6 +1,6 @@
-\begin{frame}[t]{Algorithm Representation}
+\begin{frame}[t]{Basic Idea of EnKF}
 \small
-We approximate the conditional state law by a finite ensemble.
+Approximate the conditional law by a finite ensemble.
 \begin{enumerate}
 \item Start from
 \[
@@ -22,7 +22,7 @@ h_t^{(1:N_e)}=\Phi_t(\widetilde h_t^{(1:N_e)},r_t),\qquad
 \talknote{This is the generalized ensemble-filtering framework in the report. The three methods differ in the update map. Resampling and kernel conditioning need not be Kalman updates in the strict sense.}{Project report, Section 1.2, generalized-update algorithm.}
 \end{frame}
 
-\begin{frame}[t]{SV Model and Gaussian Replacement}
+\begin{frame}[t]{Method 1: Gaussian Replacement}
 \small
 The original SV model uses independent standard normal noises:
 \[
@@ -45,7 +45,7 @@ Y_t^G=H_t+a+\sqrt V\,\epsilon_t,\quad
 \talknote{The replacement motivates the Gaussian update theorem. With a Gaussian initial state, this replacement model has Gaussian conditional filtering laws. The tested affine method draws the original log-chi-square observation noise.}{Durbin and Koopman (2012), Oxford University Press, \url{https://doi.org/10.1093/acprof:oso/9780199641178.001.0001}; project report, Sections 2.2 and 4.2.}
 \end{frame}
 
-\begin{frame}[t]{Exact Gaussian Posterior}
+\begin{frame}[t]{Method 1: Gaussian Replacement}
 \small
 Let $(X,Y)$ be jointly Gaussian, with means $m_X,m_Y$ and
 covariance blocks $C_{XX},C_{XY},C_{YY}$. Assume $C_{YY}>0$ and put
@@ -69,7 +69,7 @@ X^a=X^f+K(y-Y^f)
 \talknote{The regression residual is independent of Y under joint Gaussianity, which makes the translated ensemble exactly posterior distributed. This exactness does not carry over just from matching noise moments.}{Project report, Proposition: Exact Posterior Update in the Gaussian Case.}
 \end{frame}
 
-\begin{frame}[t]{Optimal Affine Prediction}
+\begin{frame}[t]{Method 1: Gaussian Replacement}
 \small
 The affine predictor remains meaningful beyond Gaussian laws.
 \begin{block}{Finite-second-moment result}
@@ -118,7 +118,7 @@ H^a=y-G_y^{-1}(U)
 \talknote{The density makes the noise CDF continuous, so the probability integral transform gives a uniform variable. Inverting the conditional-noise CDF and subtracting from y gives the posterior state.}{Project report, Section 2.3, Noise-transport representation theorem.}
 \end{frame}
 
-\begin{frame}[t]{The Empirical Update Is Resampling}
+\begin{frame}[t]{Method 2: Resampling}
 \small
 For an ordered empirical forecast,
 \[
@@ -163,7 +163,7 @@ representation in the same metric.
 \talknote{The quantile formula uses the monotone coupling in one dimension. The proof is in the manuscript appendix, rather than on the slides.}{Project report, Section 3.2 and Appendix: Wasserstein quantile representation.}
 \end{frame}
 
-\begin{frame}[t]{A Smoothing Improvement}
+\begin{frame}[t]{Method 3: Regularization by Kernel}
 \small
 Suppose $F_\mu$ is $L$-Lipschitz and $\mu$ has finite second moment.
 Let $\kappa$ be a centered, nondegenerate kernel, with
@@ -190,7 +190,7 @@ The bound gives the scale
 \talknote{This improves the squared-Wasserstein forecast representation at the stated scale. It is not yet a claim about the conditioned posterior or CRPS. The SV Gaussian transition supplies a density bound.}{Project report, Proposition: A Smoothing Improvement in One Dimension.}
 \end{frame}
 
-\begin{frame}[t]{The Logistic Kernel Update}
+\begin{frame}[t]{Method 3: Regularization by Kernel}
 \small
 Our concrete kernel has
 \[
