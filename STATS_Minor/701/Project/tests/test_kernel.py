@@ -53,6 +53,19 @@ class KernelTests(unittest.TestCase):
         self.assertLess(errors[1], errors[0] / 2)
         self.assertLess(errors[2], errors[1] / 2)
 
+    def test_quadratic_inverse_matches_independent_quadrature(self):
+        cases = [(np.array([0.0]), 0.0, 0.4),
+                 (np.array([-3.0, 0.0, 2.0]), 1.0, 0.4),
+                 (np.array([-12.0, -9.0, -8.0]), -10.0, 0.03)]
+        probabilities = np.array([.01, .1, .25, .5, .75, .9, .99])
+        for h, y, bandwidth in cases:
+            update = RegularizedKernelUpdate(bandwidth=bandwidth)
+            x, cdf, left, right = update._posterior_representation(h, y)
+            quantiles = update._inverse_cdf(x, cdf, left, right, probabilities)
+            exact = self.reference_cdf(h, y, bandwidth, quantiles)
+            np.testing.assert_allclose(exact, probabilities, atol=1.5e-5, rtol=0)
+            self.assertTrue(np.all(np.diff(quantiles) > 0))
+
     def test_noise_transport_orientation_and_continuous_output(self):
         h = np.array([-3.0, 0.0, 2.0])
         v = np.array([.1, .5, .9])

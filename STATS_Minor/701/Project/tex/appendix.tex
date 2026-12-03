@@ -267,11 +267,11 @@ experiments. Line numbers and visual wrapping are added for reading.
 \ProjectSourceLine{18}{\hspace*{4.200em}data\ =\allowbreak{}\ np.\allowbreak{}asarray(\allowbreak{}data,\allowbreak{}\ dtype=\allowbreak{}float)\allowbreak{}\strut}
 \ProjectSourceLine{19}{\hspace*{4.200em}if\ data.\allowbreak{}ndim\ !=\allowbreak{}\ 1\ or\ data.\allowbreak{}size\ <\ 2\ or\ not\ np.\allowbreak{}isfinite(\allowbreak{}data)\allowbreak{}.\allowbreak{}all(\allowbreak{})\allowbreak{}:\allowbreak{}\strut}
 \ProjectSourceLine{20}{\hspace*{6.300em}raise\ ValueError(\allowbreak{}"data\ must\ contain\ finite\ forecast\ particles\ followed\ by\ one\ observation")\allowbreak{}\strut}
-\ProjectSourceLine{21}{\hspace*{4.200em}M\ =\allowbreak{}\ data.\allowbreak{}size\ -\allowbreak{}\ 1\ if\ M\ is\ None\ else\ M\strut}
+\ProjectSourceLine{21}{\hspace*{4.200em}M\ =\allowbreak{}\ data.\allowbreak{}size\ -\ 1\ if\ M\ is\ None\ else\ M\strut}
 \ProjectSourceLine{22}{\hspace*{4.200em}if\ not\ isinstance(\allowbreak{}M,\allowbreak{}\ (\allowbreak{}int,\allowbreak{}\ np.\allowbreak{}integer)\allowbreak{})\allowbreak{}\ or\ isinstance(\allowbreak{}M,\allowbreak{}\ (\allowbreak{}bool,\allowbreak{}\ np.\allowbreak{}bool\_\allowbreak{})\allowbreak{})\allowbreak{}\ or\ M\ <\ 1:\allowbreak{}\strut}
 \ProjectSourceLine{23}{\hspace*{6.300em}raise\ ValueError(\allowbreak{}"M\ must\ be\ a\ positive\ integer")\allowbreak{}\strut}
-\ProjectSourceLine{24}{\hspace*{4.200em}if\ data.\allowbreak{}shape\ !=\allowbreak{}\ (\allowbreak{}M\ +\allowbreak{}\ 1,\allowbreak{})\allowbreak{}:\allowbreak{}\strut}
-\ProjectSourceLine{25}{\hspace*{6.300em}raise\ ValueError(\allowbreak{}"data\ must\ have\ shape\ (\allowbreak{}M\ +\allowbreak{}\ 1,\allowbreak{})\allowbreak{}")\allowbreak{}\strut}
+\ProjectSourceLine{24}{\hspace*{4.200em}if\ data.\allowbreak{}shape\ !=\allowbreak{}\ (\allowbreak{}M\ +\ 1,\allowbreak{})\allowbreak{}:\allowbreak{}\strut}
+\ProjectSourceLine{25}{\hspace*{6.300em}raise\ ValueError(\allowbreak{}"data\ must\ have\ shape\ (\allowbreak{}M\ +\ 1,\allowbreak{})\allowbreak{}")\allowbreak{}\strut}
 \ProjectSourceLine{26}{\strut}
 \ProjectSourceLine{27}{\hspace*{4.200em}updated\ =\allowbreak{}\ np.\allowbreak{}asarray(\allowbreak{}self.\allowbreak{}\_\allowbreak{}update(\allowbreak{}data.\allowbreak{}copy(\allowbreak{})\allowbreak{})\allowbreak{},\allowbreak{}\ dtype=\allowbreak{}float)\allowbreak{}\strut}
 \ProjectSourceLine{28}{\hspace*{4.200em}if\ updated.\allowbreak{}shape\ !=\allowbreak{}\ (\allowbreak{}M,\allowbreak{})\allowbreak{}\ or\ not\ np.\allowbreak{}isfinite(\allowbreak{}updated)\allowbreak{}.\allowbreak{}all(\allowbreak{})\allowbreak{}:\allowbreak{}\strut}
@@ -280,11 +280,11 @@ experiments. Line numbers and visual wrapping are added for reading.
 \ProjectSourceLine{31}{\strut}
 \ProjectSourceLine{32}{\hspace*{2.100em}@abstractmethod\strut}
 \ProjectSourceLine{33}{\hspace*{2.100em}def\ \_\allowbreak{}update(\allowbreak{}self,\allowbreak{}\ data)\allowbreak{}:\allowbreak{}\strut}
-\ProjectSourceLine{34}{\hspace*{4.200em}raise\ NotImplementedError(\allowbreak{}"Implement\ the\ update\ using\ data[\allowbreak{}:\allowbreak{}-\allowbreak{}1]\allowbreak{}\ and\ data[\allowbreak{}-\allowbreak{}1]\allowbreak{}")\allowbreak{}\strut}
+\ProjectSourceLine{34}{\hspace*{4.200em}raise\ NotImplementedError(\allowbreak{}"Implement\ the\ update\ using\ data[\allowbreak{}:\allowbreak{}-1]\allowbreak{}\ and\ data[\allowbreak{}-1]\allowbreak{}")\allowbreak{}\strut}
 \ProjectSourceLine{35}{\strut}
 \ProjectSourceLine{36}{\strut}
 \ProjectSourceLine{37}{class\ OptimalAffineUpdate(\allowbreak{}EnsembleUpdate)\allowbreak{}:\allowbreak{}\strut}
-\ProjectSourceLine{38}{\hspace*{2.100em}def\ \_\allowbreak{}\_\allowbreak{}init\_\allowbreak{}\_\allowbreak{}(\allowbreak{}self,\allowbreak{}\ mu\_\allowbreak{}r=\allowbreak{}0.\allowbreak{}0,\allowbreak{}\ *,\allowbreak{}\ observation=\allowbreak{}"log\_\allowbreak{}squared",\allowbreak{}\ epsilon=\allowbreak{}1e-\allowbreak{}12,\allowbreak{}\ seed=\allowbreak{}None)\allowbreak{}:\allowbreak{}\strut}
+\ProjectSourceLine{38}{\hspace*{2.100em}def\ \_\allowbreak{}\_\allowbreak{}init\_\allowbreak{}\_\allowbreak{}(\allowbreak{}self,\allowbreak{}\ mu\_\allowbreak{}r=\allowbreak{}0.\allowbreak{}0,\allowbreak{}\ *,\allowbreak{}\ observation=\allowbreak{}"log\_\allowbreak{}squared",\allowbreak{}\ epsilon=\allowbreak{}1e-12,\allowbreak{}\ seed=\allowbreak{}None)\allowbreak{}:\allowbreak{}\strut}
 \ProjectSourceLine{39}{\hspace*{4.200em}if\ not\ np.\allowbreak{}isscalar(\allowbreak{}mu\_\allowbreak{}r)\allowbreak{}\ or\ not\ np.\allowbreak{}isfinite(\allowbreak{}mu\_\allowbreak{}r)\allowbreak{}:\allowbreak{}\strut}
 \ProjectSourceLine{40}{\hspace*{6.300em}raise\ ValueError(\allowbreak{}"mu\_\allowbreak{}r\ must\ be\ a\ finite\ number")\allowbreak{}\strut}
 \ProjectSourceLine{41}{\hspace*{4.200em}if\ observation\ not\ in\ \{\allowbreak{}"squared",\allowbreak{}\ "log\_\allowbreak{}squared",\allowbreak{}\ "log\_\allowbreak{}squared\_\allowbreak{}gaussian"\}\allowbreak{}:\allowbreak{}\strut}
@@ -309,10 +309,10 @@ experiments. Line numbers and visual wrapping are added for reading.
 \ProjectSourceLine{60}{\hspace*{4.200em}return\ self\strut}
 \ProjectSourceLine{61}{\strut}
 \ProjectSourceLine{62}{\hspace*{2.100em}def\ \_\allowbreak{}update(\allowbreak{}self,\allowbreak{}\ data)\allowbreak{}:\allowbreak{}\strut}
-\ProjectSourceLine{63}{\hspace*{4.200em}H\ =\allowbreak{}\ data[\allowbreak{}:\allowbreak{}-\allowbreak{}1]\allowbreak{}\strut}
+\ProjectSourceLine{63}{\hspace*{4.200em}H\ =\allowbreak{}\ data[\allowbreak{}:\allowbreak{}-1]\allowbreak{}\strut}
 \ProjectSourceLine{64}{\hspace*{4.200em}if\ H.\allowbreak{}size\ <\ 2\ or\ np.\allowbreak{}ptp(\allowbreak{}H)\allowbreak{}\ =\allowbreak{}=\allowbreak{}\ 0:\allowbreak{}\strut}
 \ProjectSourceLine{65}{\hspace*{6.300em}return\ H\strut}
-\ProjectSourceLine{66}{\hspace*{4.200em}centered\_\allowbreak{}return\ =\allowbreak{}\ data[\allowbreak{}-\allowbreak{}1]\allowbreak{}\ -\allowbreak{}\ self.\allowbreak{}mu\_\allowbreak{}r\strut}
+\ProjectSourceLine{66}{\hspace*{4.200em}centered\_\allowbreak{}return\ =\allowbreak{}\ data[\allowbreak{}-1]\allowbreak{}\ -\ self.\allowbreak{}mu\_\allowbreak{}r\strut}
 \ProjectSourceLine{67}{\hspace*{4.200em}Z\ =\allowbreak{}\ self.\allowbreak{}rng.\allowbreak{}standard\_\allowbreak{}normal(\allowbreak{}H.\allowbreak{}size)\allowbreak{}\strut}
 \ProjectSourceLine{68}{\hspace*{4.200em}if\ self.\allowbreak{}observation\ =\allowbreak{}=\allowbreak{}\ "squared":\allowbreak{}\strut}
 \ProjectSourceLine{69}{\hspace*{6.300em}y\ =\allowbreak{}\ centered\_\allowbreak{}return**2\strut}
@@ -320,20 +320,20 @@ experiments. Line numbers and visual wrapping are added for reading.
 \ProjectSourceLine{71}{\hspace*{4.200em}else:\allowbreak{}\strut}
 \ProjectSourceLine{72}{\hspace*{6.300em}y\ =\allowbreak{}\ 2\ *\ np.\allowbreak{}log(\allowbreak{}max(\allowbreak{}abs(\allowbreak{}centered\_\allowbreak{}return)\allowbreak{},\allowbreak{}\ np.\allowbreak{}sqrt(\allowbreak{}self.\allowbreak{}epsilon)\allowbreak{})\allowbreak{})\allowbreak{}\strut}
 \ProjectSourceLine{73}{\hspace*{6.300em}if\ self.\allowbreak{}observation\ =\allowbreak{}=\allowbreak{}\ "log\_\allowbreak{}squared":\allowbreak{}\strut}
-\ProjectSourceLine{74}{\hspace*{8.400em}Y\ =\allowbreak{}\ H\ +\allowbreak{}\ 2\ *\ np.\allowbreak{}log(\allowbreak{}np.\allowbreak{}maximum(\allowbreak{}np.\allowbreak{}abs(\allowbreak{}Z)\allowbreak{},\allowbreak{}\ np.\allowbreak{}finfo(\allowbreak{}float)\allowbreak{}.\allowbreak{}tiny)\allowbreak{})\allowbreak{}\strut}
+\ProjectSourceLine{74}{\hspace*{8.400em}Y\ =\allowbreak{}\ H\ +\ 2\ *\ np.\allowbreak{}log(\allowbreak{}np.\allowbreak{}maximum(\allowbreak{}np.\allowbreak{}abs(\allowbreak{}Z)\allowbreak{},\allowbreak{}\ np.\allowbreak{}finfo(\allowbreak{}float)\allowbreak{}.\allowbreak{}tiny)\allowbreak{})\allowbreak{}\strut}
 \ProjectSourceLine{75}{\hspace*{6.300em}else:\allowbreak{}\strut}
-\ProjectSourceLine{76}{\hspace*{8.400em}Y\ =\allowbreak{}\ H\ -\allowbreak{}\ np.\allowbreak{}euler\_\allowbreak{}gamma\ -\allowbreak{}\ np.\allowbreak{}log(\allowbreak{}2)\allowbreak{}\ +\allowbreak{}\ np.\allowbreak{}pi\ /\allowbreak{}\ np.\allowbreak{}sqrt(\allowbreak{}2)\allowbreak{}\ *\ Z\strut}
-\ProjectSourceLine{77}{\hspace*{4.200em}H\_\allowbreak{}centered\ =\allowbreak{}\ H\ -\allowbreak{}\ H.\allowbreak{}mean(\allowbreak{})\allowbreak{}\strut}
-\ProjectSourceLine{78}{\hspace*{4.200em}Y\_\allowbreak{}centered\ =\allowbreak{}\ Y\ -\allowbreak{}\ Y.\allowbreak{}mean(\allowbreak{})\allowbreak{}\strut}
+\ProjectSourceLine{76}{\hspace*{8.400em}Y\ =\allowbreak{}\ H\ -\ np.\allowbreak{}euler\_\allowbreak{}gamma\ -\ np.\allowbreak{}log(\allowbreak{}2)\allowbreak{}\ +\ np.\allowbreak{}pi\ /\ np.\allowbreak{}sqrt(\allowbreak{}2)\allowbreak{}\ *\ Z\strut}
+\ProjectSourceLine{77}{\hspace*{4.200em}H\_\allowbreak{}centered\ =\allowbreak{}\ H\ -\ H.\allowbreak{}mean(\allowbreak{})\allowbreak{}\strut}
+\ProjectSourceLine{78}{\hspace*{4.200em}Y\_\allowbreak{}centered\ =\allowbreak{}\ Y\ -\ Y.\allowbreak{}mean(\allowbreak{})\allowbreak{}\strut}
 \ProjectSourceLine{79}{\hspace*{4.200em}denominator\ =\allowbreak{}\ np.\allowbreak{}dot(\allowbreak{}Y\_\allowbreak{}centered,\allowbreak{}\ Y\_\allowbreak{}centered)\allowbreak{}\strut}
 \ProjectSourceLine{80}{\hspace*{4.200em}if\ denominator\ =\allowbreak{}=\allowbreak{}\ 0:\allowbreak{}\strut}
 \ProjectSourceLine{81}{\hspace*{6.300em}return\ H\strut}
-\ProjectSourceLine{82}{\hspace*{4.200em}gain\ =\allowbreak{}\ np.\allowbreak{}dot(\allowbreak{}H\_\allowbreak{}centered,\allowbreak{}\ Y\_\allowbreak{}centered)\allowbreak{}\ /\allowbreak{}\ denominator\strut}
-\ProjectSourceLine{83}{\hspace*{4.200em}return\ H\ +\allowbreak{}\ gain\ *\ (\allowbreak{}y\ -\allowbreak{}\ Y)\allowbreak{}\strut}
+\ProjectSourceLine{82}{\hspace*{4.200em}gain\ =\allowbreak{}\ np.\allowbreak{}dot(\allowbreak{}H\_\allowbreak{}centered,\allowbreak{}\ Y\_\allowbreak{}centered)\allowbreak{}\ /\ denominator\strut}
+\ProjectSourceLine{83}{\hspace*{4.200em}return\ H\ +\ gain\ *\ (\allowbreak{}y\ -\ Y)\allowbreak{}\strut}
 \ProjectSourceLine{84}{\strut}
 \ProjectSourceLine{85}{\strut}
 \ProjectSourceLine{86}{class\ ResamplingUpdate(\allowbreak{}EnsembleUpdate)\allowbreak{}:\allowbreak{}\strut}
-\ProjectSourceLine{87}{\hspace*{2.100em}def\ \_\allowbreak{}\_\allowbreak{}init\_\allowbreak{}\_\allowbreak{}(\allowbreak{}self,\allowbreak{}\ mu\_\allowbreak{}r=\allowbreak{}0.\allowbreak{}0,\allowbreak{}\ *,\allowbreak{}\ epsilon=\allowbreak{}1e-\allowbreak{}12,\allowbreak{}\ seed=\allowbreak{}None)\allowbreak{}:\allowbreak{}\strut}
+\ProjectSourceLine{87}{\hspace*{2.100em}def\ \_\allowbreak{}\_\allowbreak{}init\_\allowbreak{}\_\allowbreak{}(\allowbreak{}self,\allowbreak{}\ mu\_\allowbreak{}r=\allowbreak{}0.\allowbreak{}0,\allowbreak{}\ *,\allowbreak{}\ epsilon=\allowbreak{}1e-12,\allowbreak{}\ seed=\allowbreak{}None)\allowbreak{}:\allowbreak{}\strut}
 \ProjectSourceLine{88}{\hspace*{4.200em}if\ not\ np.\allowbreak{}isscalar(\allowbreak{}mu\_\allowbreak{}r)\allowbreak{}\ or\ not\ np.\allowbreak{}isfinite(\allowbreak{}mu\_\allowbreak{}r)\allowbreak{}:\allowbreak{}\strut}
 \ProjectSourceLine{89}{\hspace*{6.300em}raise\ ValueError(\allowbreak{}"mu\_\allowbreak{}r\ must\ be\ a\ finite\ number")\allowbreak{}\strut}
 \ProjectSourceLine{90}{\hspace*{4.200em}if\ not\ np.\allowbreak{}isscalar(\allowbreak{}epsilon)\allowbreak{}\ or\ not\ np.\allowbreak{}isfinite(\allowbreak{}epsilon)\allowbreak{}\ or\ epsilon\ <=\allowbreak{}\ 0:\allowbreak{}\strut}
@@ -355,32 +355,32 @@ experiments. Line numbers and visual wrapping are added for reading.
 \ProjectSourceLine{106}{\hspace*{4.200em}return\ self\strut}
 \ProjectSourceLine{107}{\strut}
 \ProjectSourceLine{108}{\hspace*{2.100em}def\ \_\allowbreak{}update(\allowbreak{}self,\allowbreak{}\ data)\allowbreak{}:\allowbreak{}\strut}
-\ProjectSourceLine{109}{\hspace*{4.200em}h\ =\allowbreak{}\ np.\allowbreak{}sort(\allowbreak{}data[\allowbreak{}:\allowbreak{}-\allowbreak{}1]\allowbreak{})\allowbreak{}\strut}
+\ProjectSourceLine{109}{\hspace*{4.200em}h\ =\allowbreak{}\ np.\allowbreak{}sort(\allowbreak{}data[\allowbreak{}:\allowbreak{}-1]\allowbreak{})\allowbreak{}\strut}
 \ProjectSourceLine{110}{\hspace*{4.200em}if\ h.\allowbreak{}size\ =\allowbreak{}=\allowbreak{}\ 1\ or\ np.\allowbreak{}ptp(\allowbreak{}h)\allowbreak{}\ =\allowbreak{}=\allowbreak{}\ 0:\allowbreak{}\strut}
 \ProjectSourceLine{111}{\hspace*{6.300em}return\ h\strut}
-\ProjectSourceLine{112}{\hspace*{4.200em}y\ =\allowbreak{}\ 2\ *\ np.\allowbreak{}log(\allowbreak{}max(\allowbreak{}abs(\allowbreak{}data[\allowbreak{}-\allowbreak{}1]\allowbreak{}\ -\allowbreak{}\ self.\allowbreak{}mu\_\allowbreak{}r)\allowbreak{},\allowbreak{}\ np.\allowbreak{}sqrt(\allowbreak{}self.\allowbreak{}epsilon)\allowbreak{})\allowbreak{})\allowbreak{}\strut}
+\ProjectSourceLine{112}{\hspace*{4.200em}y\ =\allowbreak{}\ 2\ *\ np.\allowbreak{}log(\allowbreak{}max(\allowbreak{}abs(\allowbreak{}data[\allowbreak{}-1]\allowbreak{}\ -\ self.\allowbreak{}mu\_\allowbreak{}r)\allowbreak{},\allowbreak{}\ np.\allowbreak{}sqrt(\allowbreak{}self.\allowbreak{}epsilon)\allowbreak{})\allowbreak{})\allowbreak{}\strut}
 \ProjectSourceLine{113}{\hspace*{4.200em}with\ np.\allowbreak{}errstate(\allowbreak{}over=\allowbreak{}"ignore")\allowbreak{}:\allowbreak{}\strut}
-\ProjectSourceLine{114}{\hspace*{6.300em}log\_\allowbreak{}weights\ =\allowbreak{}\ -\allowbreak{}0.\allowbreak{}5\ *\ h\ -\allowbreak{}\ 0.\allowbreak{}5\ *\ np.\allowbreak{}exp(\allowbreak{}y\ -\allowbreak{}\ h)\allowbreak{}\strut}
+\ProjectSourceLine{114}{\hspace*{6.300em}log\_\allowbreak{}weights\ =\allowbreak{}\ -0.\allowbreak{}5\ *\ h\ -\ 0.\allowbreak{}5\ *\ np.\allowbreak{}exp(\allowbreak{}y\ -\ h)\allowbreak{}\strut}
 \ProjectSourceLine{115}{\hspace*{4.200em}if\ not\ np.\allowbreak{}isfinite(\allowbreak{}log\_\allowbreak{}weights)\allowbreak{}.\allowbreak{}any(\allowbreak{})\allowbreak{}:\allowbreak{}\strut}
 \ProjectSourceLine{116}{\hspace*{6.300em}raise\ ValueError(\allowbreak{}"observation\ likelihoods\ exceed\ the\ supported\ numerical\ range")\allowbreak{}\strut}
-\ProjectSourceLine{117}{\hspace*{4.200em}weights\ =\allowbreak{}\ np.\allowbreak{}exp(\allowbreak{}log\_\allowbreak{}weights\ -\allowbreak{}\ np.\allowbreak{}max(\allowbreak{}log\_\allowbreak{}weights)\allowbreak{})\allowbreak{}\strut}
-\ProjectSourceLine{118}{\hspace*{4.200em}weights\ /\allowbreak{}=\allowbreak{}\ weights.\allowbreak{}sum(\allowbreak{})\allowbreak{}\strut}
-\ProjectSourceLine{119}{\hspace*{4.200em}cumulative\ =\allowbreak{}\ np.\allowbreak{}cumsum(\allowbreak{}weights[\allowbreak{}:\allowbreak{}:\allowbreak{}-\allowbreak{}1]\allowbreak{})\allowbreak{}\strut}
-\ProjectSourceLine{120}{\hspace*{4.200em}cumulative\ /\allowbreak{}=\allowbreak{}\ cumulative[\allowbreak{}-\allowbreak{}1]\allowbreak{}\strut}
+\ProjectSourceLine{117}{\hspace*{4.200em}weights\ =\allowbreak{}\ np.\allowbreak{}exp(\allowbreak{}log\_\allowbreak{}weights\ -\ np.\allowbreak{}max(\allowbreak{}log\_\allowbreak{}weights)\allowbreak{})\allowbreak{}\strut}
+\ProjectSourceLine{118}{\hspace*{4.200em}weights\ /=\allowbreak{}\ weights.\allowbreak{}sum(\allowbreak{})\allowbreak{}\strut}
+\ProjectSourceLine{119}{\hspace*{4.200em}cumulative\ =\allowbreak{}\ np.\allowbreak{}cumsum(\allowbreak{}weights[\allowbreak{}:\allowbreak{}:\allowbreak{}-1]\allowbreak{})\allowbreak{}\strut}
+\ProjectSourceLine{120}{\hspace*{4.200em}cumulative\ /=\allowbreak{}\ cumulative[\allowbreak{}-1]\allowbreak{}\strut}
 \ProjectSourceLine{121}{\hspace*{4.200em}Z\ =\allowbreak{}\ self.\allowbreak{}rng.\allowbreak{}standard\_\allowbreak{}normal(\allowbreak{}h.\allowbreak{}size)\allowbreak{}\strut}
-\ProjectSourceLine{122}{\hspace*{4.200em}v\ =\allowbreak{}\ np.\allowbreak{}clip(\allowbreak{}erf(\allowbreak{}np.\allowbreak{}abs(\allowbreak{}Z)\allowbreak{}\ /\allowbreak{}\ np.\allowbreak{}sqrt(\allowbreak{}2)\allowbreak{})\allowbreak{},\allowbreak{}\ np.\allowbreak{}nextafter(\allowbreak{}0.\allowbreak{}0,\allowbreak{}\ 1.\allowbreak{}0)\allowbreak{},\allowbreak{}\ np.\allowbreak{}nextafter(\allowbreak{}1.\allowbreak{}0,\allowbreak{}\ 0.\allowbreak{}0)\allowbreak{})\allowbreak{}\strut}
+\ProjectSourceLine{122}{\hspace*{4.200em}v\ =\allowbreak{}\ np.\allowbreak{}clip(\allowbreak{}erf(\allowbreak{}np.\allowbreak{}abs(\allowbreak{}Z)\allowbreak{}\ /\ np.\allowbreak{}sqrt(\allowbreak{}2)\allowbreak{})\allowbreak{},\allowbreak{}\ np.\allowbreak{}nextafter(\allowbreak{}0.\allowbreak{}0,\allowbreak{}\ 1.\allowbreak{}0)\allowbreak{},\allowbreak{}\ np.\allowbreak{}nextafter(\allowbreak{}1.\allowbreak{}0,\allowbreak{}\ 0.\allowbreak{}0)\allowbreak{})\allowbreak{}\strut}
 \ProjectSourceLine{123}{\hspace*{4.200em}j\ =\allowbreak{}\ np.\allowbreak{}searchsorted(\allowbreak{}cumulative,\allowbreak{}\ v,\allowbreak{}\ side=\allowbreak{}"left")\allowbreak{}\strut}
-\ProjectSourceLine{124}{\hspace*{4.200em}return\ h[\allowbreak{}h.\allowbreak{}size\ -\allowbreak{}\ 1\ -\allowbreak{}\ j]\allowbreak{}\strut}
+\ProjectSourceLine{124}{\hspace*{4.200em}return\ h[\allowbreak{}h.\allowbreak{}size\ -\ 1\ -\ j]\allowbreak{}\strut}
 \ProjectSourceLine{125}{\strut}
 \ProjectSourceLine{126}{\strut}
 \ProjectSourceLine{127}{class\ GeneralizedInverseUpdate(\allowbreak{}EnsembleUpdate)\allowbreak{}:\allowbreak{}\strut}
 \ProjectSourceLine{128}{\hspace*{2.100em}def\ \_\allowbreak{}update(\allowbreak{}self,\allowbreak{}\ data)\allowbreak{}:\allowbreak{}\strut}
-\ProjectSourceLine{129}{\hspace*{4.200em}raise\ NotImplementedError(\allowbreak{}"Implement\ the\ conditional-\allowbreak{}noise\ generalized-\allowbreak{}inverse\ update\ here")\allowbreak{}\strut}
+\ProjectSourceLine{129}{\hspace*{4.200em}raise\ NotImplementedError(\allowbreak{}"Implement\ the\ conditional-noise\ generalized-inverse\ update\ here")\allowbreak{}\strut}
 \ProjectSourceLine{130}{\strut}
 \ProjectSourceLine{131}{\strut}
 \ProjectSourceLine{132}{class\ RegularizedKernelUpdate(\allowbreak{}EnsembleUpdate)\allowbreak{}:\allowbreak{}\strut}
 \ProjectSourceLine{133}{\hspace*{2.100em}def\ \_\allowbreak{}\_\allowbreak{}init\_\allowbreak{}\_\allowbreak{}(\allowbreak{}self,\allowbreak{}\ mu\_\allowbreak{}r=\allowbreak{}0.\allowbreak{}0,\allowbreak{}\ q=\allowbreak{}1.\allowbreak{}0,\allowbreak{}\ *,\allowbreak{}\ bandwidth=\allowbreak{}None,\allowbreak{}\ grid\_\allowbreak{}size=\allowbreak{}129,\allowbreak{}\strut}
-\ProjectSourceLine{134}{\hspace*{8.925em}tail\_\allowbreak{}log\_\allowbreak{}drop=\allowbreak{}32.\allowbreak{}0,\allowbreak{}\ epsilon=\allowbreak{}1e-\allowbreak{}12,\allowbreak{}\ seed=\allowbreak{}None)\allowbreak{}:\allowbreak{}\strut}
+\ProjectSourceLine{134}{\hspace*{8.925em}tail\_\allowbreak{}log\_\allowbreak{}drop=\allowbreak{}32.\allowbreak{}0,\allowbreak{}\ epsilon=\allowbreak{}1e-12,\allowbreak{}\ seed=\allowbreak{}None)\allowbreak{}:\allowbreak{}\strut}
 \ProjectSourceLine{135}{\hspace*{4.200em}if\ not\ all(\allowbreak{}np.\allowbreak{}isscalar(\allowbreak{}v)\allowbreak{}\ and\ np.\allowbreak{}isfinite(\allowbreak{}v)\allowbreak{}\ for\ v\ in\ (\allowbreak{}mu\_\allowbreak{}r,\allowbreak{}\ q,\allowbreak{}\ tail\_\allowbreak{}log\_\allowbreak{}drop,\allowbreak{}\ epsilon)\allowbreak{})\allowbreak{}:\allowbreak{}\strut}
 \ProjectSourceLine{136}{\hspace*{6.300em}raise\ ValueError(\allowbreak{}"kernel\ parameters\ must\ be\ finite\ numbers")\allowbreak{}\strut}
 \ProjectSourceLine{137}{\hspace*{4.200em}if\ q\ <=\allowbreak{}\ 0\ or\ epsilon\ <=\allowbreak{}\ 0\ or\ tail\_\allowbreak{}log\_\allowbreak{}drop\ <\ 16:\allowbreak{}\strut}
@@ -399,7 +399,7 @@ experiments. Line numbers and visual wrapping are added for reading.
 \ProjectSourceLine{150}{\hspace*{4.200em}self.\allowbreak{}grid\_\allowbreak{}size\ =\allowbreak{}\ int(\allowbreak{}grid\_\allowbreak{}size)\allowbreak{}\strut}
 \ProjectSourceLine{151}{\hspace*{4.200em}self.\allowbreak{}tail\_\allowbreak{}log\_\allowbreak{}drop\ =\allowbreak{}\ float(\allowbreak{}tail\_\allowbreak{}log\_\allowbreak{}drop)\allowbreak{}\strut}
 \ProjectSourceLine{152}{\hspace*{4.200em}self.\allowbreak{}epsilon\ =\allowbreak{}\ float(\allowbreak{}epsilon)\allowbreak{}\strut}
-\ProjectSourceLine{153}{\hspace*{4.200em}fractions\ =\allowbreak{}\ np.\allowbreak{}linspace(\allowbreak{}-\allowbreak{}1,\allowbreak{}\ 1,\allowbreak{}\ self.\allowbreak{}grid\_\allowbreak{}size)\allowbreak{}\strut}
+\ProjectSourceLine{153}{\hspace*{4.200em}fractions\ =\allowbreak{}\ np.\allowbreak{}linspace(\allowbreak{}-1,\allowbreak{}\ 1,\allowbreak{}\ self.\allowbreak{}grid\_\allowbreak{}size)\allowbreak{}\strut}
 \ProjectSourceLine{154}{\hspace*{4.200em}self.\allowbreak{}\_\allowbreak{}fractions\ =\allowbreak{}\ fractions\ *\ np.\allowbreak{}abs(\allowbreak{}fractions)\allowbreak{}\strut}
 \ProjectSourceLine{155}{\hspace*{4.200em}self.\allowbreak{}seed\ =\allowbreak{}\ seed\strut}
 \ProjectSourceLine{156}{\hspace*{4.200em}self.\allowbreak{}reset(\allowbreak{})\allowbreak{}\strut}
@@ -411,31 +411,31 @@ experiments. Line numbers and visual wrapping are added for reading.
 \ProjectSourceLine{162}{\strut}
 \ProjectSourceLine{163}{\hspace*{2.100em}@staticmethod\strut}
 \ProjectSourceLine{164}{\hspace*{2.100em}def\ \_\allowbreak{}log\_\allowbreak{}density(\allowbreak{}points,\allowbreak{}\ centers,\allowbreak{}\ bandwidth,\allowbreak{}\ y)\allowbreak{}:\allowbreak{}\strut}
-\ProjectSourceLine{165}{\hspace*{4.200em}z\ =\allowbreak{}\ (\allowbreak{}points\ -\allowbreak{}\ centers)\allowbreak{}\ /\allowbreak{}\ bandwidth\strut}
+\ProjectSourceLine{165}{\hspace*{4.200em}z\ =\allowbreak{}\ (\allowbreak{}points\ -\ centers)\allowbreak{}\ /\ bandwidth\strut}
 \ProjectSourceLine{166}{\hspace*{4.200em}with\ np.\allowbreak{}errstate(\allowbreak{}over=\allowbreak{}"ignore")\allowbreak{}:\allowbreak{}\strut}
-\ProjectSourceLine{167}{\hspace*{6.300em}return\ -\allowbreak{}np.\allowbreak{}logaddexp(\allowbreak{}0,\allowbreak{}\ z)\allowbreak{}\ -\allowbreak{}\ np.\allowbreak{}logaddexp(\allowbreak{}0,\allowbreak{}\ -\allowbreak{}z)\allowbreak{}\ -\allowbreak{}\ points\ /\allowbreak{}\ 2\ -\allowbreak{}\ np.\allowbreak{}exp(\allowbreak{}y\ -\allowbreak{}\ points)\allowbreak{}\ /\allowbreak{}\ 2\strut}
+\ProjectSourceLine{167}{\hspace*{6.300em}return\ -np.\allowbreak{}logaddexp(\allowbreak{}0,\allowbreak{}\ z)\allowbreak{}\ -\ np.\allowbreak{}logaddexp(\allowbreak{}0,\allowbreak{}\ -z)\allowbreak{}\ -\ points\ /\ 2\ -\ np.\allowbreak{}exp(\allowbreak{}y\ -\ points)\allowbreak{}\ /\ 2\strut}
 \ProjectSourceLine{168}{\strut}
-\ProjectSourceLine{169}{\hspace*{2.100em}def\ \_\allowbreak{}posterior\_\allowbreak{}cdf(\allowbreak{}self,\allowbreak{}\ h,\allowbreak{}\ y)\allowbreak{}:\allowbreak{}\strut}
+\ProjectSourceLine{169}{\hspace*{2.100em}def\ \_\allowbreak{}posterior\_\allowbreak{}representation(\allowbreak{}self,\allowbreak{}\ h,\allowbreak{}\ y)\allowbreak{}:\allowbreak{}\strut}
 \ProjectSourceLine{170}{\hspace*{4.200em}bandwidth\ =\allowbreak{}\ self.\allowbreak{}bandwidth\strut}
 \ProjectSourceLine{171}{\hspace*{4.200em}if\ bandwidth\ is\ None:\allowbreak{}\strut}
-\ProjectSourceLine{172}{\hspace*{6.300em}bandwidth\ =\allowbreak{}\ 3\ *\ self.\allowbreak{}q\ *\ np.\allowbreak{}sqrt(\allowbreak{}2\ *\ np.\allowbreak{}pi)\allowbreak{}\ /\allowbreak{}\ (\allowbreak{}2\ *\ np.\allowbreak{}pi**2\ *\ h.\allowbreak{}size)\allowbreak{}\strut}
+\ProjectSourceLine{172}{\hspace*{6.300em}bandwidth\ =\allowbreak{}\ 3\ *\ self.\allowbreak{}q\ *\ np.\allowbreak{}sqrt(\allowbreak{}2\ *\ np.\allowbreak{}pi)\allowbreak{}\ /\ (\allowbreak{}2\ *\ np.\allowbreak{}pi**2\ *\ h.\allowbreak{}size)\allowbreak{}\strut}
 \ProjectSourceLine{173}{\hspace*{4.200em}centers,\allowbreak{}\ counts\ =\allowbreak{}\ np.\allowbreak{}unique(\allowbreak{}h,\allowbreak{}\ return\_\allowbreak{}counts=\allowbreak{}True)\allowbreak{}\strut}
 \ProjectSourceLine{174}{\hspace*{4.200em}lower\ =\allowbreak{}\ np.\allowbreak{}minimum(\allowbreak{}centers,\allowbreak{}\ y)\allowbreak{}\strut}
 \ProjectSourceLine{175}{\hspace*{4.200em}upper\ =\allowbreak{}\ np.\allowbreak{}maximum(\allowbreak{}centers,\allowbreak{}\ y)\allowbreak{}\strut}
 \ProjectSourceLine{176}{\hspace*{4.200em}for\ \_\allowbreak{}\ in\ range(\allowbreak{}48)\allowbreak{}:\allowbreak{}\strut}
-\ProjectSourceLine{177}{\hspace*{6.300em}middle\ =\allowbreak{}\ lower\ +\allowbreak{}\ (\allowbreak{}upper\ -\allowbreak{}\ lower)\allowbreak{}\ /\allowbreak{}\ 2\strut}
-\ProjectSourceLine{178}{\hspace*{6.300em}derivative\ =\allowbreak{}\ np.\allowbreak{}expm1(\allowbreak{}np.\allowbreak{}minimum(\allowbreak{}y\ -\allowbreak{}\ middle,\allowbreak{}\ 700)\allowbreak{})\allowbreak{}\ /\allowbreak{}\ 2\ -\allowbreak{}\ np.\allowbreak{}tanh(\allowbreak{}(\allowbreak{}middle\ -\allowbreak{}\ centers)\allowbreak{}\ /\allowbreak{}\ (\allowbreak{}2\ *\ bandwidth)\allowbreak{})\allowbreak{}\ /\allowbreak{}\ bandwidth\strut}
+\ProjectSourceLine{177}{\hspace*{6.300em}middle\ =\allowbreak{}\ lower\ +\ (\allowbreak{}upper\ -\ lower)\allowbreak{}\ /\ 2\strut}
+\ProjectSourceLine{178}{\hspace*{6.300em}derivative\ =\allowbreak{}\ np.\allowbreak{}expm1(\allowbreak{}np.\allowbreak{}minimum(\allowbreak{}y\ -\ middle,\allowbreak{}\ 700)\allowbreak{})\allowbreak{}\ /\ 2\ -\ np.\allowbreak{}tanh(\allowbreak{}(\allowbreak{}middle\ -\ centers)\allowbreak{}\ /\ (\allowbreak{}2\ *\ bandwidth)\allowbreak{})\allowbreak{}\ /\ bandwidth\strut}
 \ProjectSourceLine{179}{\hspace*{6.300em}lower\ =\allowbreak{}\ np.\allowbreak{}where(\allowbreak{}derivative\ >\ 0,\allowbreak{}\ middle,\allowbreak{}\ lower)\allowbreak{}\strut}
 \ProjectSourceLine{180}{\hspace*{6.300em}upper\ =\allowbreak{}\ np.\allowbreak{}where(\allowbreak{}derivative\ >\ 0,\allowbreak{}\ upper,\allowbreak{}\ middle)\allowbreak{}\strut}
-\ProjectSourceLine{181}{\hspace*{6.300em}if\ np.\allowbreak{}all(\allowbreak{}upper\ -\allowbreak{}\ lower\ <=\allowbreak{}\ 1e-\allowbreak{}7\ *\ bandwidth\ +\allowbreak{}\ 1e-\allowbreak{}12)\allowbreak{}:\allowbreak{}\strut}
+\ProjectSourceLine{181}{\hspace*{6.300em}if\ np.\allowbreak{}all(\allowbreak{}upper\ -\ lower\ <=\allowbreak{}\ 1e-7\ *\ bandwidth\ +\ 1e-12)\allowbreak{}:\allowbreak{}\strut}
 \ProjectSourceLine{182}{\hspace*{8.400em}break\strut}
-\ProjectSourceLine{183}{\hspace*{4.200em}modes\ =\allowbreak{}\ lower\ +\allowbreak{}\ (\allowbreak{}upper\ -\allowbreak{}\ lower)\allowbreak{}\ /\allowbreak{}\ 2\strut}
+\ProjectSourceLine{183}{\hspace*{4.200em}modes\ =\allowbreak{}\ lower\ +\ (\allowbreak{}upper\ -\ lower)\allowbreak{}\ /\ 2\strut}
 \ProjectSourceLine{184}{\hspace*{4.200em}peaks\ =\allowbreak{}\ self.\allowbreak{}\_\allowbreak{}log\_\allowbreak{}density(\allowbreak{}modes,\allowbreak{}\ centers,\allowbreak{}\ bandwidth,\allowbreak{}\ y)\allowbreak{}\strut}
 \ProjectSourceLine{185}{\hspace*{4.200em}left\_\allowbreak{}width\ =\allowbreak{}\ np.\allowbreak{}full(\allowbreak{}centers.\allowbreak{}size,\allowbreak{}\ min(\allowbreak{}bandwidth,\allowbreak{}\ 2.\allowbreak{}0)\allowbreak{})\allowbreak{}\strut}
 \ProjectSourceLine{186}{\hspace*{4.200em}right\_\allowbreak{}width\ =\allowbreak{}\ left\_\allowbreak{}width.\allowbreak{}copy(\allowbreak{})\allowbreak{}\strut}
 \ProjectSourceLine{187}{\hspace*{4.200em}for\ \_\allowbreak{}\ in\ range(\allowbreak{}64)\allowbreak{}:\allowbreak{}\strut}
-\ProjectSourceLine{188}{\hspace*{6.300em}expand\_\allowbreak{}left\ =\allowbreak{}\ self.\allowbreak{}\_\allowbreak{}log\_\allowbreak{}density(\allowbreak{}modes\ -\allowbreak{}\ left\_\allowbreak{}width,\allowbreak{}\ centers,\allowbreak{}\ bandwidth,\allowbreak{}\ y)\allowbreak{}\ >\ peaks\ -\allowbreak{}\ self.\allowbreak{}tail\_\allowbreak{}log\_\allowbreak{}drop\strut}
-\ProjectSourceLine{189}{\hspace*{6.300em}expand\_\allowbreak{}right\ =\allowbreak{}\ self.\allowbreak{}\_\allowbreak{}log\_\allowbreak{}density(\allowbreak{}modes\ +\allowbreak{}\ right\_\allowbreak{}width,\allowbreak{}\ centers,\allowbreak{}\ bandwidth,\allowbreak{}\ y)\allowbreak{}\ >\ peaks\ -\allowbreak{}\ self.\allowbreak{}tail\_\allowbreak{}log\_\allowbreak{}drop\strut}
+\ProjectSourceLine{188}{\hspace*{6.300em}expand\_\allowbreak{}left\ =\allowbreak{}\ self.\allowbreak{}\_\allowbreak{}log\_\allowbreak{}density(\allowbreak{}modes\ -\ left\_\allowbreak{}width,\allowbreak{}\ centers,\allowbreak{}\ bandwidth,\allowbreak{}\ y)\allowbreak{}\ >\ peaks\ -\ self.\allowbreak{}tail\_\allowbreak{}log\_\allowbreak{}drop\strut}
+\ProjectSourceLine{189}{\hspace*{6.300em}expand\_\allowbreak{}right\ =\allowbreak{}\ self.\allowbreak{}\_\allowbreak{}log\_\allowbreak{}density(\allowbreak{}modes\ +\ right\_\allowbreak{}width,\allowbreak{}\ centers,\allowbreak{}\ bandwidth,\allowbreak{}\ y)\allowbreak{}\ >\ peaks\ -\ self.\allowbreak{}tail\_\allowbreak{}log\_\allowbreak{}drop\strut}
 \ProjectSourceLine{190}{\hspace*{6.300em}if\ not\ np.\allowbreak{}any(\allowbreak{}expand\_\allowbreak{}left\ |\ expand\_\allowbreak{}right)\allowbreak{}:\allowbreak{}\strut}
 \ProjectSourceLine{191}{\hspace*{8.400em}break\strut}
 \ProjectSourceLine{192}{\hspace*{6.300em}left\_\allowbreak{}width\ *=\allowbreak{}\ np.\allowbreak{}where(\allowbreak{}expand\_\allowbreak{}left,\allowbreak{}\ 2,\allowbreak{}\ 1)\allowbreak{}\strut}
@@ -443,156 +443,186 @@ experiments. Line numbers and visual wrapping are added for reading.
 \ProjectSourceLine{194}{\hspace*{4.200em}else:\allowbreak{}\strut}
 \ProjectSourceLine{195}{\hspace*{6.300em}raise\ ValueError(\allowbreak{}"could\ not\ bracket\ the\ regularized\ posterior\ tails")\allowbreak{}\strut}
 \ProjectSourceLine{196}{\hspace*{4.200em}widths\ =\allowbreak{}\ np.\allowbreak{}where(\allowbreak{}self.\allowbreak{}\_\allowbreak{}fractions\ <\ 0,\allowbreak{}\ left\_\allowbreak{}width[\allowbreak{}:\allowbreak{},\allowbreak{}\ None]\allowbreak{},\allowbreak{}\ right\_\allowbreak{}width[\allowbreak{}:\allowbreak{},\allowbreak{}\ None]\allowbreak{})\allowbreak{}\strut}
-\ProjectSourceLine{197}{\hspace*{4.200em}knots\ =\allowbreak{}\ modes[\allowbreak{}:\allowbreak{},\allowbreak{}\ None]\allowbreak{}\ +\allowbreak{}\ widths\ *\ self.\allowbreak{}\_\allowbreak{}fractions\strut}
-\ProjectSourceLine{198}{\hspace*{4.200em}log\_\allowbreak{}density\ =\allowbreak{}\ self.\allowbreak{}\_\allowbreak{}log\_\allowbreak{}density(\allowbreak{}knots,\allowbreak{}\ centers[\allowbreak{}:\allowbreak{},\allowbreak{}\ None]\allowbreak{},\allowbreak{}\ bandwidth,\allowbreak{}\ y)\allowbreak{}\ +\allowbreak{}\ np.\allowbreak{}log(\allowbreak{}counts[\allowbreak{}:\allowbreak{},\allowbreak{}\ None]\allowbreak{})\allowbreak{}\strut}
+\ProjectSourceLine{197}{\hspace*{4.200em}knots\ =\allowbreak{}\ modes[\allowbreak{}:\allowbreak{},\allowbreak{}\ None]\allowbreak{}\ +\ widths\ *\ self.\allowbreak{}\_\allowbreak{}fractions\strut}
+\ProjectSourceLine{198}{\hspace*{4.200em}log\_\allowbreak{}density\ =\allowbreak{}\ self.\allowbreak{}\_\allowbreak{}log\_\allowbreak{}density(\allowbreak{}knots,\allowbreak{}\ centers[\allowbreak{}:\allowbreak{},\allowbreak{}\ None]\allowbreak{},\allowbreak{}\ bandwidth,\allowbreak{}\ y)\allowbreak{}\ +\ np.\allowbreak{}log(\allowbreak{}counts[\allowbreak{}:\allowbreak{},\allowbreak{}\ None]\allowbreak{})\allowbreak{}\strut}
 \ProjectSourceLine{199}{\hspace*{4.200em}maximum\ =\allowbreak{}\ np.\allowbreak{}max(\allowbreak{}log\_\allowbreak{}density)\allowbreak{}\strut}
 \ProjectSourceLine{200}{\hspace*{4.200em}if\ not\ np.\allowbreak{}isfinite(\allowbreak{}maximum)\allowbreak{}\ or\ np.\allowbreak{}any(\allowbreak{}np.\allowbreak{}diff(\allowbreak{}knots,\allowbreak{}\ axis=\allowbreak{}1)\allowbreak{}\ <=\allowbreak{}\ 0)\allowbreak{}:\allowbreak{}\strut}
 \ProjectSourceLine{201}{\hspace*{6.300em}raise\ ValueError(\allowbreak{}"kernel\ grid\ exceeds\ the\ supported\ numerical\ range")\allowbreak{}\strut}
-\ProjectSourceLine{202}{\hspace*{4.200em}density\ =\allowbreak{}\ np.\allowbreak{}exp(\allowbreak{}log\_\allowbreak{}density\ -\allowbreak{}\ maximum)\allowbreak{}\strut}
-\ProjectSourceLine{203}{\hspace*{4.200em}cell\_\allowbreak{}density\ =\allowbreak{}\ (\allowbreak{}density[\allowbreak{}:\allowbreak{},\allowbreak{}\ :\allowbreak{}-\allowbreak{}1]\allowbreak{}\ +\allowbreak{}\ density[\allowbreak{}:\allowbreak{},\allowbreak{}\ 1:\allowbreak{}]\allowbreak{})\allowbreak{}\ /\allowbreak{}\ 2\strut}
-\ProjectSourceLine{204}{\hspace*{4.200em}changes\ =\allowbreak{}\ np.\allowbreak{}diff(\allowbreak{}np.\allowbreak{}pad(\allowbreak{}cell\_\allowbreak{}density,\allowbreak{}\ (\allowbreak{}(\allowbreak{}0,\allowbreak{}\ 0)\allowbreak{},\allowbreak{}\ (\allowbreak{}1,\allowbreak{}\ 1)\allowbreak{})\allowbreak{})\allowbreak{},\allowbreak{}\ axis=\allowbreak{}1)\allowbreak{}\strut}
-\ProjectSourceLine{205}{\hspace*{4.200em}order\ =\allowbreak{}\ np.\allowbreak{}argsort(\allowbreak{}knots.\allowbreak{}ravel(\allowbreak{})\allowbreak{})\allowbreak{}\strut}
-\ProjectSourceLine{206}{\hspace*{4.200em}x,\allowbreak{}\ starts\ =\allowbreak{}\ np.\allowbreak{}unique(\allowbreak{}knots.\allowbreak{}ravel(\allowbreak{})\allowbreak{}[\allowbreak{}order]\allowbreak{},\allowbreak{}\ return\_\allowbreak{}index=\allowbreak{}True)\allowbreak{}\strut}
-\ProjectSourceLine{207}{\hspace*{4.200em}changes\ =\allowbreak{}\ np.\allowbreak{}add.\allowbreak{}reduceat(\allowbreak{}changes.\allowbreak{}ravel(\allowbreak{})\allowbreak{}[\allowbreak{}order]\allowbreak{},\allowbreak{}\ starts)\allowbreak{}\strut}
-\ProjectSourceLine{208}{\hspace*{4.200em}levels\ =\allowbreak{}\ np.\allowbreak{}maximum(\allowbreak{}np.\allowbreak{}cumsum(\allowbreak{}changes,\allowbreak{}\ dtype=\allowbreak{}np.\allowbreak{}longdouble)\allowbreak{}[\allowbreak{}:\allowbreak{}-\allowbreak{}1]\allowbreak{},\allowbreak{}\ 0)\allowbreak{}\strut}
-\ProjectSourceLine{209}{\hspace*{4.200em}mass\ =\allowbreak{}\ levels\ *\ np.\allowbreak{}diff(\allowbreak{}x)\allowbreak{}\strut}
-\ProjectSourceLine{210}{\hspace*{4.200em}cumulative\ =\allowbreak{}\ np.\allowbreak{}concatenate(\allowbreak{}(\allowbreak{}[\allowbreak{}0]\allowbreak{},\allowbreak{}\ np.\allowbreak{}cumsum(\allowbreak{}mass,\allowbreak{}\ dtype=\allowbreak{}np.\allowbreak{}longdouble)\allowbreak{})\allowbreak{})\allowbreak{}\strut}
-\ProjectSourceLine{211}{\hspace*{4.200em}if\ not\ np.\allowbreak{}isfinite(\allowbreak{}cumulative[\allowbreak{}-\allowbreak{}1]\allowbreak{})\allowbreak{}\ or\ cumulative[\allowbreak{}-\allowbreak{}1]\allowbreak{}\ <=\allowbreak{}\ 0:\allowbreak{}\strut}
-\ProjectSourceLine{212}{\hspace*{6.300em}raise\ ValueError(\allowbreak{}"regularized\ posterior\ has\ no\ numerically\ resolved\ mass")\allowbreak{}\strut}
-\ProjectSourceLine{213}{\hspace*{4.200em}cumulative\ =\allowbreak{}\ np.\allowbreak{}asarray(\allowbreak{}cumulative\ /\allowbreak{}\ cumulative[\allowbreak{}-\allowbreak{}1]\allowbreak{},\allowbreak{}\ dtype=\allowbreak{}float)\allowbreak{}\strut}
-\ProjectSourceLine{214}{\hspace*{4.200em}cumulative[\allowbreak{}-\allowbreak{}1]\allowbreak{}\ =\allowbreak{}\ 1.\allowbreak{}0\strut}
-\ProjectSourceLine{215}{\hspace*{4.200em}return\ x,\allowbreak{}\ cumulative\strut}
-\ProjectSourceLine{216}{\strut}
-\ProjectSourceLine{217}{\hspace*{2.100em}def\ \_\allowbreak{}update(\allowbreak{}self,\allowbreak{}\ data)\allowbreak{}:\allowbreak{}\strut}
-\ProjectSourceLine{218}{\hspace*{4.200em}h\ =\allowbreak{}\ data[\allowbreak{}:\allowbreak{}-\allowbreak{}1]\allowbreak{}\strut}
-\ProjectSourceLine{219}{\hspace*{4.200em}y\ =\allowbreak{}\ 2\ *\ np.\allowbreak{}log(\allowbreak{}max(\allowbreak{}abs(\allowbreak{}data[\allowbreak{}-\allowbreak{}1]\allowbreak{}\ -\allowbreak{}\ self.\allowbreak{}mu\_\allowbreak{}r)\allowbreak{},\allowbreak{}\ np.\allowbreak{}sqrt(\allowbreak{}self.\allowbreak{}epsilon)\allowbreak{})\allowbreak{})\allowbreak{}\strut}
-\ProjectSourceLine{220}{\hspace*{4.200em}x,\allowbreak{}\ cumulative\ =\allowbreak{}\ self.\allowbreak{}\_\allowbreak{}posterior\_\allowbreak{}cdf(\allowbreak{}h,\allowbreak{}\ y)\allowbreak{}\strut}
-\ProjectSourceLine{221}{\hspace*{4.200em}Z\ =\allowbreak{}\ self.\allowbreak{}rng.\allowbreak{}standard\_\allowbreak{}normal(\allowbreak{}h.\allowbreak{}size)\allowbreak{}\strut}
-\ProjectSourceLine{222}{\hspace*{4.200em}v\ =\allowbreak{}\ np.\allowbreak{}clip(\allowbreak{}erf(\allowbreak{}np.\allowbreak{}abs(\allowbreak{}Z)\allowbreak{}\ /\allowbreak{}\ np.\allowbreak{}sqrt(\allowbreak{}2)\allowbreak{})\allowbreak{},\allowbreak{}\ np.\allowbreak{}nextafter(\allowbreak{}0.\allowbreak{}0,\allowbreak{}\ 1.\allowbreak{}0)\allowbreak{},\allowbreak{}\ np.\allowbreak{}nextafter(\allowbreak{}1.\allowbreak{}0,\allowbreak{}\ 0.\allowbreak{}0)\allowbreak{})\allowbreak{}\strut}
-\ProjectSourceLine{223}{\hspace*{4.200em}probability\ =\allowbreak{}\ np.\allowbreak{}clip(\allowbreak{}1\ -\allowbreak{}\ v,\allowbreak{}\ np.\allowbreak{}nextafter(\allowbreak{}0.\allowbreak{}0,\allowbreak{}\ 1.\allowbreak{}0)\allowbreak{},\allowbreak{}\ np.\allowbreak{}nextafter(\allowbreak{}1.\allowbreak{}0,\allowbreak{}\ 0.\allowbreak{}0)\allowbreak{})\allowbreak{}\strut}
-\ProjectSourceLine{224}{\hspace*{4.200em}right\ =\allowbreak{}\ np.\allowbreak{}clip(\allowbreak{}np.\allowbreak{}searchsorted(\allowbreak{}cumulative,\allowbreak{}\ probability,\allowbreak{}\ side=\allowbreak{}"left")\allowbreak{},\allowbreak{}\ 1,\allowbreak{}\ x.\allowbreak{}size\ -\allowbreak{}\ 1)\allowbreak{}\strut}
-\ProjectSourceLine{225}{\hspace*{4.200em}left\ =\allowbreak{}\ right\ -\allowbreak{}\ 1\strut}
-\ProjectSourceLine{226}{\hspace*{4.200em}fraction\ =\allowbreak{}\ (\allowbreak{}probability\ -\allowbreak{}\ cumulative[\allowbreak{}left]\allowbreak{})\allowbreak{}\ /\allowbreak{}\ (\allowbreak{}cumulative[\allowbreak{}right]\allowbreak{}\ -\allowbreak{}\ cumulative[\allowbreak{}left]\allowbreak{})\allowbreak{}\strut}
-\ProjectSourceLine{227}{\hspace*{4.200em}return\ x[\allowbreak{}left]\allowbreak{}\ +\allowbreak{}\ fraction\ *\ (\allowbreak{}x[\allowbreak{}right]\allowbreak{}\ -\allowbreak{}\ x[\allowbreak{}left]\allowbreak{})\allowbreak{}\strut}
-\ProjectSourceLine{228}{\strut}
-\ProjectSourceLine{229}{\strut}
-\ProjectSourceLine{230}{optimal\_\allowbreak{}affine\_\allowbreak{}update\ =\allowbreak{}\ OptimalAffineUpdate(\allowbreak{})\allowbreak{}\strut}
-\ProjectSourceLine{231}{resampling\_\allowbreak{}update\ =\allowbreak{}\ ResamplingUpdate(\allowbreak{})\allowbreak{}\strut}
-\ProjectSourceLine{232}{generalized\_\allowbreak{}inverse\_\allowbreak{}update\ =\allowbreak{}\ GeneralizedInverseUpdate(\allowbreak{})\allowbreak{}\strut}
+\ProjectSourceLine{202}{\hspace*{4.200em}density\ =\allowbreak{}\ np.\allowbreak{}exp(\allowbreak{}log\_\allowbreak{}density\ -\ maximum)\allowbreak{}\strut}
+\ProjectSourceLine{203}{\hspace*{4.200em}widths\ =\allowbreak{}\ np.\allowbreak{}diff(\allowbreak{}knots,\allowbreak{}\ axis=\allowbreak{}1)\allowbreak{}\strut}
+\ProjectSourceLine{204}{\hspace*{4.200em}middle\ =\allowbreak{}\ knots[\allowbreak{}:\allowbreak{},\allowbreak{}\ :\allowbreak{}-1]\allowbreak{}\ +\ widths\ /\ 2\strut}
+\ProjectSourceLine{205}{\hspace*{4.200em}log\_\allowbreak{}middle\ =\allowbreak{}\ self.\allowbreak{}\_\allowbreak{}log\_\allowbreak{}density(\allowbreak{}middle,\allowbreak{}\ centers[\allowbreak{}:\allowbreak{},\allowbreak{}\ None]\allowbreak{},\allowbreak{}\ bandwidth,\allowbreak{}\ y)\allowbreak{}\ +\ np.\allowbreak{}log(\allowbreak{}counts[\allowbreak{}:\allowbreak{},\allowbreak{}\ None]\allowbreak{})\allowbreak{}\strut}
+\ProjectSourceLine{206}{\hspace*{4.200em}middle\_\allowbreak{}density\ =\allowbreak{}\ np.\allowbreak{}exp(\allowbreak{}log\_\allowbreak{}middle\ -\ maximum)\allowbreak{}\strut}
+\ProjectSourceLine{207}{\hspace*{4.200em}average\ =\allowbreak{}\ (\allowbreak{}density[\allowbreak{}:\allowbreak{},\allowbreak{}\ :\allowbreak{}-1]\allowbreak{}\ +\ 4\ *\ middle\_\allowbreak{}density\ +\ density[\allowbreak{}:\allowbreak{},\allowbreak{}\ 1:\allowbreak{}]\allowbreak{})\allowbreak{}\ /\ 6\strut}
+\ProjectSourceLine{208}{\hspace*{4.200em}trapezoid\ =\allowbreak{}\ (\allowbreak{}density[\allowbreak{}:\allowbreak{},\allowbreak{}\ :\allowbreak{}-1]\allowbreak{}\ +\ density[\allowbreak{}:\allowbreak{},\allowbreak{}\ 1:\allowbreak{}]\allowbreak{})\allowbreak{}\ /\ 2\strut}
+\ProjectSourceLine{209}{\hspace*{4.200em}correction\ =\allowbreak{}\ np.\allowbreak{}divide(\allowbreak{}average,\allowbreak{}\ trapezoid,\allowbreak{}\ out=\allowbreak{}np.\allowbreak{}zeros\_\allowbreak{}like(\allowbreak{}average)\allowbreak{},\allowbreak{}\ where=\allowbreak{}trapezoid\ >\ 0)\allowbreak{}\strut}
+\ProjectSourceLine{210}{\hspace*{4.200em}left\ =\allowbreak{}\ density[\allowbreak{}:\allowbreak{},\allowbreak{}\ :\allowbreak{}-1]\allowbreak{}\ *\ correction\strut}
+\ProjectSourceLine{211}{\hspace*{4.200em}right\ =\allowbreak{}\ density[\allowbreak{}:\allowbreak{},\allowbreak{}\ 1:\allowbreak{}]\allowbreak{}\ *\ correction\strut}
+\ProjectSourceLine{212}{\hspace*{4.200em}slopes\ =\allowbreak{}\ (\allowbreak{}right\ -\ left)\allowbreak{}\ /\ widths\strut}
+\ProjectSourceLine{213}{\hspace*{4.200em}jumps\ =\allowbreak{}\ np.\allowbreak{}pad(\allowbreak{}left,\allowbreak{}\ (\allowbreak{}(\allowbreak{}0,\allowbreak{}\ 0)\allowbreak{},\allowbreak{}\ (\allowbreak{}0,\allowbreak{}\ 1)\allowbreak{})\allowbreak{})\allowbreak{}\ -\ np.\allowbreak{}pad(\allowbreak{}right,\allowbreak{}\ (\allowbreak{}(\allowbreak{}0,\allowbreak{}\ 0)\allowbreak{},\allowbreak{}\ (\allowbreak{}1,\allowbreak{}\ 0)\allowbreak{})\allowbreak{})\allowbreak{}\strut}
+\ProjectSourceLine{214}{\hspace*{4.200em}slope\_\allowbreak{}jumps\ =\allowbreak{}\ np.\allowbreak{}diff(\allowbreak{}np.\allowbreak{}pad(\allowbreak{}slopes,\allowbreak{}\ (\allowbreak{}(\allowbreak{}0,\allowbreak{}\ 0)\allowbreak{},\allowbreak{}\ (\allowbreak{}1,\allowbreak{}\ 1)\allowbreak{})\allowbreak{})\allowbreak{},\allowbreak{}\ axis=\allowbreak{}1)\allowbreak{}\strut}
+\ProjectSourceLine{215}{\hspace*{4.200em}order\ =\allowbreak{}\ np.\allowbreak{}argsort(\allowbreak{}knots.\allowbreak{}ravel(\allowbreak{})\allowbreak{})\allowbreak{}\strut}
+\ProjectSourceLine{216}{\hspace*{4.200em}x,\allowbreak{}\ starts\ =\allowbreak{}\ np.\allowbreak{}unique(\allowbreak{}knots.\allowbreak{}ravel(\allowbreak{})\allowbreak{}[\allowbreak{}order]\allowbreak{},\allowbreak{}\ return\_\allowbreak{}index=\allowbreak{}True)\allowbreak{}\strut}
+\ProjectSourceLine{217}{\hspace*{4.200em}jumps\ =\allowbreak{}\ np.\allowbreak{}add.\allowbreak{}reduceat(\allowbreak{}jumps.\allowbreak{}ravel(\allowbreak{})\allowbreak{}[\allowbreak{}order]\allowbreak{}.\allowbreak{}astype(\allowbreak{}np.\allowbreak{}longdouble)\allowbreak{},\allowbreak{}\ starts)\allowbreak{}\strut}
+\ProjectSourceLine{218}{\hspace*{4.200em}slope\_\allowbreak{}jumps\ =\allowbreak{}\ np.\allowbreak{}add.\allowbreak{}reduceat(\allowbreak{}slope\_\allowbreak{}jumps.\allowbreak{}ravel(\allowbreak{})\allowbreak{}[\allowbreak{}order]\allowbreak{}.\allowbreak{}astype(\allowbreak{}np.\allowbreak{}longdouble)\allowbreak{},\allowbreak{}\ starts)\allowbreak{}\strut}
+\ProjectSourceLine{219}{\hspace*{4.200em}centered\ =\allowbreak{}\ x.\allowbreak{}astype(\allowbreak{}np.\allowbreak{}longdouble)\allowbreak{}\ -\ np.\allowbreak{}median(\allowbreak{}x)\allowbreak{}\strut}
+\ProjectSourceLine{220}{\hspace*{4.200em}slope\ =\allowbreak{}\ np.\allowbreak{}cumsum(\allowbreak{}slope\_\allowbreak{}jumps,\allowbreak{}\ dtype=\allowbreak{}np.\allowbreak{}longdouble)\allowbreak{}[\allowbreak{}:\allowbreak{}-1]\allowbreak{}\strut}
+\ProjectSourceLine{221}{\hspace*{4.200em}levels\ =\allowbreak{}\ (\allowbreak{}np.\allowbreak{}cumsum(\allowbreak{}jumps,\allowbreak{}\ dtype=\allowbreak{}np.\allowbreak{}longdouble)\allowbreak{}\strut}
+\ProjectSourceLine{222}{\hspace*{9.450em}+\ centered\ *\ np.\allowbreak{}cumsum(\allowbreak{}slope\_\allowbreak{}jumps,\allowbreak{}\ dtype=\allowbreak{}np.\allowbreak{}longdouble)\allowbreak{}\strut}
+\ProjectSourceLine{223}{\hspace*{9.450em}-\ np.\allowbreak{}cumsum(\allowbreak{}centered\ *\ slope\_\allowbreak{}jumps,\allowbreak{}\ dtype=\allowbreak{}np.\allowbreak{}longdouble)\allowbreak{})\allowbreak{}[\allowbreak{}:\allowbreak{}-1]\allowbreak{}\strut}
+\ProjectSourceLine{224}{\hspace*{4.200em}cell\_\allowbreak{}left\ =\allowbreak{}\ np.\allowbreak{}maximum(\allowbreak{}levels,\allowbreak{}\ 0)\allowbreak{}\strut}
+\ProjectSourceLine{225}{\hspace*{4.200em}cell\_\allowbreak{}right\ =\allowbreak{}\ np.\allowbreak{}maximum(\allowbreak{}levels\ +\ slope\ *\ np.\allowbreak{}diff(\allowbreak{}x)\allowbreak{},\allowbreak{}\ 0)\allowbreak{}\strut}
+\ProjectSourceLine{226}{\hspace*{4.200em}mass\ =\allowbreak{}\ (\allowbreak{}cell\_\allowbreak{}left\ +\ cell\_\allowbreak{}right)\allowbreak{}\ *\ np.\allowbreak{}diff(\allowbreak{}x)\allowbreak{}\ /\ 2\strut}
+\ProjectSourceLine{227}{\hspace*{4.200em}cumulative\ =\allowbreak{}\ np.\allowbreak{}concatenate(\allowbreak{}(\allowbreak{}[\allowbreak{}0]\allowbreak{},\allowbreak{}\ np.\allowbreak{}cumsum(\allowbreak{}mass,\allowbreak{}\ dtype=\allowbreak{}np.\allowbreak{}longdouble)\allowbreak{})\allowbreak{})\allowbreak{}\strut}
+\ProjectSourceLine{228}{\hspace*{4.200em}if\ not\ np.\allowbreak{}isfinite(\allowbreak{}cumulative[\allowbreak{}-1]\allowbreak{})\allowbreak{}\ or\ cumulative[\allowbreak{}-1]\allowbreak{}\ <=\allowbreak{}\ 0:\allowbreak{}\strut}
+\ProjectSourceLine{229}{\hspace*{6.300em}raise\ ValueError(\allowbreak{}"regularized\ posterior\ has\ no\ numerically\ resolved\ mass")\allowbreak{}\strut}
+\ProjectSourceLine{230}{\hspace*{4.200em}cumulative\ =\allowbreak{}\ np.\allowbreak{}asarray(\allowbreak{}cumulative\ /\ cumulative[\allowbreak{}-1]\allowbreak{},\allowbreak{}\ dtype=\allowbreak{}float)\allowbreak{}\strut}
+\ProjectSourceLine{231}{\hspace*{4.200em}cumulative[\allowbreak{}-1]\allowbreak{}\ =\allowbreak{}\ 1.\allowbreak{}0\strut}
+\ProjectSourceLine{232}{\hspace*{4.200em}return\ x,\allowbreak{}\ cumulative,\allowbreak{}\ cell\_\allowbreak{}left,\allowbreak{}\ cell\_\allowbreak{}right\strut}
 \ProjectSourceLine{233}{\strut}
-\ProjectSourceLine{234}{\strut}
-\ProjectSourceLine{235}{def\ filter\_\allowbreak{}ensemble(\allowbreak{}parameter,\allowbreak{}\ R,\allowbreak{}\ M=\allowbreak{}256,\allowbreak{}\ update\_\allowbreak{}fn=\allowbreak{}None,\allowbreak{}\ *,\allowbreak{}\ seed=\allowbreak{}None,\allowbreak{}\ forecast\_\allowbreak{}start=\allowbreak{}0,\allowbreak{}\ cache\_\allowbreak{}dir=\allowbreak{}None)\allowbreak{}:\allowbreak{}\strut}
-\ProjectSourceLine{236}{\hspace*{2.100em}parameter\ =\allowbreak{}\ np.\allowbreak{}asarray(\allowbreak{}parameter,\allowbreak{}\ dtype=\allowbreak{}float)\allowbreak{}\strut}
-\ProjectSourceLine{237}{\hspace*{2.100em}R\ =\allowbreak{}\ np.\allowbreak{}asarray(\allowbreak{}R,\allowbreak{}\ dtype=\allowbreak{}float)\allowbreak{}\strut}
-\ProjectSourceLine{238}{\hspace*{2.100em}if\ parameter.\allowbreak{}shape\ !=\allowbreak{}\ (\allowbreak{}4,\allowbreak{})\allowbreak{}\ or\ not\ np.\allowbreak{}isfinite(\allowbreak{}parameter)\allowbreak{}.\allowbreak{}all(\allowbreak{})\allowbreak{}:\allowbreak{}\strut}
-\ProjectSourceLine{239}{\hspace*{4.200em}raise\ ValueError(\allowbreak{}"parameter\ must\ be\ a\ finite\ array\ [\allowbreak{}mu\_\allowbreak{}r,\allowbreak{}\ mu\_\allowbreak{}h,\allowbreak{}\ phi,\allowbreak{}\ q]\allowbreak{}")\allowbreak{}\strut}
-\ProjectSourceLine{240}{\hspace*{2.100em}mu\_\allowbreak{}r,\allowbreak{}\ mu\_\allowbreak{}h,\allowbreak{}\ phi,\allowbreak{}\ q\ =\allowbreak{}\ parameter\strut}
-\ProjectSourceLine{241}{\hspace*{2.100em}if\ abs(\allowbreak{}phi)\allowbreak{}\ >=\allowbreak{}\ 1\ or\ q\ <=\allowbreak{}\ 0:\allowbreak{}\strut}
-\ProjectSourceLine{242}{\hspace*{4.200em}raise\ ValueError(\allowbreak{}"require\ abs(\allowbreak{}phi)\allowbreak{}\ <\ 1\ and\ q\ >\ 0")\allowbreak{}\strut}
-\ProjectSourceLine{243}{\hspace*{2.100em}if\ R.\allowbreak{}ndim\ !=\allowbreak{}\ 1\ or\ R.\allowbreak{}size\ =\allowbreak{}=\allowbreak{}\ 0\ or\ not\ np.\allowbreak{}isfinite(\allowbreak{}R)\allowbreak{}.\allowbreak{}all(\allowbreak{})\allowbreak{}:\allowbreak{}\strut}
-\ProjectSourceLine{244}{\hspace*{4.200em}raise\ ValueError(\allowbreak{}"R\ must\ be\ a\ finite\ nonempty\ one-\allowbreak{}dimensional\ observation\ array")\allowbreak{}\strut}
-\ProjectSourceLine{245}{\hspace*{2.100em}if\ not\ isinstance(\allowbreak{}M,\allowbreak{}\ (\allowbreak{}int,\allowbreak{}\ np.\allowbreak{}integer)\allowbreak{})\allowbreak{}\ or\ isinstance(\allowbreak{}M,\allowbreak{}\ (\allowbreak{}bool,\allowbreak{}\ np.\allowbreak{}bool\_\allowbreak{})\allowbreak{})\allowbreak{}\ or\ M\ <\ 1:\allowbreak{}\strut}
-\ProjectSourceLine{246}{\hspace*{4.200em}raise\ ValueError(\allowbreak{}"M\ must\ be\ a\ positive\ integer")\allowbreak{}\strut}
-\ProjectSourceLine{247}{\hspace*{2.100em}if\ (\allowbreak{}not\ isinstance(\allowbreak{}forecast\_\allowbreak{}start,\allowbreak{}\ (\allowbreak{}int,\allowbreak{}\ np.\allowbreak{}integer)\allowbreak{})\allowbreak{}\ or\ isinstance(\allowbreak{}forecast\_\allowbreak{}start,\allowbreak{}\ (\allowbreak{}bool,\allowbreak{}\ np.\allowbreak{}bool\_\allowbreak{})\allowbreak{})\allowbreak{}\strut}
-\ProjectSourceLine{248}{\hspace*{6.300em}or\ not\ 0\ <=\allowbreak{}\ forecast\_\allowbreak{}start\ <\ R.\allowbreak{}size)\allowbreak{}:\allowbreak{}\strut}
-\ProjectSourceLine{249}{\hspace*{4.200em}raise\ ValueError(\allowbreak{}"forecast\_\allowbreak{}start\ must\ be\ a\ valid\ observation\ index")\allowbreak{}\strut}
-\ProjectSourceLine{250}{\hspace*{2.100em}if\ update\_\allowbreak{}fn\ is\ None:\allowbreak{}\strut}
-\ProjectSourceLine{251}{\hspace*{4.200em}update\_\allowbreak{}fn\ =\allowbreak{}\ OptimalAffineUpdate(\allowbreak{}mu\_\allowbreak{}r=\allowbreak{}mu\_\allowbreak{}r)\allowbreak{}\strut}
-\ProjectSourceLine{252}{\hspace*{2.100em}if\ not\ callable(\allowbreak{}update\_\allowbreak{}fn)\allowbreak{}:\allowbreak{}\strut}
-\ProjectSourceLine{253}{\hspace*{4.200em}raise\ TypeError(\allowbreak{}"update\_\allowbreak{}fn\ must\ be\ a\ callable\ update\ object\ or\ function")\allowbreak{}\strut}
-\ProjectSourceLine{254}{\hspace*{2.100em}if\ seed\ is\ not\ None\ and\ (\allowbreak{}not\ isinstance(\allowbreak{}seed,\allowbreak{}\ (\allowbreak{}int,\allowbreak{}\ np.\allowbreak{}integer)\allowbreak{})\allowbreak{}\strut}
-\ProjectSourceLine{255}{\hspace*{15.225em}or\ isinstance(\allowbreak{}seed,\allowbreak{}\ (\allowbreak{}bool,\allowbreak{}\ np.\allowbreak{}bool\_\allowbreak{})\allowbreak{})\allowbreak{}\ or\ seed\ <\ 0)\allowbreak{}:\allowbreak{}\strut}
-\ProjectSourceLine{256}{\hspace*{4.200em}raise\ ValueError(\allowbreak{}"seed\ must\ be\ None\ or\ a\ nonnegative\ integer")\allowbreak{}\strut}
-\ProjectSourceLine{257}{\hspace*{2.100em}origins\ =\allowbreak{}\ np.\allowbreak{}arange(\allowbreak{}forecast\_\allowbreak{}start,\allowbreak{}\ R.\allowbreak{}size)\allowbreak{}\strut}
-\ProjectSourceLine{258}{\hspace*{2.100em}cache\_\allowbreak{}path\ =\allowbreak{}\ None\strut}
-\ProjectSourceLine{259}{\hspace*{2.100em}builtins\ =\allowbreak{}\ (\allowbreak{}OptimalAffineUpdate,\allowbreak{}\ ResamplingUpdate,\allowbreak{}\ RegularizedKernelUpdate)\allowbreak{}\strut}
-\ProjectSourceLine{260}{\hspace*{2.100em}if\ cache\_\allowbreak{}dir\ is\ not\ None\ and\ seed\ is\ not\ None\ and\ type(\allowbreak{}update\_\allowbreak{}fn)\allowbreak{}\ in\ builtins:\allowbreak{}\strut}
-\ProjectSourceLine{261}{\hspace*{4.200em}settings\ =\allowbreak{}\ \{\allowbreak{}name:\allowbreak{}\ getattr(\allowbreak{}update\_\allowbreak{}fn,\allowbreak{}\ name)\allowbreak{}\ for\ name\ in\strut}
-\ProjectSourceLine{262}{\hspace*{10.500em}(\allowbreak{}"mu\_\allowbreak{}r",\allowbreak{}\ "q",\allowbreak{}\ "observation",\allowbreak{}\ "epsilon",\allowbreak{}\ "seed",\allowbreak{}\ "bandwidth",\allowbreak{}\ "grid\_\allowbreak{}size",\allowbreak{}\ "tail\_\allowbreak{}log\_\allowbreak{}drop")\allowbreak{}\strut}
-\ProjectSourceLine{263}{\hspace*{10.500em}if\ hasattr(\allowbreak{}update\_\allowbreak{}fn,\allowbreak{}\ name)\allowbreak{}\}\allowbreak{}\strut}
-\ProjectSourceLine{264}{\hspace*{4.200em}settings\ =\allowbreak{}\ \{\allowbreak{}key:\allowbreak{}\ value.\allowbreak{}item(\allowbreak{})\allowbreak{}\ if\ isinstance(\allowbreak{}value,\allowbreak{}\ np.\allowbreak{}generic)\allowbreak{}\ else\ value\ for\ key,\allowbreak{}\ value\ in\ settings.\allowbreak{}items(\allowbreak{})\allowbreak{}\}\allowbreak{}\strut}
-\ProjectSourceLine{265}{\hspace*{4.200em}metadata\ =\allowbreak{}\ \{\allowbreak{}"version":\allowbreak{}\ 1,\allowbreak{}\ "parameter":\allowbreak{}\ parameter.\allowbreak{}tolist(\allowbreak{})\allowbreak{},\allowbreak{}\ "M":\allowbreak{}\ int(\allowbreak{}M)\allowbreak{},\allowbreak{}\ "seed":\allowbreak{}\ int(\allowbreak{}seed)\allowbreak{},\allowbreak{}\strut}
-\ProjectSourceLine{266}{\hspace*{10.500em}"forecast\_\allowbreak{}start":\allowbreak{}\ int(\allowbreak{}forecast\_\allowbreak{}start)\allowbreak{},\allowbreak{}\ "size":\allowbreak{}\ int(\allowbreak{}R.\allowbreak{}size)\allowbreak{},\allowbreak{}\strut}
-\ProjectSourceLine{267}{\hspace*{10.500em}"observations":\allowbreak{}\ hashlib.\allowbreak{}sha256(\allowbreak{}R.\allowbreak{}astype(\allowbreak{}"<f8")\allowbreak{}.\allowbreak{}tobytes(\allowbreak{})\allowbreak{})\allowbreak{}.\allowbreak{}hexdigest(\allowbreak{})\allowbreak{},\allowbreak{}\strut}
-\ProjectSourceLine{268}{\hspace*{10.500em}"update":\allowbreak{}\ type(\allowbreak{}update\_\allowbreak{}fn)\allowbreak{}.\allowbreak{}\_\allowbreak{}\_\allowbreak{}name\_\allowbreak{}\_\allowbreak{},\allowbreak{}\ "settings":\allowbreak{}\ settings,\allowbreak{}\strut}
-\ProjectSourceLine{269}{\hspace*{10.500em}"implementation":\allowbreak{}\ hashlib.\allowbreak{}sha256(\allowbreak{}Path(\allowbreak{}\_\allowbreak{}\_\allowbreak{}file\_\allowbreak{}\_\allowbreak{})\allowbreak{}.\allowbreak{}read\_\allowbreak{}bytes(\allowbreak{})\allowbreak{})\allowbreak{}.\allowbreak{}hexdigest(\allowbreak{})\allowbreak{}\}\allowbreak{}\strut}
-\ProjectSourceLine{270}{\hspace*{4.200em}metadata\ =\allowbreak{}\ json.\allowbreak{}dumps(\allowbreak{}metadata,\allowbreak{}\ sort\_\allowbreak{}keys=\allowbreak{}True,\allowbreak{}\ separators=\allowbreak{}(\allowbreak{}",\allowbreak{}",\allowbreak{}\ ":\allowbreak{}")\allowbreak{})\allowbreak{}\strut}
-\ProjectSourceLine{271}{\hspace*{4.200em}key\ =\allowbreak{}\ hashlib.\allowbreak{}sha256(\allowbreak{}metadata.\allowbreak{}encode(\allowbreak{})\allowbreak{})\allowbreak{}.\allowbreak{}hexdigest(\allowbreak{})\allowbreak{}\strut}
-\ProjectSourceLine{272}{\hspace*{4.200em}cache\_\allowbreak{}path\ =\allowbreak{}\ Path(\allowbreak{}cache\_\allowbreak{}dir)\allowbreak{}\ /\allowbreak{}\ f"\{\allowbreak{}key\}\allowbreak{}.\allowbreak{}npz"\strut}
-\ProjectSourceLine{273}{\hspace*{4.200em}if\ cache\_\allowbreak{}path.\allowbreak{}exists(\allowbreak{})\allowbreak{}:\allowbreak{}\strut}
-\ProjectSourceLine{274}{\hspace*{6.300em}with\ np.\allowbreak{}load(\allowbreak{}cache\_\allowbreak{}path,\allowbreak{}\ allow\_\allowbreak{}pickle=\allowbreak{}False)\allowbreak{}\ as\ cached:\allowbreak{}\strut}
-\ProjectSourceLine{275}{\hspace*{8.400em}states\ =\allowbreak{}\ cached[\allowbreak{}"states"]\allowbreak{}\strut}
-\ProjectSourceLine{276}{\hspace*{8.400em}if\ (\allowbreak{}str(\allowbreak{}cached[\allowbreak{}"metadata"]\allowbreak{}.\allowbreak{}item(\allowbreak{})\allowbreak{})\allowbreak{}\ !=\allowbreak{}\ metadata\ or\ states.\allowbreak{}shape\ !=\allowbreak{}\ (\allowbreak{}origins.\allowbreak{}size,\allowbreak{}\ M)\allowbreak{}\strut}
-\ProjectSourceLine{277}{\hspace*{12.600em}or\ not\ np.\allowbreak{}isfinite(\allowbreak{}states)\allowbreak{}.\allowbreak{}all(\allowbreak{})\allowbreak{})\allowbreak{}:\allowbreak{}\strut}
-\ProjectSourceLine{278}{\hspace*{10.500em}raise\ ValueError(\allowbreak{}"invalid\ filtering\ cache;\allowbreak{}\ remove\ that\ cache\ file\ and\ recompute")\allowbreak{}\strut}
-\ProjectSourceLine{279}{\hspace*{6.300em}return\ \{\allowbreak{}"states":\allowbreak{}\ states,\allowbreak{}\ "origins":\allowbreak{}\ origins,\allowbreak{}\ "cache\_\allowbreak{}hit":\allowbreak{}\ True\}\allowbreak{}\strut}
-\ProjectSourceLine{280}{\hspace*{2.100em}if\ isinstance(\allowbreak{}update\_\allowbreak{}fn,\allowbreak{}\ EnsembleUpdate)\allowbreak{}:\allowbreak{}\strut}
-\ProjectSourceLine{281}{\hspace*{4.200em}update\_\allowbreak{}fn.\allowbreak{}reset(\allowbreak{}seed=\allowbreak{}seed)\allowbreak{}\strut}
-\ProjectSourceLine{282}{\hspace*{2.100em}rng\ =\allowbreak{}\ np.\allowbreak{}random.\allowbreak{}default\_\allowbreak{}rng(\allowbreak{}seed)\allowbreak{}\strut}
-\ProjectSourceLine{283}{\hspace*{2.100em}H\ =\allowbreak{}\ rng.\allowbreak{}normal(\allowbreak{}mu\_\allowbreak{}h,\allowbreak{}\ q\ /\allowbreak{}\ np.\allowbreak{}sqrt(\allowbreak{}1\ -\allowbreak{}\ phi**2)\allowbreak{},\allowbreak{}\ size=\allowbreak{}M)\allowbreak{}\strut}
-\ProjectSourceLine{284}{\hspace*{2.100em}states\ =\allowbreak{}\ np.\allowbreak{}empty(\allowbreak{}(\allowbreak{}origins.\allowbreak{}size,\allowbreak{}\ M)\allowbreak{})\allowbreak{}\strut}
-\ProjectSourceLine{285}{\hspace*{2.100em}for\ t,\allowbreak{}\ observed\_\allowbreak{}return\ in\ enumerate(\allowbreak{}R)\allowbreak{}:\allowbreak{}\strut}
-\ProjectSourceLine{286}{\hspace*{4.200em}H\_\allowbreak{}forecast\ =\allowbreak{}\ mu\_\allowbreak{}h\ +\allowbreak{}\ phi\ *\ (\allowbreak{}H\ -\allowbreak{}\ mu\_\allowbreak{}h)\allowbreak{}\ +\allowbreak{}\ q\ *\ rng.\allowbreak{}normal(\allowbreak{}size=\allowbreak{}M)\allowbreak{}\strut}
-\ProjectSourceLine{287}{\hspace*{4.200em}H\ =\allowbreak{}\ np.\allowbreak{}asarray(\allowbreak{}update\_\allowbreak{}fn(\allowbreak{}np.\allowbreak{}append(\allowbreak{}H\_\allowbreak{}forecast,\allowbreak{}\ observed\_\allowbreak{}return)\allowbreak{})\allowbreak{},\allowbreak{}\ dtype=\allowbreak{}float)\allowbreak{}\strut}
-\ProjectSourceLine{288}{\hspace*{4.200em}if\ H.\allowbreak{}shape\ !=\allowbreak{}\ (\allowbreak{}M,\allowbreak{})\allowbreak{}\ or\ not\ np.\allowbreak{}isfinite(\allowbreak{}H)\allowbreak{}.\allowbreak{}all(\allowbreak{})\allowbreak{}:\allowbreak{}\strut}
-\ProjectSourceLine{289}{\hspace*{6.300em}raise\ ValueError(\allowbreak{}"update\_\allowbreak{}fn\ must\ return\ a\ finite\ array\ of\ shape\ (\allowbreak{}M,\allowbreak{})\allowbreak{}")\allowbreak{}\strut}
-\ProjectSourceLine{290}{\hspace*{4.200em}H\ =\allowbreak{}\ H.\allowbreak{}copy(\allowbreak{})\allowbreak{}\strut}
-\ProjectSourceLine{291}{\hspace*{4.200em}if\ t\ >=\allowbreak{}\ forecast\_\allowbreak{}start:\allowbreak{}\strut}
-\ProjectSourceLine{292}{\hspace*{6.300em}states[\allowbreak{}t-\allowbreak{}forecast\_\allowbreak{}start]\allowbreak{}\ =\allowbreak{}\ H\strut}
-\ProjectSourceLine{293}{\hspace*{2.100em}if\ cache\_\allowbreak{}path\ is\ not\ None:\allowbreak{}\strut}
-\ProjectSourceLine{294}{\hspace*{4.200em}cache\_\allowbreak{}path.\allowbreak{}parent.\allowbreak{}mkdir(\allowbreak{}parents=\allowbreak{}True,\allowbreak{}\ exist\_\allowbreak{}ok=\allowbreak{}True)\allowbreak{}\strut}
-\ProjectSourceLine{295}{\hspace*{4.200em}temporary\ =\allowbreak{}\ None\strut}
-\ProjectSourceLine{296}{\hspace*{4.200em}try:\allowbreak{}\strut}
-\ProjectSourceLine{297}{\hspace*{6.300em}with\ tempfile.\allowbreak{}NamedTemporaryFile(\allowbreak{}dir=\allowbreak{}cache\_\allowbreak{}path.\allowbreak{}parent,\allowbreak{}\ suffix=\allowbreak{}".\allowbreak{}npz",\allowbreak{}\ delete=\allowbreak{}False)\allowbreak{}\ as\ stream:\allowbreak{}\strut}
-\ProjectSourceLine{298}{\hspace*{8.400em}temporary\ =\allowbreak{}\ Path(\allowbreak{}stream.\allowbreak{}name)\allowbreak{}\strut}
-\ProjectSourceLine{299}{\hspace*{8.400em}np.\allowbreak{}savez\_\allowbreak{}compressed(\allowbreak{}stream,\allowbreak{}\ states=\allowbreak{}states,\allowbreak{}\ metadata=\allowbreak{}np.\allowbreak{}array(\allowbreak{}metadata)\allowbreak{})\allowbreak{}\strut}
-\ProjectSourceLine{300}{\hspace*{6.300em}temporary.\allowbreak{}replace(\allowbreak{}cache\_\allowbreak{}path)\allowbreak{}\strut}
-\ProjectSourceLine{301}{\hspace*{4.200em}finally:\allowbreak{}\strut}
-\ProjectSourceLine{302}{\hspace*{6.300em}if\ temporary\ is\ not\ None:\allowbreak{}\strut}
-\ProjectSourceLine{303}{\hspace*{8.400em}temporary.\allowbreak{}unlink(\allowbreak{}missing\_\allowbreak{}ok=\allowbreak{}True)\allowbreak{}\strut}
-\ProjectSourceLine{304}{\hspace*{2.100em}return\ \{\allowbreak{}"states":\allowbreak{}\ states,\allowbreak{}\ "origins":\allowbreak{}\ origins,\allowbreak{}\ "cache\_\allowbreak{}hit":\allowbreak{}\ False\}\allowbreak{}\strut}
-\ProjectSourceLine{305}{\strut}
-\ProjectSourceLine{306}{\strut}
-\ProjectSourceLine{307}{def\ forecast\_\allowbreak{}from\_\allowbreak{}ensemble(\allowbreak{}parameter,\allowbreak{}\ filtered,\allowbreak{}\ n\_\allowbreak{}samples=\allowbreak{}100,\allowbreak{}\ k=\allowbreak{}1,\allowbreak{}\ *,\allowbreak{}\ seed=\allowbreak{}None)\allowbreak{}:\allowbreak{}\strut}
-\ProjectSourceLine{308}{\hspace*{2.100em}parameter\ =\allowbreak{}\ np.\allowbreak{}asarray(\allowbreak{}parameter,\allowbreak{}\ dtype=\allowbreak{}float)\allowbreak{}\strut}
-\ProjectSourceLine{309}{\hspace*{2.100em}if\ parameter.\allowbreak{}shape\ !=\allowbreak{}\ (\allowbreak{}4,\allowbreak{})\allowbreak{}\ or\ not\ np.\allowbreak{}isfinite(\allowbreak{}parameter)\allowbreak{}.\allowbreak{}all(\allowbreak{})\allowbreak{}:\allowbreak{}\strut}
-\ProjectSourceLine{310}{\hspace*{4.200em}raise\ ValueError(\allowbreak{}"parameter\ must\ be\ a\ finite\ array\ [\allowbreak{}mu\_\allowbreak{}r,\allowbreak{}\ mu\_\allowbreak{}h,\allowbreak{}\ phi,\allowbreak{}\ q]\allowbreak{}")\allowbreak{}\strut}
-\ProjectSourceLine{311}{\hspace*{2.100em}mu\_\allowbreak{}r,\allowbreak{}\ mu\_\allowbreak{}h,\allowbreak{}\ phi,\allowbreak{}\ q\ =\allowbreak{}\ parameter\strut}
-\ProjectSourceLine{312}{\hspace*{2.100em}if\ abs(\allowbreak{}phi)\allowbreak{}\ >=\allowbreak{}\ 1\ or\ q\ <=\allowbreak{}\ 0:\allowbreak{}\strut}
-\ProjectSourceLine{313}{\hspace*{4.200em}raise\ ValueError(\allowbreak{}"require\ abs(\allowbreak{}phi)\allowbreak{}\ <\ 1\ and\ q\ >\ 0")\allowbreak{}\strut}
-\ProjectSourceLine{314}{\hspace*{2.100em}for\ name,\allowbreak{}\ value\ in\ (\allowbreak{}(\allowbreak{}"n\_\allowbreak{}samples",\allowbreak{}\ n\_\allowbreak{}samples)\allowbreak{},\allowbreak{}\ (\allowbreak{}"k",\allowbreak{}\ k)\allowbreak{})\allowbreak{}:\allowbreak{}\strut}
-\ProjectSourceLine{315}{\hspace*{4.200em}if\ not\ isinstance(\allowbreak{}value,\allowbreak{}\ (\allowbreak{}int,\allowbreak{}\ np.\allowbreak{}integer)\allowbreak{})\allowbreak{}\ or\ isinstance(\allowbreak{}value,\allowbreak{}\ (\allowbreak{}bool,\allowbreak{}\ np.\allowbreak{}bool\_\allowbreak{})\allowbreak{})\allowbreak{}\ or\ value\ <\ 1:\allowbreak{}\strut}
-\ProjectSourceLine{316}{\hspace*{6.300em}raise\ ValueError(\allowbreak{}f"\{\allowbreak{}name\}\allowbreak{}\ must\ be\ a\ positive\ integer")\allowbreak{}\strut}
-\ProjectSourceLine{317}{\hspace*{2.100em}if\ seed\ is\ not\ None\ and\ (\allowbreak{}not\ isinstance(\allowbreak{}seed,\allowbreak{}\ (\allowbreak{}int,\allowbreak{}\ np.\allowbreak{}integer)\allowbreak{})\allowbreak{}\strut}
-\ProjectSourceLine{318}{\hspace*{15.225em}or\ isinstance(\allowbreak{}seed,\allowbreak{}\ (\allowbreak{}bool,\allowbreak{}\ np.\allowbreak{}bool\_\allowbreak{})\allowbreak{})\allowbreak{}\ or\ seed\ <\ 0)\allowbreak{}:\allowbreak{}\strut}
-\ProjectSourceLine{319}{\hspace*{4.200em}raise\ ValueError(\allowbreak{}"seed\ must\ be\ None\ or\ a\ nonnegative\ integer")\allowbreak{}\strut}
-\ProjectSourceLine{320}{\hspace*{2.100em}states\ =\allowbreak{}\ np.\allowbreak{}asarray(\allowbreak{}filtered[\allowbreak{}"states"]\allowbreak{},\allowbreak{}\ dtype=\allowbreak{}float)\allowbreak{}\strut}
-\ProjectSourceLine{321}{\hspace*{2.100em}origins\ =\allowbreak{}\ np.\allowbreak{}asarray(\allowbreak{}filtered[\allowbreak{}"origins"]\allowbreak{})\allowbreak{}\strut}
-\ProjectSourceLine{322}{\hspace*{2.100em}if\ (\allowbreak{}states.\allowbreak{}ndim\ !=\allowbreak{}\ 2\ or\ 0\ in\ states.\allowbreak{}shape\ or\ not\ np.\allowbreak{}isfinite(\allowbreak{}states)\allowbreak{}.\allowbreak{}all(\allowbreak{})\allowbreak{}\strut}
-\ProjectSourceLine{323}{\hspace*{6.300em}or\ origins.\allowbreak{}shape\ !=\allowbreak{}\ (\allowbreak{}states.\allowbreak{}shape[\allowbreak{}0]\allowbreak{},\allowbreak{})\allowbreak{}\ or\ not\ np.\allowbreak{}issubdtype(\allowbreak{}origins.\allowbreak{}dtype,\allowbreak{}\ np.\allowbreak{}integer)\allowbreak{}\strut}
-\ProjectSourceLine{324}{\hspace*{6.300em}or\ np.\allowbreak{}any(\allowbreak{}origins\ <\ 0)\allowbreak{}\ or\ np.\allowbreak{}any(\allowbreak{}np.\allowbreak{}diff(\allowbreak{}origins)\allowbreak{}\ <=\allowbreak{}\ 0)\allowbreak{})\allowbreak{}:\allowbreak{}\strut}
-\ProjectSourceLine{325}{\hspace*{4.200em}raise\ ValueError(\allowbreak{}"filtered\ states\ must\ have\ one\ finite\ ensemble\ for\ each\ increasing\ origin")\allowbreak{}\strut}
-\ProjectSourceLine{326}{\hspace*{2.100em}entropy\ =\allowbreak{}\ np.\allowbreak{}random.\allowbreak{}SeedSequence(\allowbreak{}seed)\allowbreak{}.\allowbreak{}entropy\strut}
-\ProjectSourceLine{327}{\hspace*{2.100em}predictions\ =\allowbreak{}\ np.\allowbreak{}empty(\allowbreak{}(\allowbreak{}n\_\allowbreak{}samples,\allowbreak{}\ origins.\allowbreak{}size,\allowbreak{}\ k)\allowbreak{})\allowbreak{}\strut}
-\ProjectSourceLine{328}{\hspace*{2.100em}for\ j,\allowbreak{}\ t\ in\ enumerate(\allowbreak{}origins)\allowbreak{}:\allowbreak{}\strut}
-\ProjectSourceLine{329}{\hspace*{4.200em}rng\ =\allowbreak{}\ np.\allowbreak{}random.\allowbreak{}default\_\allowbreak{}rng(\allowbreak{}np.\allowbreak{}random.\allowbreak{}SeedSequence(\allowbreak{}entropy,\allowbreak{}\ spawn\_\allowbreak{}key=\allowbreak{}(\allowbreak{}4,\allowbreak{}\ int(\allowbreak{}t)\allowbreak{})\allowbreak{})\allowbreak{})\allowbreak{}\strut}
-\ProjectSourceLine{330}{\hspace*{4.200em}paths\ =\allowbreak{}\ rng.\allowbreak{}choice(\allowbreak{}states[\allowbreak{}j]\allowbreak{},\allowbreak{}\ size=\allowbreak{}n\_\allowbreak{}samples,\allowbreak{}\ replace=\allowbreak{}True)\allowbreak{}\strut}
-\ProjectSourceLine{331}{\hspace*{4.200em}for\ step\ in\ range(\allowbreak{}k)\allowbreak{}:\allowbreak{}\strut}
-\ProjectSourceLine{332}{\hspace*{6.300em}paths\ =\allowbreak{}\ mu\_\allowbreak{}h\ +\allowbreak{}\ phi\ *\ (\allowbreak{}paths\ -\allowbreak{}\ mu\_\allowbreak{}h)\allowbreak{}\ +\allowbreak{}\ q\ *\ rng.\allowbreak{}normal(\allowbreak{}size=\allowbreak{}n\_\allowbreak{}samples)\allowbreak{}\strut}
-\ProjectSourceLine{333}{\hspace*{6.300em}predictions[\allowbreak{}:\allowbreak{},\allowbreak{}\ j,\allowbreak{}\ step]\allowbreak{}\ =\allowbreak{}\ mu\_\allowbreak{}r\ +\allowbreak{}\ np.\allowbreak{}exp(\allowbreak{}paths\ /\allowbreak{}\ 2)\allowbreak{}\ *\ rng.\allowbreak{}normal(\allowbreak{}size=\allowbreak{}n\_\allowbreak{}samples)\allowbreak{}\strut}
-\ProjectSourceLine{334}{\hspace*{2.100em}return\ forecast\_\allowbreak{}result(\allowbreak{}predictions,\allowbreak{}\ origins)\allowbreak{}\strut}
+\ProjectSourceLine{234}{\hspace*{2.100em}def\ \_\allowbreak{}posterior\_\allowbreak{}cdf(\allowbreak{}self,\allowbreak{}\ h,\allowbreak{}\ y)\allowbreak{}:\allowbreak{}\strut}
+\ProjectSourceLine{235}{\hspace*{4.200em}x,\allowbreak{}\ cumulative,\allowbreak{}\ \_\allowbreak{},\allowbreak{}\ \_\allowbreak{}\ =\allowbreak{}\ self.\allowbreak{}\_\allowbreak{}posterior\_\allowbreak{}representation(\allowbreak{}h,\allowbreak{}\ y)\allowbreak{}\strut}
+\ProjectSourceLine{236}{\hspace*{4.200em}return\ x,\allowbreak{}\ cumulative\strut}
+\ProjectSourceLine{237}{\strut}
+\ProjectSourceLine{238}{\hspace*{2.100em}@staticmethod\strut}
+\ProjectSourceLine{239}{\hspace*{2.100em}def\ \_\allowbreak{}inverse\_\allowbreak{}cdf(\allowbreak{}x,\allowbreak{}\ cumulative,\allowbreak{}\ cell\_\allowbreak{}left,\allowbreak{}\ cell\_\allowbreak{}right,\allowbreak{}\ probability)\allowbreak{}:\allowbreak{}\strut}
+\ProjectSourceLine{240}{\hspace*{4.200em}right\ =\allowbreak{}\ np.\allowbreak{}clip(\allowbreak{}np.\allowbreak{}searchsorted(\allowbreak{}cumulative,\allowbreak{}\ probability,\allowbreak{}\ side=\allowbreak{}"left")\allowbreak{},\allowbreak{}\ 1,\allowbreak{}\ x.\allowbreak{}size\ -\ 1)\allowbreak{}\strut}
+\ProjectSourceLine{241}{\hspace*{4.200em}left\ =\allowbreak{}\ right\ -\ 1\strut}
+\ProjectSourceLine{242}{\hspace*{4.200em}fraction\ =\allowbreak{}\ np.\allowbreak{}clip(\allowbreak{}(\allowbreak{}probability\ -\ cumulative[\allowbreak{}left]\allowbreak{})\allowbreak{}\ /\ (\allowbreak{}cumulative[\allowbreak{}right]\allowbreak{}\ -\ cumulative[\allowbreak{}left]\allowbreak{})\allowbreak{},\allowbreak{}\ 0,\allowbreak{}\ 1)\allowbreak{}\strut}
+\ProjectSourceLine{243}{\hspace*{4.200em}total\ =\allowbreak{}\ cell\_\allowbreak{}left[\allowbreak{}left]\allowbreak{}\ +\ cell\_\allowbreak{}right[\allowbreak{}left]\allowbreak{}\strut}
+\ProjectSourceLine{244}{\hspace*{4.200em}a\ =\allowbreak{}\ np.\allowbreak{}asarray(\allowbreak{}cell\_\allowbreak{}left[\allowbreak{}left]\allowbreak{}\ /\ total,\allowbreak{}\ dtype=\allowbreak{}float)\allowbreak{}\strut}
+\ProjectSourceLine{245}{\hspace*{4.200em}b\ =\allowbreak{}\ np.\allowbreak{}asarray(\allowbreak{}cell\_\allowbreak{}right[\allowbreak{}left]\allowbreak{}\ /\ total,\allowbreak{}\ dtype=\allowbreak{}float)\allowbreak{}\strut}
+\ProjectSourceLine{246}{\hspace*{4.200em}denominator\ =\allowbreak{}\ a\ +\ np.\allowbreak{}sqrt(\allowbreak{}np.\allowbreak{}maximum(\allowbreak{}a\ *\ a\ +\ (\allowbreak{}b\ -\ a)\allowbreak{}\ *\ fraction,\allowbreak{}\ 0)\allowbreak{})\allowbreak{}\strut}
+\ProjectSourceLine{247}{\hspace*{4.200em}position\ =\allowbreak{}\ np.\allowbreak{}divide(\allowbreak{}fraction,\allowbreak{}\ denominator,\allowbreak{}\ out=\allowbreak{}np.\allowbreak{}zeros\_\allowbreak{}like(\allowbreak{}fraction)\allowbreak{},\allowbreak{}\ where=\allowbreak{}denominator\ >\ 0)\allowbreak{}\strut}
+\ProjectSourceLine{248}{\hspace*{4.200em}return\ x[\allowbreak{}left]\allowbreak{}\ +\ np.\allowbreak{}clip(\allowbreak{}position,\allowbreak{}\ 0,\allowbreak{}\ 1)\allowbreak{}\ *\ (\allowbreak{}x[\allowbreak{}right]\allowbreak{}\ -\ x[\allowbreak{}left]\allowbreak{})\allowbreak{}\strut}
+\ProjectSourceLine{249}{\strut}
+\ProjectSourceLine{250}{\hspace*{2.100em}def\ \_\allowbreak{}update(\allowbreak{}self,\allowbreak{}\ data)\allowbreak{}:\allowbreak{}\strut}
+\ProjectSourceLine{251}{\hspace*{4.200em}h\ =\allowbreak{}\ data[\allowbreak{}:\allowbreak{}-1]\allowbreak{}\strut}
+\ProjectSourceLine{252}{\hspace*{4.200em}y\ =\allowbreak{}\ 2\ *\ np.\allowbreak{}log(\allowbreak{}max(\allowbreak{}abs(\allowbreak{}data[\allowbreak{}-1]\allowbreak{}\ -\ self.\allowbreak{}mu\_\allowbreak{}r)\allowbreak{},\allowbreak{}\ np.\allowbreak{}sqrt(\allowbreak{}self.\allowbreak{}epsilon)\allowbreak{})\allowbreak{})\allowbreak{}\strut}
+\ProjectSourceLine{253}{\hspace*{4.200em}x,\allowbreak{}\ cumulative,\allowbreak{}\ cell\_\allowbreak{}left,\allowbreak{}\ cell\_\allowbreak{}right\ =\allowbreak{}\ self.\allowbreak{}\_\allowbreak{}posterior\_\allowbreak{}representation(\allowbreak{}h,\allowbreak{}\ y)\allowbreak{}\strut}
+\ProjectSourceLine{254}{\hspace*{4.200em}Z\ =\allowbreak{}\ self.\allowbreak{}rng.\allowbreak{}standard\_\allowbreak{}normal(\allowbreak{}h.\allowbreak{}size)\allowbreak{}\strut}
+\ProjectSourceLine{255}{\hspace*{4.200em}v\ =\allowbreak{}\ np.\allowbreak{}clip(\allowbreak{}erf(\allowbreak{}np.\allowbreak{}abs(\allowbreak{}Z)\allowbreak{}\ /\ np.\allowbreak{}sqrt(\allowbreak{}2)\allowbreak{})\allowbreak{},\allowbreak{}\ np.\allowbreak{}nextafter(\allowbreak{}0.\allowbreak{}0,\allowbreak{}\ 1.\allowbreak{}0)\allowbreak{},\allowbreak{}\ np.\allowbreak{}nextafter(\allowbreak{}1.\allowbreak{}0,\allowbreak{}\ 0.\allowbreak{}0)\allowbreak{})\allowbreak{}\strut}
+\ProjectSourceLine{256}{\hspace*{4.200em}probability\ =\allowbreak{}\ np.\allowbreak{}clip(\allowbreak{}1\ -\ v,\allowbreak{}\ np.\allowbreak{}nextafter(\allowbreak{}0.\allowbreak{}0,\allowbreak{}\ 1.\allowbreak{}0)\allowbreak{},\allowbreak{}\ np.\allowbreak{}nextafter(\allowbreak{}1.\allowbreak{}0,\allowbreak{}\ 0.\allowbreak{}0)\allowbreak{})\allowbreak{}\strut}
+\ProjectSourceLine{257}{\hspace*{4.200em}return\ self.\allowbreak{}\_\allowbreak{}inverse\_\allowbreak{}cdf(\allowbreak{}x,\allowbreak{}\ cumulative,\allowbreak{}\ cell\_\allowbreak{}left,\allowbreak{}\ cell\_\allowbreak{}right,\allowbreak{}\ probability)\allowbreak{}\strut}
+\ProjectSourceLine{258}{\strut}
+\ProjectSourceLine{259}{\strut}
+\ProjectSourceLine{260}{optimal\_\allowbreak{}affine\_\allowbreak{}update\ =\allowbreak{}\ OptimalAffineUpdate(\allowbreak{})\allowbreak{}\strut}
+\ProjectSourceLine{261}{resampling\_\allowbreak{}update\ =\allowbreak{}\ ResamplingUpdate(\allowbreak{})\allowbreak{}\strut}
+\ProjectSourceLine{262}{generalized\_\allowbreak{}inverse\_\allowbreak{}update\ =\allowbreak{}\ GeneralizedInverseUpdate(\allowbreak{})\allowbreak{}\strut}
+\ProjectSourceLine{263}{\strut}
+\ProjectSourceLine{264}{\strut}
+\ProjectSourceLine{265}{def\ filter\_\allowbreak{}ensemble(\allowbreak{}parameter,\allowbreak{}\ R,\allowbreak{}\ M=\allowbreak{}256,\allowbreak{}\ update\_\allowbreak{}fn=\allowbreak{}None,\allowbreak{}\ *,\allowbreak{}\ seed=\allowbreak{}None,\allowbreak{}\ forecast\_\allowbreak{}start=\allowbreak{}0,\allowbreak{}\ cache\_\allowbreak{}dir=\allowbreak{}None)\allowbreak{}:\allowbreak{}\strut}
+\ProjectSourceLine{266}{\hspace*{2.100em}parameter\ =\allowbreak{}\ np.\allowbreak{}asarray(\allowbreak{}parameter,\allowbreak{}\ dtype=\allowbreak{}float)\allowbreak{}\strut}
+\ProjectSourceLine{267}{\hspace*{2.100em}R\ =\allowbreak{}\ np.\allowbreak{}asarray(\allowbreak{}R,\allowbreak{}\ dtype=\allowbreak{}float)\allowbreak{}\strut}
+\ProjectSourceLine{268}{\hspace*{2.100em}if\ parameter.\allowbreak{}shape\ !=\allowbreak{}\ (\allowbreak{}4,\allowbreak{})\allowbreak{}\ or\ not\ np.\allowbreak{}isfinite(\allowbreak{}parameter)\allowbreak{}.\allowbreak{}all(\allowbreak{})\allowbreak{}:\allowbreak{}\strut}
+\ProjectSourceLine{269}{\hspace*{4.200em}raise\ ValueError(\allowbreak{}"parameter\ must\ be\ a\ finite\ array\ [\allowbreak{}mu\_\allowbreak{}r,\allowbreak{}\ mu\_\allowbreak{}h,\allowbreak{}\ phi,\allowbreak{}\ q]\allowbreak{}")\allowbreak{}\strut}
+\ProjectSourceLine{270}{\hspace*{2.100em}mu\_\allowbreak{}r,\allowbreak{}\ mu\_\allowbreak{}h,\allowbreak{}\ phi,\allowbreak{}\ q\ =\allowbreak{}\ parameter\strut}
+\ProjectSourceLine{271}{\hspace*{2.100em}if\ abs(\allowbreak{}phi)\allowbreak{}\ >=\allowbreak{}\ 1\ or\ q\ <=\allowbreak{}\ 0:\allowbreak{}\strut}
+\ProjectSourceLine{272}{\hspace*{4.200em}raise\ ValueError(\allowbreak{}"require\ abs(\allowbreak{}phi)\allowbreak{}\ <\ 1\ and\ q\ >\ 0")\allowbreak{}\strut}
+\ProjectSourceLine{273}{\hspace*{2.100em}if\ R.\allowbreak{}ndim\ !=\allowbreak{}\ 1\ or\ R.\allowbreak{}size\ =\allowbreak{}=\allowbreak{}\ 0\ or\ not\ np.\allowbreak{}isfinite(\allowbreak{}R)\allowbreak{}.\allowbreak{}all(\allowbreak{})\allowbreak{}:\allowbreak{}\strut}
+\ProjectSourceLine{274}{\hspace*{4.200em}raise\ ValueError(\allowbreak{}"R\ must\ be\ a\ finite\ nonempty\ one-dimensional\ observation\ array")\allowbreak{}\strut}
+\ProjectSourceLine{275}{\hspace*{2.100em}if\ not\ isinstance(\allowbreak{}M,\allowbreak{}\ (\allowbreak{}int,\allowbreak{}\ np.\allowbreak{}integer)\allowbreak{})\allowbreak{}\ or\ isinstance(\allowbreak{}M,\allowbreak{}\ (\allowbreak{}bool,\allowbreak{}\ np.\allowbreak{}bool\_\allowbreak{})\allowbreak{})\allowbreak{}\ or\ M\ <\ 1:\allowbreak{}\strut}
+\ProjectSourceLine{276}{\hspace*{4.200em}raise\ ValueError(\allowbreak{}"M\ must\ be\ a\ positive\ integer")\allowbreak{}\strut}
+\ProjectSourceLine{277}{\hspace*{2.100em}if\ (\allowbreak{}not\ isinstance(\allowbreak{}forecast\_\allowbreak{}start,\allowbreak{}\ (\allowbreak{}int,\allowbreak{}\ np.\allowbreak{}integer)\allowbreak{})\allowbreak{}\ or\ isinstance(\allowbreak{}forecast\_\allowbreak{}start,\allowbreak{}\ (\allowbreak{}bool,\allowbreak{}\ np.\allowbreak{}bool\_\allowbreak{})\allowbreak{})\allowbreak{}\strut}
+\ProjectSourceLine{278}{\hspace*{6.300em}or\ not\ 0\ <=\allowbreak{}\ forecast\_\allowbreak{}start\ <\ R.\allowbreak{}size)\allowbreak{}:\allowbreak{}\strut}
+\ProjectSourceLine{279}{\hspace*{4.200em}raise\ ValueError(\allowbreak{}"forecast\_\allowbreak{}start\ must\ be\ a\ valid\ observation\ index")\allowbreak{}\strut}
+\ProjectSourceLine{280}{\hspace*{2.100em}if\ update\_\allowbreak{}fn\ is\ None:\allowbreak{}\strut}
+\ProjectSourceLine{281}{\hspace*{4.200em}update\_\allowbreak{}fn\ =\allowbreak{}\ OptimalAffineUpdate(\allowbreak{}mu\_\allowbreak{}r=\allowbreak{}mu\_\allowbreak{}r)\allowbreak{}\strut}
+\ProjectSourceLine{282}{\hspace*{2.100em}if\ not\ callable(\allowbreak{}update\_\allowbreak{}fn)\allowbreak{}:\allowbreak{}\strut}
+\ProjectSourceLine{283}{\hspace*{4.200em}raise\ TypeError(\allowbreak{}"update\_\allowbreak{}fn\ must\ be\ a\ callable\ update\ object\ or\ function")\allowbreak{}\strut}
+\ProjectSourceLine{284}{\hspace*{2.100em}if\ seed\ is\ not\ None\ and\ (\allowbreak{}not\ isinstance(\allowbreak{}seed,\allowbreak{}\ (\allowbreak{}int,\allowbreak{}\ np.\allowbreak{}integer)\allowbreak{})\allowbreak{}\strut}
+\ProjectSourceLine{285}{\hspace*{15.225em}or\ isinstance(\allowbreak{}seed,\allowbreak{}\ (\allowbreak{}bool,\allowbreak{}\ np.\allowbreak{}bool\_\allowbreak{})\allowbreak{})\allowbreak{}\ or\ seed\ <\ 0)\allowbreak{}:\allowbreak{}\strut}
+\ProjectSourceLine{286}{\hspace*{4.200em}raise\ ValueError(\allowbreak{}"seed\ must\ be\ None\ or\ a\ nonnegative\ integer")\allowbreak{}\strut}
+\ProjectSourceLine{287}{\hspace*{2.100em}origins\ =\allowbreak{}\ np.\allowbreak{}arange(\allowbreak{}forecast\_\allowbreak{}start,\allowbreak{}\ R.\allowbreak{}size)\allowbreak{}\strut}
+\ProjectSourceLine{288}{\hspace*{2.100em}cache\_\allowbreak{}path\ =\allowbreak{}\ None\strut}
+\ProjectSourceLine{289}{\hspace*{2.100em}builtins\ =\allowbreak{}\ (\allowbreak{}OptimalAffineUpdate,\allowbreak{}\ ResamplingUpdate,\allowbreak{}\ RegularizedKernelUpdate)\allowbreak{}\strut}
+\ProjectSourceLine{290}{\hspace*{2.100em}if\ cache\_\allowbreak{}dir\ is\ not\ None\ and\ seed\ is\ not\ None\ and\ type(\allowbreak{}update\_\allowbreak{}fn)\allowbreak{}\ in\ builtins:\allowbreak{}\strut}
+\ProjectSourceLine{291}{\hspace*{4.200em}settings\ =\allowbreak{}\ \{\allowbreak{}name:\allowbreak{}\ getattr(\allowbreak{}update\_\allowbreak{}fn,\allowbreak{}\ name)\allowbreak{}\ for\ name\ in\strut}
+\ProjectSourceLine{292}{\hspace*{10.500em}(\allowbreak{}"mu\_\allowbreak{}r",\allowbreak{}\ "q",\allowbreak{}\ "observation",\allowbreak{}\ "epsilon",\allowbreak{}\ "seed",\allowbreak{}\ "bandwidth",\allowbreak{}\ "grid\_\allowbreak{}size",\allowbreak{}\ "tail\_\allowbreak{}log\_\allowbreak{}drop")\allowbreak{}\strut}
+\ProjectSourceLine{293}{\hspace*{10.500em}if\ hasattr(\allowbreak{}update\_\allowbreak{}fn,\allowbreak{}\ name)\allowbreak{}\}\allowbreak{}\strut}
+\ProjectSourceLine{294}{\hspace*{4.200em}settings\ =\allowbreak{}\ \{\allowbreak{}key:\allowbreak{}\ value.\allowbreak{}item(\allowbreak{})\allowbreak{}\ if\ isinstance(\allowbreak{}value,\allowbreak{}\ np.\allowbreak{}generic)\allowbreak{}\ else\ value\ for\ key,\allowbreak{}\ value\ in\ settings.\allowbreak{}items(\allowbreak{})\allowbreak{}\}\allowbreak{}\strut}
+\ProjectSourceLine{295}{\hspace*{4.200em}metadata\ =\allowbreak{}\ \{\allowbreak{}"version":\allowbreak{}\ 1,\allowbreak{}\ "parameter":\allowbreak{}\ parameter.\allowbreak{}tolist(\allowbreak{})\allowbreak{},\allowbreak{}\ "M":\allowbreak{}\ int(\allowbreak{}M)\allowbreak{},\allowbreak{}\ "seed":\allowbreak{}\ int(\allowbreak{}seed)\allowbreak{},\allowbreak{}\strut}
+\ProjectSourceLine{296}{\hspace*{10.500em}"forecast\_\allowbreak{}start":\allowbreak{}\ int(\allowbreak{}forecast\_\allowbreak{}start)\allowbreak{},\allowbreak{}\ "size":\allowbreak{}\ int(\allowbreak{}R.\allowbreak{}size)\allowbreak{},\allowbreak{}\strut}
+\ProjectSourceLine{297}{\hspace*{10.500em}"observations":\allowbreak{}\ hashlib.\allowbreak{}sha256(\allowbreak{}R.\allowbreak{}astype(\allowbreak{}"<f8")\allowbreak{}.\allowbreak{}tobytes(\allowbreak{})\allowbreak{})\allowbreak{}.\allowbreak{}hexdigest(\allowbreak{})\allowbreak{},\allowbreak{}\strut}
+\ProjectSourceLine{298}{\hspace*{10.500em}"update":\allowbreak{}\ type(\allowbreak{}update\_\allowbreak{}fn)\allowbreak{}.\allowbreak{}\_\allowbreak{}\_\allowbreak{}name\_\allowbreak{}\_\allowbreak{},\allowbreak{}\ "settings":\allowbreak{}\ settings,\allowbreak{}\strut}
+\ProjectSourceLine{299}{\hspace*{10.500em}"implementation":\allowbreak{}\ hashlib.\allowbreak{}sha256(\allowbreak{}Path(\allowbreak{}\_\allowbreak{}\_\allowbreak{}file\_\allowbreak{}\_\allowbreak{})\allowbreak{}.\allowbreak{}read\_\allowbreak{}bytes(\allowbreak{})\allowbreak{})\allowbreak{}.\allowbreak{}hexdigest(\allowbreak{})\allowbreak{}\}\allowbreak{}\strut}
+\ProjectSourceLine{300}{\hspace*{4.200em}metadata\ =\allowbreak{}\ json.\allowbreak{}dumps(\allowbreak{}metadata,\allowbreak{}\ sort\_\allowbreak{}keys=\allowbreak{}True,\allowbreak{}\ separators=\allowbreak{}(\allowbreak{}",\allowbreak{}",\allowbreak{}\ ":\allowbreak{}")\allowbreak{})\allowbreak{}\strut}
+\ProjectSourceLine{301}{\hspace*{4.200em}key\ =\allowbreak{}\ hashlib.\allowbreak{}sha256(\allowbreak{}metadata.\allowbreak{}encode(\allowbreak{})\allowbreak{})\allowbreak{}.\allowbreak{}hexdigest(\allowbreak{})\allowbreak{}\strut}
+\ProjectSourceLine{302}{\hspace*{4.200em}cache\_\allowbreak{}path\ =\allowbreak{}\ Path(\allowbreak{}cache\_\allowbreak{}dir)\allowbreak{}\ /\ f"\{\allowbreak{}key\}\allowbreak{}.\allowbreak{}npz"\strut}
+\ProjectSourceLine{303}{\hspace*{4.200em}if\ cache\_\allowbreak{}path.\allowbreak{}exists(\allowbreak{})\allowbreak{}:\allowbreak{}\strut}
+\ProjectSourceLine{304}{\hspace*{6.300em}with\ np.\allowbreak{}load(\allowbreak{}cache\_\allowbreak{}path,\allowbreak{}\ allow\_\allowbreak{}pickle=\allowbreak{}False)\allowbreak{}\ as\ cached:\allowbreak{}\strut}
+\ProjectSourceLine{305}{\hspace*{8.400em}states\ =\allowbreak{}\ cached[\allowbreak{}"states"]\allowbreak{}\strut}
+\ProjectSourceLine{306}{\hspace*{8.400em}if\ (\allowbreak{}str(\allowbreak{}cached[\allowbreak{}"metadata"]\allowbreak{}.\allowbreak{}item(\allowbreak{})\allowbreak{})\allowbreak{}\ !=\allowbreak{}\ metadata\ or\ states.\allowbreak{}shape\ !=\allowbreak{}\ (\allowbreak{}origins.\allowbreak{}size,\allowbreak{}\ M)\allowbreak{}\strut}
+\ProjectSourceLine{307}{\hspace*{12.600em}or\ not\ np.\allowbreak{}isfinite(\allowbreak{}states)\allowbreak{}.\allowbreak{}all(\allowbreak{})\allowbreak{})\allowbreak{}:\allowbreak{}\strut}
+\ProjectSourceLine{308}{\hspace*{10.500em}raise\ ValueError(\allowbreak{}"invalid\ filtering\ cache;\allowbreak{}\ remove\ that\ cache\ file\ and\ recompute")\allowbreak{}\strut}
+\ProjectSourceLine{309}{\hspace*{6.300em}return\ \{\allowbreak{}"states":\allowbreak{}\ states,\allowbreak{}\ "origins":\allowbreak{}\ origins,\allowbreak{}\ "cache\_\allowbreak{}hit":\allowbreak{}\ True\}\allowbreak{}\strut}
+\ProjectSourceLine{310}{\hspace*{2.100em}if\ isinstance(\allowbreak{}update\_\allowbreak{}fn,\allowbreak{}\ EnsembleUpdate)\allowbreak{}:\allowbreak{}\strut}
+\ProjectSourceLine{311}{\hspace*{4.200em}update\_\allowbreak{}fn.\allowbreak{}reset(\allowbreak{}seed=\allowbreak{}seed)\allowbreak{}\strut}
+\ProjectSourceLine{312}{\hspace*{2.100em}rng\ =\allowbreak{}\ np.\allowbreak{}random.\allowbreak{}default\_\allowbreak{}rng(\allowbreak{}seed)\allowbreak{}\strut}
+\ProjectSourceLine{313}{\hspace*{2.100em}H\ =\allowbreak{}\ rng.\allowbreak{}normal(\allowbreak{}mu\_\allowbreak{}h,\allowbreak{}\ q\ /\ np.\allowbreak{}sqrt(\allowbreak{}1\ -\ phi**2)\allowbreak{},\allowbreak{}\ size=\allowbreak{}M)\allowbreak{}\strut}
+\ProjectSourceLine{314}{\hspace*{2.100em}states\ =\allowbreak{}\ np.\allowbreak{}empty(\allowbreak{}(\allowbreak{}origins.\allowbreak{}size,\allowbreak{}\ M)\allowbreak{})\allowbreak{}\strut}
+\ProjectSourceLine{315}{\hspace*{2.100em}for\ t,\allowbreak{}\ observed\_\allowbreak{}return\ in\ enumerate(\allowbreak{}R)\allowbreak{}:\allowbreak{}\strut}
+\ProjectSourceLine{316}{\hspace*{4.200em}H\_\allowbreak{}forecast\ =\allowbreak{}\ mu\_\allowbreak{}h\ +\ phi\ *\ (\allowbreak{}H\ -\ mu\_\allowbreak{}h)\allowbreak{}\ +\ q\ *\ rng.\allowbreak{}normal(\allowbreak{}size=\allowbreak{}M)\allowbreak{}\strut}
+\ProjectSourceLine{317}{\hspace*{4.200em}H\ =\allowbreak{}\ np.\allowbreak{}asarray(\allowbreak{}update\_\allowbreak{}fn(\allowbreak{}np.\allowbreak{}append(\allowbreak{}H\_\allowbreak{}forecast,\allowbreak{}\ observed\_\allowbreak{}return)\allowbreak{})\allowbreak{},\allowbreak{}\ dtype=\allowbreak{}float)\allowbreak{}\strut}
+\ProjectSourceLine{318}{\hspace*{4.200em}if\ H.\allowbreak{}shape\ !=\allowbreak{}\ (\allowbreak{}M,\allowbreak{})\allowbreak{}\ or\ not\ np.\allowbreak{}isfinite(\allowbreak{}H)\allowbreak{}.\allowbreak{}all(\allowbreak{})\allowbreak{}:\allowbreak{}\strut}
+\ProjectSourceLine{319}{\hspace*{6.300em}raise\ ValueError(\allowbreak{}"update\_\allowbreak{}fn\ must\ return\ a\ finite\ array\ of\ shape\ (\allowbreak{}M,\allowbreak{})\allowbreak{}")\allowbreak{}\strut}
+\ProjectSourceLine{320}{\hspace*{4.200em}H\ =\allowbreak{}\ H.\allowbreak{}copy(\allowbreak{})\allowbreak{}\strut}
+\ProjectSourceLine{321}{\hspace*{4.200em}if\ t\ >=\allowbreak{}\ forecast\_\allowbreak{}start:\allowbreak{}\strut}
+\ProjectSourceLine{322}{\hspace*{6.300em}states[\allowbreak{}t-forecast\_\allowbreak{}start]\allowbreak{}\ =\allowbreak{}\ H\strut}
+\ProjectSourceLine{323}{\hspace*{2.100em}if\ cache\_\allowbreak{}path\ is\ not\ None:\allowbreak{}\strut}
+\ProjectSourceLine{324}{\hspace*{4.200em}cache\_\allowbreak{}path.\allowbreak{}parent.\allowbreak{}mkdir(\allowbreak{}parents=\allowbreak{}True,\allowbreak{}\ exist\_\allowbreak{}ok=\allowbreak{}True)\allowbreak{}\strut}
+\ProjectSourceLine{325}{\hspace*{4.200em}temporary\ =\allowbreak{}\ None\strut}
+\ProjectSourceLine{326}{\hspace*{4.200em}try:\allowbreak{}\strut}
+\ProjectSourceLine{327}{\hspace*{6.300em}with\ tempfile.\allowbreak{}NamedTemporaryFile(\allowbreak{}dir=\allowbreak{}cache\_\allowbreak{}path.\allowbreak{}parent,\allowbreak{}\ suffix=\allowbreak{}".\allowbreak{}npz",\allowbreak{}\ delete=\allowbreak{}False)\allowbreak{}\ as\ stream:\allowbreak{}\strut}
+\ProjectSourceLine{328}{\hspace*{8.400em}temporary\ =\allowbreak{}\ Path(\allowbreak{}stream.\allowbreak{}name)\allowbreak{}\strut}
+\ProjectSourceLine{329}{\hspace*{8.400em}np.\allowbreak{}savez\_\allowbreak{}compressed(\allowbreak{}stream,\allowbreak{}\ states=\allowbreak{}states,\allowbreak{}\ metadata=\allowbreak{}np.\allowbreak{}array(\allowbreak{}metadata)\allowbreak{})\allowbreak{}\strut}
+\ProjectSourceLine{330}{\hspace*{6.300em}temporary.\allowbreak{}replace(\allowbreak{}cache\_\allowbreak{}path)\allowbreak{}\strut}
+\ProjectSourceLine{331}{\hspace*{4.200em}finally:\allowbreak{}\strut}
+\ProjectSourceLine{332}{\hspace*{6.300em}if\ temporary\ is\ not\ None:\allowbreak{}\strut}
+\ProjectSourceLine{333}{\hspace*{8.400em}temporary.\allowbreak{}unlink(\allowbreak{}missing\_\allowbreak{}ok=\allowbreak{}True)\allowbreak{}\strut}
+\ProjectSourceLine{334}{\hspace*{2.100em}return\ \{\allowbreak{}"states":\allowbreak{}\ states,\allowbreak{}\ "origins":\allowbreak{}\ origins,\allowbreak{}\ "cache\_\allowbreak{}hit":\allowbreak{}\ False\}\allowbreak{}\strut}
 \ProjectSourceLine{335}{\strut}
 \ProjectSourceLine{336}{\strut}
-\ProjectSourceLine{337}{def\ enkf(\allowbreak{}parameter,\allowbreak{}\ R,\allowbreak{}\ n\_\allowbreak{}samples=\allowbreak{}100,\allowbreak{}\ k=\allowbreak{}1,\allowbreak{}\ M=\allowbreak{}256,\allowbreak{}\ update\_\allowbreak{}fn=\allowbreak{}None,\allowbreak{}\ *,\allowbreak{}\ seed=\allowbreak{}None,\allowbreak{}\ forecast\_\allowbreak{}start=\allowbreak{}0,\allowbreak{}\ cache\_\allowbreak{}dir=\allowbreak{}None)\allowbreak{}:\allowbreak{}\strut}
-\ProjectSourceLine{338}{\hspace*{2.100em}for\ name,\allowbreak{}\ value\ in\ (\allowbreak{}(\allowbreak{}"n\_\allowbreak{}samples",\allowbreak{}\ n\_\allowbreak{}samples)\allowbreak{},\allowbreak{}\ (\allowbreak{}"k",\allowbreak{}\ k)\allowbreak{})\allowbreak{}:\allowbreak{}\strut}
-\ProjectSourceLine{339}{\hspace*{4.200em}if\ not\ isinstance(\allowbreak{}value,\allowbreak{}\ (\allowbreak{}int,\allowbreak{}\ np.\allowbreak{}integer)\allowbreak{})\allowbreak{}\ or\ isinstance(\allowbreak{}value,\allowbreak{}\ (\allowbreak{}bool,\allowbreak{}\ np.\allowbreak{}bool\_\allowbreak{})\allowbreak{})\allowbreak{}\ or\ value\ <\ 1:\allowbreak{}\strut}
-\ProjectSourceLine{340}{\hspace*{6.300em}raise\ ValueError(\allowbreak{}f"\{\allowbreak{}name\}\allowbreak{}\ must\ be\ a\ positive\ integer")\allowbreak{}\strut}
-\ProjectSourceLine{341}{\hspace*{2.100em}filtered\ =\allowbreak{}\ filter\_\allowbreak{}ensemble(\allowbreak{}parameter,\allowbreak{}\ R,\allowbreak{}\ M=\allowbreak{}M,\allowbreak{}\ update\_\allowbreak{}fn=\allowbreak{}update\_\allowbreak{}fn,\allowbreak{}\ seed=\allowbreak{}seed,\allowbreak{}\strut}
-\ProjectSourceLine{342}{\hspace*{16.275em}forecast\_\allowbreak{}start=\allowbreak{}forecast\_\allowbreak{}start,\allowbreak{}\ cache\_\allowbreak{}dir=\allowbreak{}cache\_\allowbreak{}dir)\allowbreak{}\strut}
-\ProjectSourceLine{343}{\hspace*{2.100em}result\ =\allowbreak{}\ forecast\_\allowbreak{}from\_\allowbreak{}ensemble(\allowbreak{}parameter,\allowbreak{}\ filtered,\allowbreak{}\ n\_\allowbreak{}samples=\allowbreak{}n\_\allowbreak{}samples,\allowbreak{}\ k=\allowbreak{}k,\allowbreak{}\ seed=\allowbreak{}seed)\allowbreak{}\strut}
-\ProjectSourceLine{344}{\hspace*{2.100em}result[\allowbreak{}"filter\_\allowbreak{}cache\_\allowbreak{}hit"]\allowbreak{}\ =\allowbreak{}\ filtered[\allowbreak{}"cache\_\allowbreak{}hit"]\allowbreak{}\strut}
-\ProjectSourceLine{345}{\hspace*{2.100em}return\ result\strut}
-\par\endgroup
+\ProjectSourceLine{337}{def\ forecast\_\allowbreak{}from\_\allowbreak{}ensemble(\allowbreak{}parameter,\allowbreak{}\ filtered,\allowbreak{}\ n\_\allowbreak{}samples=\allowbreak{}100,\allowbreak{}\ k=\allowbreak{}1,\allowbreak{}\ *,\allowbreak{}\ seed=\allowbreak{}None)\allowbreak{}:\allowbreak{}\strut}
+\ProjectSourceLine{338}{\hspace*{2.100em}parameter\ =\allowbreak{}\ np.\allowbreak{}asarray(\allowbreak{}parameter,\allowbreak{}\ dtype=\allowbreak{}float)\allowbreak{}\strut}
+\ProjectSourceLine{339}{\hspace*{2.100em}if\ parameter.\allowbreak{}shape\ !=\allowbreak{}\ (\allowbreak{}4,\allowbreak{})\allowbreak{}\ or\ not\ np.\allowbreak{}isfinite(\allowbreak{}parameter)\allowbreak{}.\allowbreak{}all(\allowbreak{})\allowbreak{}:\allowbreak{}\strut}
+\ProjectSourceLine{340}{\hspace*{4.200em}raise\ ValueError(\allowbreak{}"parameter\ must\ be\ a\ finite\ array\ [\allowbreak{}mu\_\allowbreak{}r,\allowbreak{}\ mu\_\allowbreak{}h,\allowbreak{}\ phi,\allowbreak{}\ q]\allowbreak{}")\allowbreak{}\strut}
+\ProjectSourceLine{341}{\hspace*{2.100em}mu\_\allowbreak{}r,\allowbreak{}\ mu\_\allowbreak{}h,\allowbreak{}\ phi,\allowbreak{}\ q\ =\allowbreak{}\ parameter\strut}
+\ProjectSourceLine{342}{\hspace*{2.100em}if\ abs(\allowbreak{}phi)\allowbreak{}\ >=\allowbreak{}\ 1\ or\ q\ <=\allowbreak{}\ 0:\allowbreak{}\strut}
+\ProjectSourceLine{343}{\hspace*{4.200em}raise\ ValueError(\allowbreak{}"require\ abs(\allowbreak{}phi)\allowbreak{}\ <\ 1\ and\ q\ >\ 0")\allowbreak{}\strut}
+\ProjectSourceLine{344}{\hspace*{2.100em}for\ name,\allowbreak{}\ value\ in\ (\allowbreak{}(\allowbreak{}"n\_\allowbreak{}samples",\allowbreak{}\ n\_\allowbreak{}samples)\allowbreak{},\allowbreak{}\ (\allowbreak{}"k",\allowbreak{}\ k)\allowbreak{})\allowbreak{}:\allowbreak{}\strut}
+\ProjectSourceLine{345}{\hspace*{4.200em}if\ not\ isinstance(\allowbreak{}value,\allowbreak{}\ (\allowbreak{}int,\allowbreak{}\ np.\allowbreak{}integer)\allowbreak{})\allowbreak{}\ or\ isinstance(\allowbreak{}value,\allowbreak{}\ (\allowbreak{}bool,\allowbreak{}\ np.\allowbreak{}bool\_\allowbreak{})\allowbreak{})\allowbreak{}\ or\ value\ <\ 1:\allowbreak{}\strut}
+\ProjectSourceLine{346}{\hspace*{6.300em}raise\ ValueError(\allowbreak{}f"\{\allowbreak{}name\}\allowbreak{}\ must\ be\ a\ positive\ integer")\allowbreak{}\strut}
+\ProjectSourceLine{347}{\hspace*{2.100em}if\ seed\ is\ not\ None\ and\ (\allowbreak{}not\ isinstance(\allowbreak{}seed,\allowbreak{}\ (\allowbreak{}int,\allowbreak{}\ np.\allowbreak{}integer)\allowbreak{})\allowbreak{}\strut}
+\ProjectSourceLine{348}{\hspace*{15.225em}or\ isinstance(\allowbreak{}seed,\allowbreak{}\ (\allowbreak{}bool,\allowbreak{}\ np.\allowbreak{}bool\_\allowbreak{})\allowbreak{})\allowbreak{}\ or\ seed\ <\ 0)\allowbreak{}:\allowbreak{}\strut}
+\ProjectSourceLine{349}{\hspace*{4.200em}raise\ ValueError(\allowbreak{}"seed\ must\ be\ None\ or\ a\ nonnegative\ integer")\allowbreak{}\strut}
+\ProjectSourceLine{350}{\hspace*{2.100em}states\ =\allowbreak{}\ np.\allowbreak{}asarray(\allowbreak{}filtered[\allowbreak{}"states"]\allowbreak{},\allowbreak{}\ dtype=\allowbreak{}float)\allowbreak{}\strut}
+\ProjectSourceLine{351}{\hspace*{2.100em}origins\ =\allowbreak{}\ np.\allowbreak{}asarray(\allowbreak{}filtered[\allowbreak{}"origins"]\allowbreak{})\allowbreak{}\strut}
+\ProjectSourceLine{352}{\hspace*{2.100em}if\ (\allowbreak{}states.\allowbreak{}ndim\ !=\allowbreak{}\ 2\ or\ 0\ in\ states.\allowbreak{}shape\ or\ not\ np.\allowbreak{}isfinite(\allowbreak{}states)\allowbreak{}.\allowbreak{}all(\allowbreak{})\allowbreak{}\strut}
+\ProjectSourceLine{353}{\hspace*{6.300em}or\ origins.\allowbreak{}shape\ !=\allowbreak{}\ (\allowbreak{}states.\allowbreak{}shape[\allowbreak{}0]\allowbreak{},\allowbreak{})\allowbreak{}\ or\ not\ np.\allowbreak{}issubdtype(\allowbreak{}origins.\allowbreak{}dtype,\allowbreak{}\ np.\allowbreak{}integer)\allowbreak{}\strut}
+\ProjectSourceLine{354}{\hspace*{6.300em}or\ np.\allowbreak{}any(\allowbreak{}origins\ <\ 0)\allowbreak{}\ or\ np.\allowbreak{}any(\allowbreak{}np.\allowbreak{}diff(\allowbreak{}origins)\allowbreak{}\ <=\allowbreak{}\ 0)\allowbreak{})\allowbreak{}:\allowbreak{}\strut}
+\ProjectSourceLine{355}{\hspace*{4.200em}raise\ ValueError(\allowbreak{}"filtered\ states\ must\ have\ one\ finite\ ensemble\ for\ each\ increasing\ origin")\allowbreak{}\strut}
+\ProjectSourceLine{356}{\hspace*{2.100em}entropy\ =\allowbreak{}\ np.\allowbreak{}random.\allowbreak{}SeedSequence(\allowbreak{}seed)\allowbreak{}.\allowbreak{}entropy\strut}
+\ProjectSourceLine{357}{\hspace*{2.100em}predictions\ =\allowbreak{}\ np.\allowbreak{}empty(\allowbreak{}(\allowbreak{}n\_\allowbreak{}samples,\allowbreak{}\ origins.\allowbreak{}size,\allowbreak{}\ k)\allowbreak{})\allowbreak{}\strut}
+\ProjectSourceLine{358}{\hspace*{2.100em}for\ j,\allowbreak{}\ t\ in\ enumerate(\allowbreak{}origins)\allowbreak{}:\allowbreak{}\strut}
+\ProjectSourceLine{359}{\hspace*{4.200em}rng\ =\allowbreak{}\ np.\allowbreak{}random.\allowbreak{}default\_\allowbreak{}rng(\allowbreak{}np.\allowbreak{}random.\allowbreak{}SeedSequence(\allowbreak{}entropy,\allowbreak{}\ spawn\_\allowbreak{}key=\allowbreak{}(\allowbreak{}4,\allowbreak{}\ int(\allowbreak{}t)\allowbreak{})\allowbreak{})\allowbreak{})\allowbreak{}\strut}
+\ProjectSourceLine{360}{\hspace*{4.200em}paths\ =\allowbreak{}\ rng.\allowbreak{}choice(\allowbreak{}states[\allowbreak{}j]\allowbreak{},\allowbreak{}\ size=\allowbreak{}n\_\allowbreak{}samples,\allowbreak{}\ replace=\allowbreak{}True)\allowbreak{}\strut}
+\ProjectSourceLine{361}{\hspace*{4.200em}for\ step\ in\ range(\allowbreak{}k)\allowbreak{}:\allowbreak{}\strut}
+\ProjectSourceLine{362}{\hspace*{6.300em}paths\ =\allowbreak{}\ mu\_\allowbreak{}h\ +\ phi\ *\ (\allowbreak{}paths\ -\ mu\_\allowbreak{}h)\allowbreak{}\ +\ q\ *\ rng.\allowbreak{}normal(\allowbreak{}size=\allowbreak{}n\_\allowbreak{}samples)\allowbreak{}\strut}
+\ProjectSourceLine{363}{\hspace*{6.300em}predictions[\allowbreak{}:\allowbreak{},\allowbreak{}\ j,\allowbreak{}\ step]\allowbreak{}\ =\allowbreak{}\ mu\_\allowbreak{}r\ +\ np.\allowbreak{}exp(\allowbreak{}paths\ /\ 2)\allowbreak{}\ *\ rng.\allowbreak{}normal(\allowbreak{}size=\allowbreak{}n\_\allowbreak{}samples)\allowbreak{}\strut}
+\ProjectSourceLine{364}{\hspace*{2.100em}return\ forecast\_\allowbreak{}result(\allowbreak{}predictions,\allowbreak{}\ origins)\allowbreak{}\strut}
+\ProjectSourceLine{365}{\strut}
+\ProjectSourceLine{366}{\strut}
+\ProjectSourceLine{367}{def\ enkf(\allowbreak{}parameter,\allowbreak{}\ R,\allowbreak{}\ n\_\allowbreak{}samples=\allowbreak{}100,\allowbreak{}\ k=\allowbreak{}1,\allowbreak{}\ M=\allowbreak{}256,\allowbreak{}\ update\_\allowbreak{}fn=\allowbreak{}None,\allowbreak{}\ *,\allowbreak{}\ seed=\allowbreak{}None,\allowbreak{}\ forecast\_\allowbreak{}start=\allowbreak{}0,\allowbreak{}\ cache\_\allowbreak{}dir=\allowbreak{}None)\allowbreak{}:\allowbreak{}\strut}
+\ProjectSourceLine{368}{\hspace*{2.100em}for\ name,\allowbreak{}\ value\ in\ (\allowbreak{}(\allowbreak{}"n\_\allowbreak{}samples",\allowbreak{}\ n\_\allowbreak{}samples)\allowbreak{},\allowbreak{}\ (\allowbreak{}"k",\allowbreak{}\ k)\allowbreak{})\allowbreak{}:\allowbreak{}\strut}
+\ProjectSourceLine{369}{\hspace*{4.200em}if\ not\ isinstance(\allowbreak{}value,\allowbreak{}\ (\allowbreak{}int,\allowbreak{}\ np.\allowbreak{}integer)\allowbreak{})\allowbreak{}\ or\ isinstance(\allowbreak{}value,\allowbreak{}\ (\allowbreak{}bool,\allowbreak{}\ np.\allowbreak{}bool\_\allowbreak{})\allowbreak{})\allowbreak{}\ or\ value\ <\ 1:\allowbreak{}\strut}
+\ProjectSourceLine{370}{\hspace*{6.300em}raise\ ValueError(\allowbreak{}f"\{\allowbreak{}name\}\allowbreak{}\ must\ be\ a\ positive\ integer")\allowbreak{}\strut}
+\ProjectSourceLine{371}{\hspace*{2.100em}filtered\ =\allowbreak{}\ filter\_\allowbreak{}ensemble(\allowbreak{}parameter,\allowbreak{}\ R,\allowbreak{}\ M=\allowbreak{}M,\allowbreak{}\ update\_\allowbreak{}fn=\allowbreak{}update\_\allowbreak{}fn,\allowbreak{}\ seed=\allowbreak{}seed,\allowbreak{}\strut}
+\ProjectSourceLine{372}{\hspace*{16.275em}forecast\_\allowbreak{}start=\allowbreak{}forecast\_\allowbreak{}start,\allowbreak{}\ cache\_\allowbreak{}dir=\allowbreak{}cache\_\allowbreak{}dir)\allowbreak{}\strut}
+\ProjectSourceLine{373}{\hspace*{2.100em}result\ =\allowbreak{}\ forecast\_\allowbreak{}from\_\allowbreak{}ensemble(\allowbreak{}parameter,\allowbreak{}\ filtered,\allowbreak{}\ n\_\allowbreak{}samples=\allowbreak{}n\_\allowbreak{}samples,\allowbreak{}\ k=\allowbreak{}k,\allowbreak{}\ seed=\allowbreak{}seed)\allowbreak{}\strut}
+\ProjectSourceLine{374}{\hspace*{2.100em}result[\allowbreak{}"filter\_\allowbreak{}cache\_\allowbreak{}hit"]\allowbreak{}\ =\allowbreak{}\ filtered[\allowbreak{}"cache\_\allowbreak{}hit"]\allowbreak{}\strut}
+\ProjectSourceLine{375}{\hspace*{2.100em}return\ result\strut}
+\endgroup
 
 \subsection{\texttt{utilities.py}}
 \label{app:source-utilities}

@@ -1,0 +1,27 @@
+{
+  "forecast_seed": 701,
+  "ensemble_size": 512,
+  "lead": 1,
+  "series": {
+    "real": {
+      "source": "results/enkf_ar1_prediction_viewer.html",
+      "source_sha256": "a3c82b5cfe7147f3772dad0c657a35814bcb3e8adbe436673dc07ed61173f4b2",
+      "path_one_based": 6,
+      "targets": 2803,
+      "start": "2015-09-02",
+      "end": "2026-11-23",
+      "interpretation": "Same sample index at successive rolling origins, one-step-ahead forecasts; not an unconditioned free-running trajectory.",
+      "precision": "Viewer float32 exports; observed returns retained from the viewer."
+    },
+    "simulation": {
+      "source": "results/simulated_sv_enkf_ar1_prediction_viewer.html",
+      "source_sha256": "50d2a1b26a8ff221ad7b8a0d56944d4cb5ae9744bc6a297368d271f2f17c1d45",
+      "path_one_based": 20,
+      "targets": 2803,
+      "start": "11212",
+      "end": "14014",
+      "interpretation": "Same sample index at successive rolling origins, one-step-ahead forecasts; not an unconditioned free-running trajectory.",
+      "precision": "Viewer float32 exports; observed returns retained from the viewer."
+    }
+  }
+}

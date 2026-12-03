@@ -33,10 +33,17 @@
   ],
   "relative_score": "Within each seed, pooled method CRPS divided by pooled random-positive CRPS.",
   "standard_deviation": "Sample standard deviation across successful runs, ddof=1.",
-  "scope": "Random-seed repeatability on fixed data and parameters. No inflation or algorithm changes.",
+  "scope": "Random-seed repeatability on fixed data and parameters; unchanged affine/resampling outputs reused, all kernel filters recomputed with Simpson masses and quadratic inverse. No inflation.",
   "source_sha256": {
-    "algorithms.py": "dbccb8b4aed7d1f523764a172ab67f7f80b479e50224304babd8f790ebed3dab",
+    "algorithms.py": "5cd6407dbc79ab49c108d640bd1ba462b8cbe2ef1e854b806f6be7b53e356fd9",
     "main.py": "0597ec5611850c06423d214a95a82789bdb9ed66c88a3154ed795f77eb208d14",
     "utilities.py": "5e8830a3e6bef01b3c39310e42f0979223a9494042fa80e1bb5d04b4b934e6d6"
+  },
+  "kernel_numerics": {
+    "grid_size": 129,
+    "cell_integration": "Simpson rule using the midpoint",
+    "density_representation": "Nonnegative piecewise-linear components scaled to Simpson masses",
+    "cdf_inverse": "Stable quadratic solve within the selected cell",
+    "tail_log_drop": 32
   }
 }

@@ -207,8 +207,8 @@ p_t^{f,N_e}(h)=\frac1{N_e\varepsilon}\sum_i
 p_t^{a,N_e}(h)\propto g(y_t-h)p_t^{f,N_e}(h),\qquad
 \varepsilon=\frac{3q\sqrt{2\pi}}{2\pi^2N_e}.
 \]
-We integrate the posterior CDF on a finite grid and use a
-piecewise-linear inverse to draw updated particles.
+We use midpoint-corrected integration on a finite grid and invert
+the piecewise-quadratic CDF to draw updated particles.
 \source{The kernel quantile is explicit. The posterior inverse requires numerical approximation.}
 \talknote{The chosen constants are kernel variance pi squared over 3 and c equal to one half. This choice is a conservative representation-improving bandwidth from the manuscript, not a CRPS-optimal bandwidth.}{Project report, Section 3.3, concrete kernel and particle update.}
 \end{frame}

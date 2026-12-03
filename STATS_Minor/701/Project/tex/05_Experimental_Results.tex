@@ -97,7 +97,7 @@ Some descriptive passages in this report were polished with AI assistance.
 AI also supplied the input-validity checks inside the code functions.
 For the logistic-kernel inverse, we used a numerical procedure proposed
 by AI, based on numerical integration of the posterior CDF and
-piecewise-linear inversion. The model used for this assistance was
+a piecewise-quadratic CDF inverse. The model used for this assistance was
 GPT-6.1 Sol.
 
 \subsection{Experimental Results}
@@ -107,11 +107,15 @@ We used the settings
     M\in\{1,5,10,30,64,128,512\},\qquad B=100,
     \qquad a=1,\ldots,5.
 \]
-The forecast seed is $701$ and the SV data seed is $1701$. We ran the
-filters without reusing cached ensembles. The logistic bandwidth is
-$3q\sqrt{2\pi}/(2\pi^2M)$. The numerical update uses $129$ nodes for
-each component and expands its integration interval until the
-log-density is at least $32$ below the peak. Ratios are calculated
+The forecast seed is $701$ and the SV data seed is $1701$. We reran
+all kernel filters after refining the numerical integration and inverse.
+The unchanged affine and resampling calculations reuse their validated
+cached ensembles. The logistic bandwidth is
+$3q\sqrt{2\pi}/(2\pi^2M)$. The numerical update uses $129$ grid nodes
+and $128$ midpoint evaluations for each component. Simpson cell masses
+scale a nonnegative piecewise-linear density, and the resulting
+piecewise-quadratic CDF is inverted within each cell. The integration
+interval expands until the log-density is at least $32$ below the peak. Ratios are calculated
 from unrounded CRPS values and shown to five decimal places.
 
 \begin{table}[htbp]
@@ -146,7 +150,7 @@ $M$ & Affine & Resampling & Kernel\\
 \hline
 \multicolumn{4}{c}{Real exchange-rate returns}\\
 \hline
-1 & 0.65012 & 0.65012 & \textbf{0.64454}\\
+1 & 0.65012 & 0.65012 & \textbf{0.64444}\\
 5 & 0.63381 & \textbf{0.62918} & 0.62990\\
 10 & 0.63038 & 0.62748 & \textbf{0.62613}\\
 30 & 0.62717 & 0.62544 & \textbf{0.62534}\\
@@ -157,7 +161,7 @@ $M$ & Affine & Resampling & Kernel\\
 \hline
 \multicolumn{4}{c}{Simulated SV returns}\\
 \hline
-1 & 0.61765 & 0.61765 & \textbf{0.61064}\\
+1 & 0.61765 & 0.61765 & \textbf{0.61056}\\
 5 & 0.60170 & \textbf{0.59682} & 0.59820\\
 10 & 0.59596 & \textbf{0.59385} & 0.59474\\
 30 & 0.59363 & \textbf{0.59217} & 0.59221\\
@@ -341,7 +345,7 @@ $M$ & Affine & Resampling & Kernel\\
 \hline
 \multicolumn{4}{c}{Real exchange-rate returns}\\
 \hline
-1 & $0.65016\pm0.00207$ & $0.65016\pm0.00207$ & $0.64614\pm0.00333$\\
+1 & $0.65016\pm0.00207$ & $0.65016\pm0.00207$ & $0.64603\pm0.00332$\\
 5 & $0.63524\pm0.00380$ & $0.62853\pm0.00076$ & $0.62900\pm0.00074$\\
 10 & $0.62912\pm0.00091$ & $0.62688\pm0.00095$ & $0.62642\pm0.00059$\\
 30 & $0.62700\pm0.00064$ & $0.62525\pm0.00046$ & $0.62536\pm0.00061$\\
@@ -352,7 +356,7 @@ $M$ & Affine & Resampling & Kernel\\
 \hline
 \multicolumn{4}{c}{Simulated SV returns}\\
 \hline
-1 & $0.61782\pm0.00227$ & $0.61782\pm0.00227$ & $0.61231\pm0.00292$\\
+1 & $0.61782\pm0.00227$ & $0.61782\pm0.00227$ & $0.61223\pm0.00291$\\
 5 & $0.60394\pm0.00554$ & $0.59684\pm0.00107$ & $0.59700\pm0.00082$\\
 10 & $0.59578\pm0.00082$ & $0.59354\pm0.00054$ & $0.59395\pm0.00095$\\
 30 & $0.59346\pm0.00063$ & $0.59210\pm0.00068$ & $0.59208\pm0.00039$\\
@@ -458,9 +462,9 @@ from the kernel mixture and the likelihood.
 Numerical inversion can introduce error into the kernel update.
 When the difference from resampling is small, integration and
 inversion errors may affect the ranking. Sampling and bandwidth
-also matter. We did not vary numerical precision in these prediction
-runs, and hence we cannot tell how much of the score difference
-comes from inversion error. We tested only one kernel and one
+also matter. These prediction runs use the refined numerical update. Other
+sources of approximation remain, so a score difference alone does
+not identify the contribution of inversion error. We tested only one kernel and one
 bandwidth rule.
 
 The theoretical bound and the prediction score measure different

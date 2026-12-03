@@ -57,7 +57,7 @@ the slide sources and are hidden in the presentation PDF.
 11. Filtering-error recursion and the uniform-control question
 12. Project expectations
 13. Experiment setup and scoring
-14. Sample forecast paths
+14. Full-test-period rolling forecast paths
 15. Single-seed real-data scores
 16. Single-seed simulated-data scores
 17. Repeated-seed real-data means and variances
@@ -75,10 +75,13 @@ standard deviation. The simulated data seed is fixed at 1701. Scores are pooled
 by the number of valid origin--lead pairs before normalization by the same
 seed's positive-random reference.
 
-The two forecast examples use the existing viewers' selected origins and a
-fixed random choice among the 20 retained paths, without selecting by accuracy.
-Their plotted values have the viewers' float32 precision. Score calculations
-use the saved full-precision CSV values and all 100 paths per origin.
+The full-period forecast example joins one-step predictions at successive test
+origins, using a fixed sample index across the whole test period. Separate rows
+and identical vertical scales distinguish the methods. Run
+`python3 prepare_full_paths.py` after refreshing the saved viewers to rebuild
+these figures and their CSV data; this step also requires Matplotlib.
+The plotted values have the viewers' float32 precision. Score calculations use
+the saved full-precision CSV values and all 100 paths per origin.
 
 ## Sources
 

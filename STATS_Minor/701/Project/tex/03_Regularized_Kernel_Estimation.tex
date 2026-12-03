@@ -281,3 +281,27 @@ updated point set is given by
     }
 \]
 \end{proposition}
+
+
+\paragraph{Numerical inversion.}
+For each likelihood-weighted kernel component, we locate its mode
+and construct an integration grid. In a cell of width $\Delta$, let
+$d_0,d_{1/2},d_1$ denote its density values at the two endpoints and
+the midpoint. We use the Simpson mass
+\[
+    m=\frac{\Delta}{6}(d_0+4d_{1/2}+d_1).
+\]
+We scale the nonnegative linear interpolant of $d_0,d_1$ so that
+its integral equals $m$. After merging the component grids, the
+sum is a nonnegative piecewise-linear density, whose CDF is
+piecewise quadratic. If a selected cell has endpoint density values
+$a,b$ and a fraction $u$ of its mass is required, its relative
+position is computed by
+\[
+    z=\frac{u(a+b)}{a+\sqrt{a^2+(b-a)u(a+b)}},\qquad
+    h=x_{\mathrm{left}}+z\Delta.
+\]
+We take $z=0$ at $u=0$. This evaluates the inverse of the numerical
+CDF within the selected cell without an iterative root search.
+The finite integration grid and its density approximation still
+introduce numerical error.

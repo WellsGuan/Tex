@@ -19,34 +19,16 @@ S_A=\frac{\sum_{t,a}C_{t,a}^{A}}{\sum_{t,a}C_{t,a}^{\mathrm{random}}}.
 \talknote{The real sample covers available quotes from 1971 to November 2026. Remove missing price rows before forming returns. Parameters remain fixed after the initial fit. There are 14,005 valid origin-lead pairs, with fewer targets at longer leads. The random reference uses a training-second-moment scale.}{Project report, Sections 4 and 5. FRED: \url{https://fred.stlouisfed.org/series/DEXUSUK}. Single-run CSVs record counts 2803, 2802, 2801, 2800, 2799.}
 \end{frame}
 
-\begin{frame}[t]{Forecast Examples}
+\begin{frame}[t]{Forecast Paths over the Full Test Period}
 \small
-One sampled path per method, $N_e=512$, forecast seed 701.
-\methodlegend
+Real data: one sampled path per method, $N_e=512$, seed 701.
 \begin{center}
-\begin{tikzpicture}
-\begin{groupplot}[group style={group size=2 by 1,horizontal sep=1.0cm},
- resultaxis,xtick={1,2,3,4,5},xlabel={Forecast lead},ylabel={Log return},
- height=4.5cm,ytick distance=0.01,y tick label style={/pgf/number format/fixed,/pgf/number format/precision=2}]
-\nextgroupplot[title={Real returns}]
-\addplot[affine,dashed] table[x=lead,y=affine,col sep=comma]{data/paths_real.csv};
-\addplot[resampling,dashdotted] table[x=lead,y=resampling,col sep=comma]{data/paths_real.csv};
-\addplot[kernel] table[x=lead,y=kernel,col sep=comma]{data/paths_real.csv};
-\addplot[ar,mark=square*,mark size=1.4pt] table[x=lead,y=ar1,col sep=comma]{data/paths_real.csv};
-\addplot[black,very thick,mark=*,mark size=1.7pt] table[x=lead,y=observed,col sep=comma]{data/paths_real.csv};
-\nextgroupplot[title={SV simulation},ylabel={}]
-\addplot[affine,dashed] table[x=lead,y=affine,col sep=comma]{data/paths_simulation.csv};
-\addplot[resampling,dashdotted] table[x=lead,y=resampling,col sep=comma]{data/paths_simulation.csv};
-\addplot[kernel] table[x=lead,y=kernel,col sep=comma]{data/paths_simulation.csv};
-\addplot[ar,mark=square*,mark size=1.4pt] table[x=lead,y=ar1,col sep=comma]{data/paths_simulation.csv};
-\addplot[black,very thick,mark=*,mark size=1.7pt] table[x=lead,y=observed,col sep=comma]{data/paths_simulation.csv};
-\end{groupplot}
-\end{tikzpicture}
+\includegraphics[width=\textwidth,height=5.6cm,keepaspectratio]{figures/full_paths_real.pdf}
 \end{center}
-\scriptsize Black curves: observed returns. Real origin: 3 February 2017.
-Simulated origin: $t=12637$.
-\source{These paths illustrate draws from predictive distributions. The following scores use all 100 paths per origin.}
-\talknote{The origins match the manuscript's randomly selected windows. A separate fixed random draw picks path 6 for real data and path 20 for simulation among the viewer's 20 retained paths, without checking forecast error. Display values come from its float32 payload; the scoring tables use full-precision original CSVs.}{Project report, Section 5.3. Existing forecast viewers, seed 701, ensemble 512, real origin 11566 and simulated origin 12637. Derived data and source hashes are in data/metadata.json.}
+\scriptsize One-step forecasts joined across all 2,803 test targets.
+Each method uses the observed history available at the preceding origin.
+\source{All panels share the time axis and vertical scale. These are rolling predictions, not free-running trajectories.}
+\talknote{Use the same retained sample index at every rolling origin. Path 6 is chosen without looking at forecast accuracy. All one-step forecasts cover 2 September 2015 through 23 November 2026. Each row has its own color and the same vertical limits. The SV-simulation counterpart is available in the presentation figures folder.}{Saved forecast viewer, seed 701 and ensemble 512. Derived values and source hashes are in data/full\_paths\_metadata.json.}
 \end{frame}
 
 \begin{frame}[t]{Forecast Accuracy: Real Data}

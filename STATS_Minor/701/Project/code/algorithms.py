@@ -166,7 +166,7 @@ class RegularizedKernelUpdate(EnsembleUpdate):
         with np.errstate(over="ignore"):
             return -np.logaddexp(0, z) - np.logaddexp(0, -z) - points / 2 - np.exp(y - points) / 2
 
-    def _posterior_cdf(self, h, y):
+    def _posterior_representation(self, h, y):
         bandwidth = self.bandwidth
         if bandwidth is None:
             bandwidth = 3 * self.q * np.sqrt(2 * np.pi) / (2 * np.pi**2 * h.size)
@@ -200,31 +200,61 @@ class RegularizedKernelUpdate(EnsembleUpdate):
         if not np.isfinite(maximum) or np.any(np.diff(knots, axis=1) <= 0):
             raise ValueError("kernel grid exceeds the supported numerical range")
         density = np.exp(log_density - maximum)
-        cell_density = (density[:, :-1] + density[:, 1:]) / 2
-        changes = np.diff(np.pad(cell_density, ((0, 0), (1, 1))), axis=1)
+        widths = np.diff(knots, axis=1)
+        middle = knots[:, :-1] + widths / 2
+        log_middle = self._log_density(middle, centers[:, None], bandwidth, y) + np.log(counts[:, None])
+        middle_density = np.exp(log_middle - maximum)
+        average = (density[:, :-1] + 4 * middle_density + density[:, 1:]) / 6
+        trapezoid = (density[:, :-1] + density[:, 1:]) / 2
+        correction = np.divide(average, trapezoid, out=np.zeros_like(average), where=trapezoid > 0)
+        left = density[:, :-1] * correction
+        right = density[:, 1:] * correction
+        slopes = (right - left) / widths
+        jumps = np.pad(left, ((0, 0), (0, 1))) - np.pad(right, ((0, 0), (1, 0)))
+        slope_jumps = np.diff(np.pad(slopes, ((0, 0), (1, 1))), axis=1)
         order = np.argsort(knots.ravel())
         x, starts = np.unique(knots.ravel()[order], return_index=True)
-        changes = np.add.reduceat(changes.ravel()[order], starts)
-        levels = np.maximum(np.cumsum(changes, dtype=np.longdouble)[:-1], 0)
-        mass = levels * np.diff(x)
+        jumps = np.add.reduceat(jumps.ravel()[order].astype(np.longdouble), starts)
+        slope_jumps = np.add.reduceat(slope_jumps.ravel()[order].astype(np.longdouble), starts)
+        centered = x.astype(np.longdouble) - np.median(x)
+        slope = np.cumsum(slope_jumps, dtype=np.longdouble)[:-1]
+        levels = (np.cumsum(jumps, dtype=np.longdouble)
+                  + centered * np.cumsum(slope_jumps, dtype=np.longdouble)
+                  - np.cumsum(centered * slope_jumps, dtype=np.longdouble))[:-1]
+        cell_left = np.maximum(levels, 0)
+        cell_right = np.maximum(levels + slope * np.diff(x), 0)
+        mass = (cell_left + cell_right) * np.diff(x) / 2
         cumulative = np.concatenate(([0], np.cumsum(mass, dtype=np.longdouble)))
         if not np.isfinite(cumulative[-1]) or cumulative[-1] <= 0:
             raise ValueError("regularized posterior has no numerically resolved mass")
         cumulative = np.asarray(cumulative / cumulative[-1], dtype=float)
         cumulative[-1] = 1.0
+        return x, cumulative, cell_left, cell_right
+
+    def _posterior_cdf(self, h, y):
+        x, cumulative, _, _ = self._posterior_representation(h, y)
         return x, cumulative
+
+    @staticmethod
+    def _inverse_cdf(x, cumulative, cell_left, cell_right, probability):
+        right = np.clip(np.searchsorted(cumulative, probability, side="left"), 1, x.size - 1)
+        left = right - 1
+        fraction = np.clip((probability - cumulative[left]) / (cumulative[right] - cumulative[left]), 0, 1)
+        total = cell_left[left] + cell_right[left]
+        a = np.asarray(cell_left[left] / total, dtype=float)
+        b = np.asarray(cell_right[left] / total, dtype=float)
+        denominator = a + np.sqrt(np.maximum(a * a + (b - a) * fraction, 0))
+        position = np.divide(fraction, denominator, out=np.zeros_like(fraction), where=denominator > 0)
+        return x[left] + np.clip(position, 0, 1) * (x[right] - x[left])
 
     def _update(self, data):
         h = data[:-1]
         y = 2 * np.log(max(abs(data[-1] - self.mu_r), np.sqrt(self.epsilon)))
-        x, cumulative = self._posterior_cdf(h, y)
+        x, cumulative, cell_left, cell_right = self._posterior_representation(h, y)
         Z = self.rng.standard_normal(h.size)
         v = np.clip(erf(np.abs(Z) / np.sqrt(2)), np.nextafter(0.0, 1.0), np.nextafter(1.0, 0.0))
         probability = np.clip(1 - v, np.nextafter(0.0, 1.0), np.nextafter(1.0, 0.0))
-        right = np.clip(np.searchsorted(cumulative, probability, side="left"), 1, x.size - 1)
-        left = right - 1
-        fraction = (probability - cumulative[left]) / (cumulative[right] - cumulative[left])
-        return x[left] + fraction * (x[right] - x[left])
+        return self._inverse_cdf(x, cumulative, cell_left, cell_right, probability)
 
 
 optimal_affine_update = OptimalAffineUpdate()
