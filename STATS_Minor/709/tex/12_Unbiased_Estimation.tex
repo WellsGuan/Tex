@@ -1,0 +1,206 @@
+\section{Unbiased Estimation and UMVUE (Lecture 12)}
+\label{review:unbiased}
+\reviewhigh Know the four distinct notions: unbiasedness, sufficiency,
+completeness, and uniform minimum variance. All expectations below must
+exist for every distribution in the stated model.
+
+\subsection{Rao--Blackwell improvement}
+\reviewhigh Review the assumptions, conclusion, and proof.
+\begin{definition}
+$T$ is sufficient if the conditional law of the full data given $T$ has a
+version independent of the unknown distribution. A square-integrable
+$U$ is unbiased for $q(P)$ if $E_PU=q(P)$ for every $P$ in the model.
+A UMVUE has variance no larger than every other square-integrable
+unbiased estimator, simultaneously for every $P$.
+\end{definition}
+\begin{theorem}[Rao--Blackwell]
+If $T$ is sufficient and $U$ is square-integrable, the common conditional
+expectation $U^*=E(U\mid T)$ is an estimator independent of the unknown
+parameter, has the same mean, and satisfies
+\[
+ E_P(U-q)^2=E_P(U^*-q)^2+E_P\operatorname{Var}_P(U\mid T).
+\]
+Equality of risks at $P$ holds exactly when $U=U^*$ $P$-almost surely.
+For convex loss, conditional Jensen gives the analogous risk improvement.
+\end{theorem}
+\begin{proof}
+Write $U-q=(U-U^*)+(U^*-q)$. The cross term has expectation zero by
+conditioning on $T$. Also $E_PU^*=E_PU$. Sufficiency ensures the
+conditional expectation can be computed from the same conditional kernel
+for every $P$; without it the proposed improvement may involve the unknown
+parameter. The nonnegative residual second moment proves the equality
+criterion. Conditional Jensen proves the final assertion.
+\end{proof}
+
+\subsection{Completeness and Lehmann--Scheffe}
+\reviewhigh Review the assumptions, conclusion, and proof.
+\begin{definition}
+$T$ is complete if every measurable $a$ with $E_P|a(T)|<\infty$ for all
+$P$ satisfies
+\[
+ [E_Pa(T)=0\text{ for all }P]\quad\Longrightarrow\quad
+ [a(T)=0\ P\text{-a.s. for all }P].
+\]
+Bounded completeness requires this only for bounded $a$. A one-to-one
+bimeasurable transformation preserves completeness and sufficiency.
+\end{definition}
+\begin{theorem}[Lehmann--Scheffe]
+If $T$ is complete and sufficient and a square-integrable unbiased
+estimator of $q(P)$ exists, then $E(U\mid T)$ is the unique UMVUE
+(up to almost-sure equality under every $P$).
+\end{theorem}
+\begin{proof}
+For any two unbiased estimators $U,V$, their Rao--Blackwellizations
+$h(T),k(T)$ have the same mean under every $P$. Completeness gives
+$h(T)=k(T)$ under every $P$. Thus $h$ has variance bounded by that of
+every $V$. If $V$ is also a UMVUE, equality in Rao--Blackwell implies
+$V=E(V\mid T)=h(T)$ under every $P$.
+\end{proof}
+
+\begin{theorem}[Full exponential-family completeness]
+For a dominated family
+$p_\eta(x)=h(x)\exp\{\eta^\top T(x)-A(\eta)\}$ whose natural
+parameter set contains a nonempty open subset of $\mathbb R^k$,
+$T$ is sufficient and complete.
+\end{theorem}
+\begin{proof}
+Factorization gives sufficiency. Suppose $E_\eta a(T)=0$ throughout the
+family. Choose an interior point $\eta_0$ and form the finite signed measure
+$\nu(B)=E_{\eta_0}[a(T)1_{\{T\in B\}}]$. Its Laplace transform
+vanishes in a neighborhood of zero, since
+\[
+ \int e^{t^\top z}\nu(dz)
+ =e^{A(\eta_0+t)-A(\eta_0)}E_{\eta_0+t}a(T)=0.
+\]
+Absolute integrability on a sufficiently small box follows by bounding
+$e^{t^\top T}$ by a sum over the box vertices. Uniqueness of Laplace
+transforms for finite signed measures with such exponential moments
+(an external analytic input) gives $\nu=0$, hence $a(T)=0$
+$P_{\eta_0}$-a.s. All densities have the same support and positive
+exponential factor, so the same holds for every $\eta$.
+\end{proof}
+
+\subsection{Three construction methods and worked examples}
+\reviewmid Study only: Lecture 12 Section 4 and its linked Exercises
+3, 4 and 6 are not directly tested. These examples explain the general
+theorems. First find an unbiased function of a complete sufficient
+statistic; alternatively condition any convenient unbiased estimator.
+\begin{example}[Uniform endpoint, including the boundary term]
+For iid $U(0,\theta)$ data, $M=X_{(n)}$ has density
+$nt^{n-1}/\theta^n$ on $(0,\theta)$ and is sufficient. If $E_\theta a(M)=0$,
+then
+\[
+ \int_0^\theta a(t)t^{n-1}dt=0\qquad(\theta>0).
+\]
+Differentiation
+gives $a=0$ Lebesgue-a.e., proving completeness. For differentiable $q$,
+\[
+ h(t)=q(t)+\frac{t}{n}q'(t)
+\]
+is unbiased provided $\lim_{t\downarrow0}t^nq(t)=0$ and the required
+integrability holds: integrate $(t^nq(t))'$ from $0$ to $\theta$.
+In particular $(n+1)M/n$ is the UMVUE of $\theta$.
+\end{example}
+
+\begin{example}[Poisson and binomial]
+For iid Poisson$(\theta)$, $T=\sum X_i\sim\operatorname{Pois}(n\theta)$
+is complete sufficient. Its factorial moments give
+$(T)_r/n^r$ as the UMVUE of $\theta^r$ and
+$(1-1/n)^T$ as the UMVUE of $e^{-\theta}$, with $0^0=1$.
+For iid Bin$(k,p)$ data, $T\sim\operatorname{Bin}(nk,p)$ is complete
+sufficient and
+\[
+ P(X_1=1\mid T=t)
+ =\frac{\binom{k}{1}\binom{(n-1)k}{t-1}}{\binom{nk}{t}}
+\]
+is the UMVUE of $kp(1-p)^{k-1}$. The conditional formula follows by
+viewing the $t$ successes as a uniformly chosen subset of $nk$ trials.
+\end{example}
+
+\begin{example}[Exponential survival probability]
+Let $X_i$ have exponential mean $\theta$ and $n\ge2$. Then
+$T=\sum X_i$ is complete sufficient. The transformation
+$(X_1,\sum_{i>1}X_i)\mapsto(V,T)$ with $V=X_1/T$ has Jacobian $T$;
+the joint density factors into Gamma$(n,\text{scale }\theta)$ for $T$
+and Beta$(1,n-1)$ for $V$. Consequently the UMVUE of $e^{-t/\theta}$,
+for $t\ge0$, is
+\[
+ P(X_1>t\mid T)=\left(1-\frac tT\right)_+^{n-1}.
+\]
+For $n=1$, the answer is simply $1_{\{X_1>t\}}$.
+\end{example}
+
+\reviewoptional The full nonparametric family of iid Lebesgue-density
+distributions has complete sufficient order statistics. Here is a direct
+argument that also explains the role of the model being the full family.
+\begin{proof}
+Sufficiency follows because, off ties (a null event), the ordering
+permutation conditional on the order statistics is uniform. If $a$ has
+mean zero under every iid density, put
+$b(x_1,\ldots,x_n)=a(x_{(1)},\ldots,x_{(n)})$. Fix densities
+$f_1,\ldots,f_n$ and expand the integral of $b$ against
+$[\sum t_j f_j]^{\otimes n}$, first normalizing by $\sum t_j$.
+This homogeneous polynomial is zero for all positive $t_j$. The
+coefficient of $t_1\cdots t_n$ is
+$n!\int b\prod f_j$, by symmetry, so it vanishes. Taking uniform
+densities on bounded intervals shows that the locally integrable $b$
+integrates to zero on every rectangle; hence $b=0$ Lebesgue-a.e.
+Local integrability follows from the assumed integrability under a
+uniform density on a larger bounded interval. All iid density models
+are absolutely continuous, proving completeness.
+\end{proof}
+Thus, on the relevant finite-second-moment classes, symmetric unbiased
+statistics such as $\bar X$, $S^2$, $F_n(t)$, and
+\[
+ \frac{1}{n(n-1)}\sum_{i\ne j}X_iX_j
+ =\bar X^2-\frac{S^2}{n}=P_nX^2-S^2
+\]
+are UMVUEs of $EX$, $\operatorname{Var}X$, $F(t)$, and $(EX)^2$.
+
+\subsection{Covariance characterization and Basu}
+\reviewoptional A third method characterizes a UMVUE without finding
+a complete statistic.
+\begin{theorem}
+A square-integrable unbiased $U$ is UMVUE iff
+$E_P(UV)=0$ for every square-integrable $V$ with $E_PV=0$ for all $P$.
+If $U=h(T)$ for sufficient $T$, it suffices to check such $V$ that are
+functions of $T$.
+\end{theorem}
+\begin{proof}
+If $U$ is UMVUE, $U+aV$ is unbiased for every real $a$.
+The quadratic variance has its minimum at $a=0$, forcing
+$\operatorname{Cov}_P(U,V)=0$. Conversely write any unbiased competitor
+as $U+V$; its variance is $\operatorname{Var}_P U+\operatorname{Var}_P V$.
+For the restricted assertion replace $V$ by $E(V\mid T)$; the covariance
+with $h(T)$ is unchanged. This also proves linearity of UMVUEs.
+\end{proof}
+\begin{example}[Nonexistence of nonconstant UMVUEs in a location model]
+For one observation $X\sim U(\theta-1/2,\theta+1/2)$, $\theta\in\mathbb R$,
+only constant targets can have a UMVUE. Indeed, if $U(X)$ is a UMVUE,
+orthogonality to all zero-mean unbiased statistics gives
+\[
+ \int_{\theta-1/2}^{\theta+1/2}U(x)e^{2\pi imx}dx=0
+ \quad(m\in\mathbb Z\setminus\{0\}).
+\]
+The real and imaginary parts are admissible bounded zero-mean statistics
+for every $\theta$. Uniqueness of Fourier coefficients in $L^2$ on a
+unit interval implies that $U$ is constant almost everywhere on each
+such interval. Overlapping intervals force the constants to agree,
+so $U$ is globally constant almost everywhere and its mean is constant.
+This illustrates that a UMVUE need not exist even when unbiased
+estimators exist (for example, $X$ is unbiased for $\theta$).
+\end{example}
+\reviewoptional An ancillary statistic has a parameter-independent law.
+\begin{theorem}[Basu]
+If $T$ is boundedly complete and sufficient and $V$ is ancillary, then
+$T$ and $V$ are independent under every model distribution.
+\end{theorem}
+\begin{proof}
+For an event $B$ concerning $V$, sufficiency makes
+$h_B(T)=P(V\in B\mid T)$ parameter free, while ancillarity makes
+$p_B=P(V\in B)$ constant over the model. Since $E(h_B-p_B)=0$,
+bounded completeness gives $h_B=p_B$ almost surely. This is independence.
+\end{proof}
+For $N(\mu,1)$ observations, $\bar X$ is complete sufficient and $S^2$
+is ancillary; therefore they are independent. ``Boundedly complete''
+does not mean that the statistic itself must be bounded.

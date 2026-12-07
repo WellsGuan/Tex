@@ -1,0 +1,294 @@
+\section{White-Noise Replacement after Parabolic Rescaling}
+\label{sec:noise-replacement}
+
+\subsection{The equation and the rescaled field}
+
+We use the unattenuated case $c=1$ of Section~4 and write
+$v^\rho=u^\rho$ in this section. Thus
+\begin{equation}
+ v_t^\rho
+ =\mathcal G_t v_0
+ +\int_0^t\mathcal G_{t+\rho-r}
+       [\sigma(v_r^\rho)\,dW_r].
+ \label{eq:nr-original}
+\end{equation}
+We work in spatial dimension two, with
+\[
+ G_t(x)=\frac{1}{2\pi t}e^{-|x|^2/(2t)},\qquad
+ L(a)=\log(1+a),\qquad
+ L_\rho=L(1/\rho),\qquad
+ \gamma_\rho^2=\frac{4\pi}{L_\rho}.
+\]
+Assume that $\sigma:\R\to(0,\infty)$ is bounded and Lipschitz,
+and put $K=\|\sigma\|_\infty$. For the noise coupling below, assume
+also that $\sigma(U_r^\rho)$ is spatially homogeneous. Constant
+deterministic initial data $v_0\equiv a$ give this property. The
+rescaling and martingale identities themselves do not require
+constant initial data.
+
+As in Section~4, define
+\[
+ U_s^\rho(z)=v_{\rho s}^\rho(\sqrt\rho\,z),\qquad
+ U_0^\rho(z)=v_0(\sqrt\rho\,z).
+\]
+For a finite-volume Borel set $A\subset\R_+\times\R^2$, set
+\[
+ W^{(\rho)}(A)
+ =\rho^{-1}W\bigl(\{(\rho s,\sqrt\rho\,z):(s,z)\in A\}\bigr).
+\]
+The space--time volume is multiplied by $\rho^2$, so $W^{(\rho)}$
+is again a standard space--time white noise. Since
+\[
+ G_{\rho a}(\sqrt\rho\,z)=\rho^{-1}G_a(z),\qquad
+ W(d(\rho s),d(\sqrt\rho\,z))=\rho\,W^{(\rho)}(ds,dz),
+\]
+the mild equation becomes
+\begin{equation}
+ U_s^\rho
+ =\mathcal G_s U_0^\rho
+ +\int_0^s\mathcal G_{s+1-r}
+       [\sigma(U_r^\rho)\,dW_r^{(\rho)}].
+ \label{eq:nr-rescaled}
+\end{equation}
+The spatial cutoff is now $1$.
+
+\subsection{Fixing the terminal time gives a martingale}
+
+Fix an original terminal time $T>0$ and put $R=T/\rho$.
+For $0\le s\le R$, define
+\begin{equation}
+ M_s^{\rho,R}(x)
+ =\mathcal G_{R-s}U_s^\rho(x)-\mathcal G_R U_0^\rho(x).
+ \label{eq:nr-martingale}
+\end{equation}
+Applying $\mathcal G_{R-s}$ to \eqref{eq:nr-rescaled} and using
+the semigroup property gives
+\begin{equation}
+ M_s^{\rho,R}(x)
+ =\int_0^s\mathcal G_{R+1-r}
+       [\sigma(U_r^\rho)\,dW_r^{(\rho)}](x).
+ \label{eq:nr-martingale-integral}
+\end{equation}
+The integrand depends on the fixed horizon $R$ and the integration
+time $r$, rather than on the running upper endpoint $s$. Therefore,
+for fixed $R,x$, this is a continuous square-integrable martingale.
+Indeed, the It\^o isometry gives
+\[
+ \E|M_s^{\rho,R}(x)|^2
+ \le\frac{K^2}{4\pi}\int_0^s\frac{dr}{R+1-r}
+ =\frac{K^2}{4\pi}\log\frac{R+1}{R+1-s}.
+\]
+At the terminal time,
+\begin{equation}
+ M_R^{\rho,R}(x)
+ =v_T^\rho(\sqrt\rho\,x)
+  -\mathcal G_Tv_0(\sqrt\rho\,x).
+ \label{eq:nr-terminal}
+\end{equation}
+More generally,
+\[
+ M_s^{\rho,R}(x)
+ =\mathcal G_{T-\rho s}v_{\rho s}^\rho(\sqrt\rho\,x)
+  -\mathcal G_Tv_0(\sqrt\rho\,x).
+\]
+The process $v_t^\rho-\mathcal G_t v_0$, with its terminal time
+varying together with $t$, is generally not a martingale. It is the
+fixed-terminal-time process \eqref{eq:nr-martingale} that we use.
+
+\subsection{The spatial averaging parameter}
+
+Following equations (5.47)--(5.48) of \cite{DunlapGraham2026}, let
+\[
+ B_{\xi,k}=\xi(k+[0,1)^2),\qquad k\in\Z^2,
+\]
+and let $k_\xi(z)$ be the unique integer vector such that
+$z\in B_{\xi,k_\xi(z)}$. Define
+\begin{equation}
+ (\mathcal S_\xi f)(z)
+ =\frac1{\xi^2}\int_{B_{\xi,k_\xi(z)}}f(y)\,dy.
+ \label{eq:nr-block-average}
+\end{equation}
+Thus $\xi$ is the spatial side length of an averaging square.
+It is not a heat-semigroup time parameter. The corresponding
+area and diffusive time scale are $\xi^2$. In particular, the
+replacement coefficient is
+\[
+ \bigl(\mathcal S_{\xi_r}[\sigma^2\circ U_r^\rho]\bigr)^{1/2},
+\]
+which is the square root of the average of $\sigma^2$, rather than
+the average of $\sigma$.
+
+Let $a_\rho>0$ be deterministic. For $0\le r<R$, choose
+\begin{equation}
+ \boxed{\quad\eta_r=R+1-r,\qquad
+        \xi_r=\sqrt{a_\rho(R-r)}.\quad}
+ \label{eq:nr-scales}
+\end{equation}
+The first parameter is the heat-kernel time in
+\eqref{eq:nr-martingale-integral}; the second is the block side
+length used in the coupling. The coupling result permits any
+deterministic positive measurable path $\xi_r$. At the single
+endpoint $r=R$, we can assign any positive value to $\xi_R$;
+this does not change any stochastic or time integral below.
+
+\subsection{Noise replacement and its error}
+
+We apply Proposition B.1 of \cite{DunlapGraham2026} with
+\[
+ t_0=0,\qquad w_r=\sigma(U_r^\rho),\qquad
+ \eta_r=R+1-r,
+\]
+and with the path $\xi_r$ in \eqref{eq:nr-scales}. Lemma B.2 of
+that paper verifies that the constructed noise
+$\widetilde W^\rho$ is a standard space--time white noise.
+The quantitative replacement estimate is the conclusion of
+Proposition B.1, equation (B.1).
+
+Define the coupled martingale
+\begin{equation}
+ \widetilde M_s^{\rho,R}(x)
+ =\int_0^s\mathcal G_{R+1-r}
+ \left[\bigl(\mathcal S_{\xi_r}
+       [\sigma^2\circ U_r^\rho]\bigr)^{1/2}
+       d\widetilde W_r^\rho\right](x).
+ \label{eq:nr-replacement}
+\end{equation}
+The two noises are coupled; they are not assumed independent.
+The replacement error satisfies
+\begin{align}
+ \E|M_s^{\rho,R}(x)-\widetilde M_s^{\rho,R}(x)|^2
+ &\le\frac1{2\pi^3}\int_0^s
+       \frac{\xi_r^2}{(R+1-r)^2}
+       \sup_y\E|\sigma(U_r^\rho(y))|^2\,dr \notag\\
+ &\le\frac{K^2a_\rho}{2\pi^3}
+       \int_0^s\frac{R-r}{(R+1-r)^2}\,dr.
+ \label{eq:nr-error-integral}
+\end{align}
+With $u=R-r$, the remaining deterministic integral is
+\begin{align*}
+ \int_0^s\frac{R-r}{(R+1-r)^2}\,dr
+ &=\int_{R-s}^{R}\left(\frac1{1+u}-\frac1{(1+u)^2}\right)du\\
+ &=\log\frac{R+1}{R-s+1}
+   +\frac1{R+1}-\frac1{R-s+1}.
+\end{align*}
+Consequently,
+\begin{equation}
+ \boxed{\quad
+ \E|M_R^{\rho,R}(x)-\widetilde M_R^{\rho,R}(x)|^2
+ \le\frac{K^2a_\rho}{2\pi^3}
+       \left[L(R)-\frac{R}{1+R}\right].\quad}
+ \label{eq:nr-terminal-error}
+\end{equation}
+For fixed $T>0$, $R=T/\rho$ and $L(R)/L_\rho\to1$.
+This gives two useful choices.
+
+\paragraph{Replacement after fluctuation normalization.}
+Take $a_\rho=L_\rho^{-1}$, so that
+\[
+ \boxed{\xi_r=\sqrt{\frac{R-r}{L_\rho}}.}
+\]
+Multiplying \eqref{eq:nr-terminal-error} by $\gamma_\rho^2$ gives
+\begin{equation}
+ \E\left|\gamma_\rho M_R^{\rho,R}(x)
+            -\gamma_\rho\widetilde M_R^{\rho,R}(x)\right|^2
+ \le\frac{2K^2}{\pi^2L_\rho^2}
+       \left[L(T/\rho)-\frac{T}{T+\rho}\right]
+ =O(L_\rho^{-1}).
+ \label{eq:nr-normalized-error}
+\end{equation}
+Both terms are martingales with respect to the same filtration.
+For each fixed $x$, Doob's inequality also gives
+\[
+ \E\sup_{0\le s\le R}
+ \left|\gamma_\rho
+       (M_s^{\rho,R}(x)-\widetilde M_s^{\rho,R}(x))\right|^2
+ \le4\E\left|\gamma_\rho
+       (M_R^{\rho,R}(x)-\widetilde M_R^{\rho,R}(x))\right|^2
+ =O(L_\rho^{-1}).
+\]
+Thus the replacement error tends to zero for the normalized
+fluctuation, uniformly over the martingale time interval at a fixed
+spatial point. For the unnormalized martingale, this same choice
+only gives a bounded mean-square error, rather than a vanishing one.
+
+\paragraph{Replacement without fluctuation normalization.}
+If a vanishing unnormalized error is needed, we may instead take
+$a_\rho=L_\rho^{-2}$. Then
+\[
+ \xi_r=\frac{\sqrt{R-r}}{L_\rho},\qquad
+ \E|M_R^{\rho,R}(x)-\widetilde M_R^{\rho,R}(x)|^2
+ =O(L_\rho^{-1}).
+\]
+More generally, $a_\rho L(T/\rho)\to0$ is sufficient for this
+unnormalized replacement estimate. A later approximation of the
+block average must still be checked at the chosen scale.
+
+\subsection{Returning to the original coordinates}
+
+At original time $s=\rho r$, the block side length is
+\begin{equation}
+ \zeta_s=\sqrt\rho\,\xi_{s/\rho}
+        =\sqrt{a_\rho(T-s)}.
+ \label{eq:nr-original-block}
+\end{equation}
+Indeed, the block averages obey the exact scaling identity
+\[
+ \mathcal S_{\xi_r}[\sigma^2\circ U_r^\rho](x)
+ =\mathcal S_{\sqrt\rho\,\xi_r}
+       [\sigma^2\circ v_{\rho r}^\rho](\sqrt\rho\,x).
+\]
+Scaling $\widetilde W^\rho$ back to the original coordinates gives
+a standard white noise $\widehat W^\rho$. Therefore
+\eqref{eq:nr-terminal} and \eqref{eq:nr-replacement} give
+\begin{equation}
+ v_T^\rho(y)-\mathcal G_Tv_0(y)
+ \approx
+ \int_0^T\mathcal G_{T+\rho-s}
+ \left[\bigl(\mathcal S_{\zeta_s}
+       [\sigma^2\circ v_s^\rho]\bigr)^{1/2}
+       d\widehat W_s^\rho\right](y),
+ \label{eq:nr-original-approximation}
+\end{equation}
+where the mean-square error is bounded by the right side of
+\eqref{eq:nr-terminal-error}. In particular, the first choice above
+is exactly
+\begin{equation}
+ \boxed{\quad\zeta_s
+  =\sqrt{\frac{T-s}{L(1/\rho)}},\qquad
+  \eta_s^{\mathrm{orig}}=T+\rho-s.\quad}
+ \label{eq:nr-paper-path}
+\end{equation}
+For this choice, multiplying both sides of
+\eqref{eq:nr-original-approximation} by $\gamma_\rho$ gives a
+mean-square error of order $L_\rho^{-1}$.
+
+The block operator $\mathcal S_\zeta$ should also be distinguished
+from the paper's logarithmic time change
+\[
+ \mathsf S_\rho(t)=\frac{L(t/\rho)}{L_\rho}.
+\]
+If that time change is used in a subsequent coefficient
+approximation, the corresponding parameter is
+\[
+ \mathsf S_\rho(\zeta_s^2)
+ =\frac{\log\left(1+\dfrac{T-s}{\rho L_\rho}\right)}{L_\rho}
+ =\frac{L(\xi_{s/\rho}^2)}{L_\rho},
+\]
+not $\mathsf S_\rho(\zeta_s)$.
+
+\subsection{The remaining quadratic-variation calculation}
+
+Lemma B.2 makes the driving noise standard, but the coefficient
+in \eqref{eq:nr-replacement} is still random. Its martingale bracket is
+\begin{align*}
+ \langle\widetilde M^{\rho,R}(x)\rangle_s
+ &=\int_0^s\int_{\R^2}G_{R+1-r}(x-z)^2
+       \mathcal S_{\xi_r}[\sigma^2\circ U_r^\rho](z)\,dz\,dr\\
+ &=\frac1{4\pi}\int_0^s
+   \frac{\mathcal G_{(R+1-r)/2}
+       \mathcal S_{\xi_r}[\sigma^2\circ U_r^\rho](x)}{R+1-r}\,dr.
+\end{align*}
+Here we used $G_a^2=(4\pi a)^{-1}G_{a/2}$ in dimension two.
+To obtain a Brownian or Gaussian limit, one must still analyze
+this quadratic variation after the desired normalization and time
+change. The white-noise replacement alone does not identify that limit.

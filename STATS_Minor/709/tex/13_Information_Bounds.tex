@@ -1,0 +1,173 @@
+\section{Fisher Information and Finite-Sample Bounds (Lecture 13)}
+\label{review:information}
+\reviewhigh Distinguish information for one observation from information
+for the entire sample. In this section $I_X$ denotes the latter when $X$
+is the full data. Scores are column vectors and $Dq$ is a $k\times d$
+Jacobian for $q:\mathbb R^d\to\mathbb R^k$.
+
+\subsection{Regular score identities}
+\reviewhigh Review the assumptions, conclusion, and proof.
+\begin{proposition}
+Suppose the model has a common dominating measure and parameter-independent
+support, positive densities on that support, and locally integrable
+derivative envelopes permitting the indicated differentiations. Then
+\[
+ s_\theta=\nabla_\theta\log p_\theta,
+ \quad E_\theta s_\theta=0,\quad
+ I_X(\theta)=E_\theta s_\theta s_\theta^\top
+ =-E_\theta D^2_\theta\log p_\theta.
+\]
+Independent observations have additive information.
+\end{proposition}
+\begin{proof}
+Differentiate $\int p_\theta=1$ once to get
+$\int\nabla p_\theta=0$. Differentiate twice and use
+\[
+ D^2\log p_\theta=(D^2p_\theta)/p_\theta-s_\theta s_\theta^\top.
+\]
+For independent $X,Y$, the joint score is $s_X+s_Y$ and the cross
+moments vanish because the individual scores have mean zero.
+\end{proof}
+
+\begin{proposition}[Information cannot increase under a statistic]
+Under the regularity needed for both induced models,
+\[
+ s_{T,\theta}(T)=E_\theta(s_{X,\theta}\mid T),\qquad
+ I_X-I_T=E_\theta\operatorname{Cov}_\theta(s_{X,\theta}\mid T)
+ \succeq0.
+\]
+A sufficient statistic preserves information.
+\end{proposition}
+\begin{proof}
+Differentiate expectations of bounded functions $b(T)$ to obtain
+\[
+ E[b(T)s_X]=E[b(T)s_T(T)],
+\]
+which identifies the conditional score.
+Apply the conditional covariance decomposition. For sufficient $T$, the
+conditional law of $X$ given $T$ is parameter free, so differentiating
+the factorized likelihood makes $s_X$ a function of $T$.
+Equality at one parameter value by itself does not establish global
+sufficiency without further assumptions.
+\end{proof}
+
+\subsection{Vector Cramer--Rao inequality and equality}
+\reviewhigh Review the assumptions, conclusion, and proof.
+\begin{theorem}[CRLB]
+Let $U\in\mathbb R^k$ be square-integrable and unbiased for $q(\theta)$.
+Suppose $I_X(\theta)$ is positive definite and differentiation can pass
+through the expectations of $1$ and each component of $U$. Then
+\[
+ \operatorname{Cov}_\theta(U)\succeq
+ Dq(\theta)I_X(\theta)^{-1}Dq(\theta)^\top.
+\]
+Equality holds iff
+$U-q(\theta)=Dq(\theta)I_X(\theta)^{-1}s_\theta(X)$ almost surely.
+\end{theorem}
+\begin{proof}
+Differentiating $E_\theta U=q(\theta)$ gives
+$E_\theta[(U-q)s_\theta^\top]=Dq(\theta)$. The covariance of
+$U-q-Dq I_X^{-1}s_\theta$ is exactly the difference of the two
+matrices in the inequality. It is positive semidefinite, and is zero
+exactly when this centered vector vanishes almost surely.
+For a scalar target and parameter, this reduces to
+$\operatorname{Var}(U)\ge q'(\theta)^2/I_X(\theta)$.
+\end{proof}
+
+\reviewmid For a biased scalar estimator with mean $m(\theta)$ the
+same proof gives $\operatorname{Var}(U)\ge m'(\theta)^2/I_X(\theta)$,
+not the unbiased bound with $q'$; add $(m-q)^2$ to obtain an MSE bound.
+If $\theta=\varphi(\eta)$ is a smooth invertible change of coordinates,
+\[
+ I_\eta=D\varphi^\top I_\theta D\varphi,
+ \qquad D_\eta(q\circ\varphi)=D_\theta q\,D\varphi.
+\]
+Substitution proves that the target CRLB is invariant.
+
+\subsection{Normal and exponential-family examples}
+\reviewhigh These computations connect the lower bound to actual
+unbiased estimators; UMVUE does not guarantee attainment of the CRLB.
+For $n$ iid $N(\mu,v)$ observations, $v=\sigma^2>0$,
+\[
+ s_\mu=\frac{\sum(X_i-\mu)}v,\qquad
+ s_v=-\frac n{2v}+\frac{\sum(X_i-\mu)^2}{2v^2},\qquad
+ I_{(\mu,v)}=\begin{pmatrix}n/v&0\\0&n/(2v^2)\end{pmatrix}.
+\]
+These follow by differentiation, $EZ^3=0$, and $EZ^4=3$ for a standard
+normal $Z$. Thus $\bar X$ attains $v/n$, whereas the unbiased
+$S^2$ has variance $2v^2/(n-1)>2v^2/n$.
+
+For known $v$, $\bar X$ is complete sufficient for $\mu$ and
+$U=\bar X^2-v/n$ is the UMVUE of $\mu^2$. Writing
+$\bar X=\mu+\sqrt{v/n}Z$ gives
+\[
+ U-\mu^2=2\mu\sqrt{v/n}Z+(v/n)(Z^2-1),\quad
+ \operatorname{Var}U=4\mu^2v/n+2v^2/n^2.
+\]
+The CRLB is only $4\mu^2v/n$. At $\mu=0$ this bound is zero,
+although the UMVUE has positive variance. The missing term is visible
+at the second-order Delta-method scale.
+
+In a full minimal canonical exponential family,
+$I_\eta=D^2A(\eta)=\operatorname{Cov}_\eta T$.
+Under the mean parametrization $m=\nabla A(\eta)$, the inverse function
+theorem and reparametrization give $I_m=[D^2A(\eta)]^{-1}$.
+Thus $T$ is unbiased for $m$ and attains its information bound.
+For $n$ observations, $\bar T$ has covariance $D^2A/n$.
+
+\subsection{Gaussian linear model and Gauss--Markov}
+\reviewhigh Review the assumptions, conclusion, and proof.
+\begin{theorem}
+Let $Y=Z\beta+\varepsilon$, $Z\in\mathbb R^{n\times d}$ have full
+column rank, $n>d$, and $\varepsilon\sim N(0,vI_n)$. Put
+\[
+ \widehat\beta=(Z^\top Z)^{-1}Z^\top Y,\quad
+ H=Z(Z^\top Z)^{-1}Z^\top,\quad
+ \widehat v=\frac{\|(I-H)Y\|^2}{n-d}.
+\]
+Then $a^\top\widehat\beta$ and $\widehat v$ are UMVUEs of
+$a^\top\beta$ and $v$, they are independent, and
+\[
+ a^\top\widehat\beta\sim
+ N(a^\top\beta,v a^\top(Z^\top Z)^{-1}a),\qquad
+ (n-d)\widehat v/v\sim\chi^2_{n-d}.
+\]
+The information is $\operatorname{diag}(Z^\top Z/v,n/(2v^2))$.
+\end{theorem}
+\begin{proof}
+$HY$ and $(I-H)Y$ are jointly normal with cross covariance
+$vH(I-H)=0$, hence independent. Diagonalizing the orthogonal projector
+$I-H$ gives the chi-square law and unbiasedness. Expanding the density
+gives the full exponential family with statistic
+$(Z^\top Y,Y^\top Y)$ and natural parameter
+$(\beta/v,-1/(2v))\in\mathbb R^d\times(-\infty,0)$, an open set.
+It is complete sufficient. The displayed estimators are functions of
+this statistic, so Lehmann--Scheffe applies. Differentiating the normal
+log likelihood gives the information matrix. In particular
+$\operatorname{Var}(\widehat v)=2v^2/(n-d)$, which exceeds its CRLB.
+\end{proof}
+
+\begin{theorem}[Gauss--Markov, without normality]
+Under only $E\varepsilon=0$, $\operatorname{Cov}\varepsilon=vI_n$,
+OLS is BLUE: every linear unbiased $BY$ has covariance at least
+$v(Z^\top Z)^{-1}$.
+\end{theorem}
+\begin{proof}
+Unbiasedness for every $\beta$ is $BZ=I_d$. Write
+$B=(Z^\top Z)^{-1}Z^\top+D$, so $DZ=0$. Cross terms vanish and
+$vBB^\top=v(Z^\top Z)^{-1}+vDD^\top$.
+\end{proof}
+For rank-deficient $Z$, only contrasts in its row space are identifiable;
+replace inverse expressions by the Moore--Penrose inverse for estimable
+contrasts and use residual degrees of freedom $n-\operatorname{rank}Z$.
+
+\subsection{Local KL geometry (extension)}
+\reviewoptional Under an integrable second-order Taylor remainder,
+\[
+ D_{\rm KL}(P_\theta\Vert P_{\theta+h})
+ =\tfrac12h^\top I_X(\theta)h+o(\|h\|^2).
+\]
+Indeed expand $\log p_{\theta+h}$ at $\theta$, take its negative
+$P_\theta$ expectation, and apply the two score identities.
+Parameter-dependent support, as in $U(0,\theta)$, can invalidate these
+identities; a formal derivative inside the support misses its boundary.

@@ -1,0 +1,108 @@
+\section*{Final Review Guide: Lectures 11--20}
+\addcontentsline{toc}{section}{Final Review Guide: Lectures 11--20}
+\label{review:guide}
+This guide supplements the existing Mathematical Statistics notes in
+lecture order. Lectures 11--20 supplied with this review are the primary
+sources; the instructor's Fall 2026 lecture pages are used to check errata
+and examination exemptions (checked December 7, 2026). This is an outline
+of the supplied lectures, not a claim that Lectures 1--10 or later lectures
+are excluded from the final.
+
+\paragraph{How to use the priorities.}
+\textcolor{BrickRed}{\textbf{High}}: first pass; know definitions,
+assumptions, statements, and the proofs identified below.
+\textcolor{RoyalBlue}{\textbf{Mid}}: second pass; understand the
+interpretation and be able to apply the result. High and mid material are
+both examinable unless an explicit exemption is stated.
+\textcolor{ForestGreen}{\textbf{Optional / not examined}}: retained for
+completeness; study after the examination route. Priorities follow the
+instructor's reading route, with additional emphasis on proof preparation.
+They are study recommendations; explicit scope exemptions come from the
+course pages. Proof checkpoints do not predict individual exam questions.
+
+\small
+\begin{longtable}{p{.10\textwidth}p{.38\textwidth}p{.41\textwidth}}
+\textbf{Lecture}&\textbf{First pass (high)}&\textbf{Second pass / optional}\\\hline
+11 & Delta method, studentization, moment-estimator and regular MLE
+normality (existing Sections~\ref{review:delta}--\ref{review:normality}).
+& Mid: limits of asymptotic variance. Optional: GMM and growing-dimension
+examples.\\
+12 & Rao--Blackwell, completeness, Lehmann--Scheffe and the UMVUE definition
+(Section~\ref{review:unbiased}).
+& Study only: Lecture 12 Section 4 examples are not directly tested.
+Optional: Basu and covariance characterization.\\
+13 & Score identities, vector CRLB, equality condition, normal linear
+model (Section~\ref{review:information}).
+& Mid: reparametrization and nonattainment. Optional: local KL geometry.\\
+14 & Subgaussian/subexponential characterizations, Hoeffding and
+Bernstein (Section~\ref{review:concentration}).
+& Mid: Gaussian tails, Berry--Esseen limitations, two deviation scales.\\
+15 & Graph degrees, covariance max norm, norm concentration and spherical
+subgaussianity (Section~\ref{review:vectors}).
+& Mid: Gaussian/Talagrand statements, matrix-norm example, JL.
+Optional: general concentration proof details.\\
+16 & Nets, volume bound, discretization, random-matrix and covariance
+operator bounds (Section~\ref{review:matrices}).
+& Mid: dimensional effects. Optional: Gordon comparison theorem and its
+Gaussian singular-value consequences.\\
+17 & PCA, eigengap, Davis--Kahan, consistency versus dimension
+(Section~\ref{review:highdim}).
+& Mid: OLS/minimum-norm risk decompositions and interpretation.
+Optional: detailed interpolation-risk curves, community detection.\\
+18 & \multicolumn{2}{p{.81\textwidth}}{Entire lecture optional / not examined.
+Suggested reading order: Stein identity and JS risk, positive part,
+Tweedie, superharmonic construction, diffusion connection
+(Section~\ref{review:shrinkage}).}\\
+19 & \multicolumn{2}{p{.81\textwidth}}{Entire lecture optional / not examined.
+Suggested reading order: sparsity and soft thresholding, oracle risk,
+sparse risk, orthogonal LASSO, wavelets and nonconvex penalties
+(Section~\ref{review:denoising}).}\\
+20 & \multicolumn{2}{p{.81\textwidth}}{Entire lecture optional / not examined.
+Suggested reading order: null-space property, incoherence, RIP,
+LASSO basic inequality and RE bound (Section~\ref{review:sparse}).}\\\hline
+\end{longtable}
+\normalsize
+
+\paragraph{Proof rehearsal, in order.}
+\begin{enumerate}
+\item Differentiability remainder times an $O_P(1)$ sequence: Delta
+method; handle a zero derivative by changing the rate.
+\item Conditional variance decomposition, then completeness:
+Rao--Blackwell and Lehmann--Scheffe. For additional understanding,
+work a uniform and an exponential example from start to finish; those
+construction examples are study only.
+\item Differentiate normalization and unbiasedness, then take a residual
+covariance: score identities and vector CRLB. Know when equality holds.
+\item Multiply mgfs and optimize a Chernoff parameter: Hoeffding;
+restrict the parameter to obtain Bernstein's two regimes.
+\item Apply Bernstein to squares/products; use a union bound only over
+the relevant coordinates. Derive norm concentration and JL.
+\item Construct a net by packing; discretize an operator norm; balance
+net entropy against the scalar tail bound. Repeat for covariance.
+\item Expand in an eigenbasis to prove Davis--Kahan; use the eigengap
+to turn covariance consistency into PCA consistency. Derive OLS and
+minimum-norm risk by conditioning on the design.
+\end{enumerate}
+
+\paragraph{Source and proof conventions.}
+Each new section identifies its lecture. All main elementary results have
+proofs, including calculations left as exercises in the supplied PDFs.
+Deep external inputs (Laplace-transform uniqueness, Berry--Esseen,
+Talagrand, Gaussian comparison, sharp random-matrix and minimax limits)
+are explicitly labeled; their full general proofs are not claimed here.
+Consequences needed for the main review route are proved using the
+stated inputs. Optional results are not promoted into examination
+requirements merely because a proof is included.
+
+\paragraph{Course pages used for scope and corrections.}
+For $j=11,\ldots,20$, the corresponding page is
+\texttt{https://yiqiao-zhong.github.io/stat709-fall2026/lect-}$j$\texttt{.html}.
+In particular, see
+\href{https://yiqiao-zhong.github.io/stat709-fall2026/lect-17.html}{Lecture 17's scope note}
+and the optional-part notes in
+\href{https://yiqiao-zhong.github.io/stat709-fall2026/lect-18.html}{Lecture 18},
+\href{https://yiqiao-zhong.github.io/stat709-fall2026/lect-19.html}{Lecture 19}, and
+\href{https://yiqiao-zhong.github.io/stat709-fall2026/lect-20.html}{Lecture 20}.
+The newer pages correct several errors in the supplied older PDFs.
+The notes below use the corrected mathematical statements.
+\clearpage

@@ -1,0 +1,161 @@
+\section{Concentration Inequalities (Lecture 14)}
+\label{review:concentration}
+\reviewhigh Constants $c,C>0$ below are universal and may change from
+line to line. Use the lecture's moment-norm convention, rather than
+silently mixing it with an Orlicz convention.
+
+\subsection{Gaussian tails and limitations of the CLT}
+\reviewmid For $G\sim N(0,1)$ with density $\phi$ and $t>0$,
+\[
+ (t^{-1}-t^{-3})\phi(t)\le P(G>t)\le t^{-1}\phi(t),
+ \qquad P(|G|>t)\le2e^{-t^2/2}.
+\]
+For the first pair integrate by parts:
+$\bar\Phi(t)=\phi(t)/t-\int_t^\infty\phi(x)/x^2\,dx$.
+The remainder is between zero and $t^{-2}\bar\Phi(t)$, and in
+particular at most $\phi(t)/t^3$. The exponential upper bound follows
+by Chernoff with $Ee^{\lambda G}=e^{\lambda^2/2}$.
+
+\begin{theorem}[Berry--Esseen; external quantitative CLT]
+For iid $EX_i=0$, $EX_i^2=\sigma^2>0$, and
+$E|X_i|^3=\rho<\infty$,
+\[
+ \sup_x\left|P\left(\frac{\sum X_i}{\sigma\sqrt n}\le x\right)
+ -\Phi(x)\right|\le \frac{C\rho}{\sigma^3\sqrt n}.
+\]
+\end{theorem}
+Its general proof uses characteristic-function smoothing and is an
+external input here. An additive error of size $n^{-1/2}$ does not give
+relative accuracy for exponentially small tails. In particular, a CLT
+for fixed thresholds does not justify inserting a threshold growing as
+$\sqrt n$. For an even number of Bernoulli$(1/2)$ trials, the central
+atom is $2^{-n}\binom n{n/2}\sim\sqrt{2/(\pi n)}$ by Stirling;
+any continuous approximating cdf has uniform error at least half this
+jump. Thus the $n^{-1/2}$ obstruction is real.
+
+\subsection{Subgaussian equivalences}
+\reviewhigh Review the assumptions, conclusion, and proof.
+\begin{definition}
+For any real $X$, define
+\[
+ \|X\|_{\psi_2}=\sup_{p\ge1}p^{-1/2}(E|X|^p)^{1/p},\qquad
+ \|X\|_{\psi_1}=\sup_{p\ge1}p^{-1}(E|X|^p)^{1/p}.
+\]
+Finite values define subgaussian and subexponential random variables.
+These norms are equivalent up to constants to the usual Orlicz norms.
+Minkowski proves the triangle inequality, homogeneity is immediate,
+and $p=1$ proves definiteness. Also $\|X\|_{\psi_1}\le\|X\|_{\psi_2}$
+and $\|X-EX\|_{\psi_a}\le2\|X\|_{\psi_a}$ for $a=1,2$.
+\end{definition}
+\begin{theorem}[Three equivalent subgaussian controls]
+For centered $X$, the following are equivalent up to universal constants
+in their scale parameters:
+\[
+ P(|X|>t)\le2e^{-t^2/K^2},\quad
+ (E|X|^p)^{1/p}\le CK\sqrt p,\quad
+ Ee^{\lambda X}\le e^{CK^2\lambda^2}\quad(\lambda\in\mathbb R).
+\]
+\end{theorem}
+\begin{proof}
+Tail integration gives
+$E|X|^p=\int_0^\infty pt^{p-1}P(|X|>t)dt
+\le pK^p\Gamma(p/2)$; Stirling bounds its $p$th root by $CK\sqrt p$.
+For the reverse mgf implication let $X'$ be an independent copy.
+Jensen gives $Ee^{\lambda X}\le Ee^{\lambda(X-X')}$.
+The difference is symmetric, and its $2j$th moment is at most
+$(CK\sqrt{2j})^{2j}$. Since
+$(2j)!\ge j!j^j$, its even power series is bounded by
+$\sum_j(CK^2\lambda^2)^j/j!=e^{CK^2\lambda^2}$.
+Truncation followed by monotone convergence for the cosh series justifies
+this calculation. Finally Chernoff gives
+$P(X>t)\le\inf_{\lambda>0}e^{-\lambda t+CK^2\lambda^2}
+=e^{-ct^2/K^2}$; apply the same argument to $-X$.
+\end{proof}
+Normal $N(0,\sigma^2)$ variables have norm at most $C\sigma$;
+$|X|\le M$ implies $\|X\|_{\psi_2}\le M$.
+Centering is necessary for the mgf bound with no linear term.
+
+\begin{theorem}[Hoeffding for weighted sums]
+If the $X_i$ are independent, centered, and subgaussian, then
+\[
+ P\left(\left|\sum a_iX_i\right|>t\right)
+ \le2\exp\left(-\frac{ct^2}{\sum a_i^2\|X_i\|_{\psi_2}^2}\right).
+\]
+In particular the denominator is at most $K^2\|a\|_2^2$ for
+$K=\max_i\|X_i\|_{\psi_2}$.
+\end{theorem}
+\begin{proof}
+Independence multiplies mgfs, giving
+$E\exp(\lambda\sum a_iX_i)\le
+\exp(C\lambda^2\sum a_i^2\|X_i\|_{\psi_2}^2)$.
+Optimize as above. This also proves that the squared subgaussian norm
+of the sum is at most $C\sum a_i^2\|X_i\|_{\psi_2}^2$.
+\end{proof}
+
+\subsection{Subexponentials and Bernstein}
+\reviewhigh Review the assumptions, conclusion, and proof.
+\begin{proposition}
+For centered $X$, exponential tail $2e^{-t/K}$, moment growth $CKp$,
+and the local mgf bound
+\[
+ Ee^{\lambda X}\le e^{CK^2\lambda^2},\qquad |\lambda|\le c/K,
+\]
+are equivalent up to universal constants. For subgaussian $X,Y$, with
+no independence requirement,
+$\|XY\|_{\psi_1}\le2\|X\|_{\psi_2}\|Y\|_{\psi_2}$.
+\end{proposition}
+\begin{proof}
+Tail integration gives $E|X|^p\le2K^p\Gamma(p+1)$.
+Conversely moment growth and $EX=0$ give
+$Ee^{\lambda X}\le1+\sum_{j\ge2}|\lambda|^j(CKj)^j/j!
+\le1+C'K^2\lambda^2$ for $|\lambda|\le c/K$, by Stirling and a
+geometric series. Chernoff with
+$\lambda=\min\{ct/K^2,c/K\}$ gives
+$2\exp[-c\min(t^2/K^2,t/K)]$; increasing constants yields an
+exponential tail for all $t$. Finally Holder gives
+$(E|XY|^p)^{1/p}\le\|X\|_{2p}\|Y\|_{2p}
+\le2p\|X\|_{\psi_2}\|Y\|_{\psi_2}$.
+\end{proof}
+Thus $X^2-EX^2$ has $\psi_1$ norm at most $C\|X\|_{\psi_2}^2$.
+Squares and products have a squared scale, a frequent source of errors.
+
+\begin{theorem}[Bernstein for weighted subexponentials]
+If $X_i$ are independent centered and $\|X_i\|_{\psi_1}\le K$, then
+\[
+ P\left(\left|\sum a_iX_i\right|>t\right)
+ \le2\exp\left[-c\min\left\{
+ \frac{t^2}{K^2\|a\|_2^2},\frac{t}{K\|a\|_\infty}\right\}\right].
+\]
+\end{theorem}
+\begin{proof}
+The product mgf is at most $e^{C\lambda^2K^2\|a\|_2^2}$ only for
+$|\lambda|\le c/(K\|a\|_\infty)$. Choose the minimum of this cutoff
+(with a smaller constant) and $t/(2CK^2\|a\|_2^2)$ in Chernoff.
+The unconstrained choice yields the quadratic exponent; the cutoff
+choice yields the linear exponent. Repeat for the lower tail.
+\end{proof}
+
+\begin{theorem}[Variance-sensitive bounded Bernstein]
+If $EX_i=0$, $|X_i|\le M$ and the $X_i$ are independent, write
+$v=\sum EX_i^2$. Then
+\[
+ P\left(\left|\sum X_i\right|>t\right)
+ \le2\exp\left[-\frac{t^2}{2(v+Mt/3)}\right].
+\]
+\end{theorem}
+\begin{proof}
+For $j\ge2$, $E|X_i|^j\le M^{j-2}EX_i^2$ and
+$j!\ge2\cdot3^{j-2}$. Hence for $0\le\lambda<3/M$,
+\[
+ \log Ee^{\lambda X_i}
+ \le\frac{\lambda^2EX_i^2}{2(1-\lambda M/3)}.
+\]
+Multiply mgfs and choose $\lambda=t/(v+Mt/3)$; a limit handles
+degenerate cases. Repeat for $-X_i$.
+\end{proof}
+\reviewmid With probability at least $1-2e^{-u}$, bounded Bernstein
+gives $|\sum X_i|\le\sqrt{2vu}+2Mu/3$.
+Weighted subexponential Bernstein gives
+$|\sum a_iX_i|\le CK(\|a\|_2\sqrt u+\|a\|_\infty u)$.
+The Gaussian deviation scale dominates for moderate $u$; individual
+large summands produce the linear scale for large $u$.

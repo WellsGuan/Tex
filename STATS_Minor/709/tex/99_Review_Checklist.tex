@@ -1,0 +1,88 @@
+\clearpage
+\section*{Review Checklist and Corrections}
+\addcontentsline{toc}{section}{Review Checklist and Corrections}
+\paragraph{First pass: reproduce the argument without looking.}
+\begin{enumerate}
+\item Lecture 11: write the Taylor remainder, explain why it is
+$o_P(1/a_n)$, distinguish $\sqrt n$ from $n$ at a zero derivative,
+and studentize. Derive the moment-estimator covariance and the regular
+MLE expansion, keeping the score/Hessian sign correct.
+\item Lecture 12: prove the risk decomposition, explain why sufficiency
+is needed to define a parameter-free estimator, and use completeness
+to prove uniqueness in Lehmann--Scheffe. Distinguish a complete statistic
+from a merely sufficient one.
+\item Lecture 13: state differentiation assumptions; derive $Es=0$,
+$I=-ED^2\log p$, information additivity and the vector CRLB. State the
+equality condition. Compute the normal $(\mu,\sigma^2)$ information and
+the exact regression distributions; explain the scope of Gauss--Markov.
+\item Lecture 14: move between tail, moment, and mgf bounds. Know
+which equivalences need centering. Prove the sum inequalities and
+explain the constrained Chernoff optimization for Bernstein.
+\item Lecture 15: explain why products have scale $K^2$; derive the
+covariance max bound, the length bound, and spherical subgaussianity.
+For JL, count pairs and track normalization by $\sqrt k$.
+\item Lecture 16: prove the packing volume bound and both net lemmas.
+For each matrix theorem state the scalar quantity, its concentration
+bound, the net size, and the chosen threshold. Separate coordinate
+tails from vector tails and relative tails after whitening.
+\item Lecture 17: prove Weyl from the min--max formula and derive the
+leading-vector perturbation inequality. Identify the population eigengap.
+Derive both regression risk decompositions and distinguish conditional
+bias, variance, and test-noise error.
+\end{enumerate}
+
+\paragraph{Second pass.}
+Interpret Berry--Esseen as an additive cdf bound; compare max, Frobenius,
+and operator norms; use Gaussian/Talagrand concentration statements;
+interpret the ratio $p/n$ and the instability near interpolation.
+Lecture 12 construction examples are useful practice but are explicitly
+not directly tested; Basu and the deeper extensions are optional.
+
+\paragraph{Optional branch.}
+For Lectures 18--20, the natural proof route is
+Stein integration by parts, JS risk, Tweedie, scalar thresholding,
+oracle risk, null-space recovery, RIP, and the LASSO basic inequality.
+All three lectures are marked optional in the current course edition.
+The spiked-model limits, community-detection thresholds, sharp minimax
+lower bounds and Gaussian comparison are distinguished from
+the elementary proofs; no general proof of those deep inputs is claimed.
+
+\clearpage
+\paragraph{Corrections carried into these notes.}
+\small
+\begin{longtable}{p{.10\textwidth}p{.78\textwidth}}
+\textbf{Lecture}&\textbf{Mathematical point to check}\\\hline
+11 & The score, not the log density, has expectation zero.
+Tightness controls tails after the threshold is made large; it does not
+force every fixed-threshold probability to vanish.\\
+12 & Exponential-family completeness requires an open natural-parameter
+subset. Basu uses bounded \emph{completeness}, not boundedness of $T$.
+Uniform endpoint formulas need their lower-end boundary term checked.\\
+13 & Scalar CRLB equality concerns the centered estimator $U-q$.
+Information uses the full-data scale; vector Jacobian orientation must
+be consistent. Unbiased optimality need not mean attaining the CRLB.\\
+14 & Berry--Esseen needs $\sigma^3$ in the denominator.
+Subexponential mgfs are controlled only locally. The product scale is
+$K^2$; high-probability bounds have square-root and linear log terms.\\
+15 & Talagrand needs convexity. Norm-CLT variance $1/2$ is Gaussian
+specific. JL preserves a finite set, with squared-norm normalization.\\
+16 & Covariance operator bounds with a factor $\|\Sigma\|$ need relative
+subgaussian control. A nonvanishing expected error alone does not prove
+inconsistency in probability. The correct Gram matrix is $X^\top X$
+for a design with observations as rows.\\
+17 & Spiked overlap has denominator $1+\gamma/\theta$.
+For label vectors, squared normalized distance is four times the
+misclassification fraction. Exact recovery requires more than an
+$\ell^2$ eigenvector bound.\\
+18 & A superharmonic square root gives a nonpositive risk correction;
+at the endpoint the correction may be zero. Singular radial examples
+require a cutoff argument. A denoising mean does not specify a full
+reverse distribution.\\
+19 & Oracle risk is $\le s\sigma^2$, not always equal to it.
+For $X^\top X=I$, a loss divided by $n$ gives threshold $n\lambda$.
+The normalized DFT is unitary; the unnormalized one is not.\\
+20 & $\ell^1$ is not strictly convex. RIP of low order is not a global
+isometry. Gaussian incoherence needs a linear deviation term outside
+the small-deviation regime. State which RE convention is being used.\\\hline
+\end{longtable}
+\normalsize

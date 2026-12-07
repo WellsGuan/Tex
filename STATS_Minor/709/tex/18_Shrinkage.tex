@@ -1,0 +1,149 @@
+\section{Stein's Phenomenon and Shrinkage (Lecture 18)}
+\label{review:shrinkage}
+\reviewoptional Entire lecture is outside the examination scope in the
+Fall 2026 course pages. The internal order below is a reading guide.
+
+\subsection{Risk, fixed shrinkage, and minimaxity}
+For $X\sim N_p(\mu,I_p)$ use total squared-error risk
+$R_\delta(\mu)=E_\mu\|\delta(X)-\mu\|^2$. The unbiased rule $X$ has
+constant risk $p$ and is coordinatewise UMVUE, but may be improved
+when biased vector estimators are allowed. For fixed $a$,
+\[
+ R_{aX}(\mu)=(1-a)^2\|\mu\|^2+a^2p.
+\]
+The minimizer is $a=\|\mu\|^2/(\|\mu\|^2+p)$, which is an oracle
+quantity. Its risk is $p\|\mu\|^2/(\|\mu\|^2+p)$.
+This follows by expanding $aX-\mu=(a-1)\mu+aZ$ and differentiating
+the resulting quadratic. No fixed $a<1$ dominates $X$ for all $\mu$.
+
+The minimax risk is $p$: under a prior $\mu\sim N(0,\tau^2I_p)$,
+the posterior covariance is $\tau^2I_p/(1+\tau^2)$, so every rule's
+supremum risk is at least the Bayes risk $p\tau^2/(1+\tau^2)$.
+Let $\tau\to\infty$ and use the upper bound supplied by $X$.
+Constant risk alone does not prove minimaxity without such a lower bound.
+
+For the Bernoulli example in the PDF,
+$\delta=\frac{\sqrt n}{\sqrt n+1}\bar X+\frac1{2(\sqrt n+1)}$
+has constant risk $1/[4(\sqrt n+1)^2]$: expand bias squared plus
+variance and use $p(1-p)+(p-1/2)^2=1/4$. It is Bayes for the proper
+Beta$(\sqrt n/2,\sqrt n/2)$ prior, so its constant Bayes risk proves
+minimaxity.
+
+\subsection{Stein identity, SURE, and James--Stein}
+\begin{lemma}[Stein identity]
+For weakly differentiable $h:\mathbb R^p\to\mathbb R^p$ with the
+integrability and boundary control needed for Gaussian integration by
+parts, $X\sim N(\mu,I_p)$ satisfies
+\[
+ E[(X-\mu)^\top h(X)]=E\operatorname{div}h(X).
+\]
+Consequently
+\[
+ R_{X+h}(\mu)=p+E[\|h(X)\|^2+2\operatorname{div}h(X)].
+\]
+\end{lemma}
+\begin{proof}
+Coordinatewise, $\partial_j\phi_p(x-\mu)=-(x_j-\mu_j)\phi_p(x-\mu)$.
+Integration by parts yields
+$E[(X_j-\mu_j)h_j(X)]=E\partial_jh_j(X)$. Sum over $j$ and expand
+the square. Cutoffs at large radii justify boundary removal under
+the stated integrability assumptions. The expression inside the
+expectation plus $p$ is an unbiased risk estimate (SURE).
+\end{proof}
+\begin{theorem}[James--Stein]
+For $p\ge3$, fixed $c\in\mathbb R^p$, $0<r<2$, let $b=r(p-2)$ and
+\[
+ \delta_b(X)=c+\left(1-\frac b{\|X-c\|^2}\right)(X-c).
+\]
+Then
+\[
+ R_{\delta_b}(\mu)
+ =p-[2b(p-2)-b^2]E_\mu\|X-c\|^{-2}<p.
+\]
+Thus the unbiased rule is inadmissible for total vector loss.
+\end{theorem}
+\begin{proof}
+Translate $c$ to zero. For $h(x)=-bx/\|x\|^2$,
+$\|h\|^2=b^2/\|x\|^2$ and
+$\operatorname{div}h=-b(p-2)/\|x\|^2$.
+The inverse-square moment is finite when $p>2$, since a bounded
+density near the origin gives the integrable radial integral
+$\int_0^1t^{p-3}dt$. Apply the risk identity, using regularization or
+an inner cutoff to justify the singularity. The inner boundary term
+is of order $\epsilon^{p-2}$ and vanishes. The coefficient
+$2b(p-2)-b^2=(2r-r^2)(p-2)^2$ is strictly positive.
+\end{proof}
+At $\mu=c$, $\|X-c\|^2\sim\chi_p^2$ and its inverse mean is
+$1/(p-2)$, by integrating the Gamma density. The standard choice
+$r=1$ therefore has risk $2$ at its center.
+
+\begin{proposition}[Positive-part improvement]
+$\delta_b^+(X)=c+(1-b/\|X-c\|^2)_+(X-c)$ has risk no greater
+than $\delta_b$, and strictly less for $b>0$.
+\end{proposition}
+\begin{proof}
+Translate $c=0$, write $X=RU$, and condition on $R$. For $R<\sqrt b$,
+the original multiplier $a=1-b/R^2$ is negative and the new estimate
+is zero. The conditional old minus new risk is
+$a^2R^2-2aE(X^\top\mu\mid R)$.
+The conditional density of $U$ is proportional to
+$e^{R\mu^\top U}$ on the sphere. Pairing $U$ and $-U$ shows
+$E(\mu^\top U\mid R)\ge0$: the paired numerator is proportional to
+$(\mu^\top U)\sinh(R\mu^\top U)\ge0$.
+The risk difference is therefore positive for $0<R<\sqrt b$,
+an event of positive probability, and zero elsewhere.
+\end{proof}
+For known noise variance $\tau^2$, replace $b$ by $b\tau^2$.
+For a sample mean, $\tau^2=\sigma^2/n$.
+
+\subsection{Tweedie and superharmonic constructions}
+\begin{proposition}[Tweedie's formula]
+For $X\mid\mu\sim N(\mu,\tau^2I_p)$ and a prior with the needed
+posterior moments and differentiation bounds, let
+$m(x)=\int\phi_{\tau^2I}(x-\mu)\Pi(d\mu)$. Then
+\[
+ E(\mu\mid X=x)=x+\tau^2\nabla\log m(x).
+\]
+\end{proposition}
+\begin{proof}
+Differentiate the Gaussian convolution:
+$\tau^2\nabla m(x)=\int(\mu-x)\phi_{\tau^2I}(x-\mu)\Pi(d\mu)$.
+Divide by $m(x)>0$. The posterior mean minimizes posterior quadratic
+loss because $E(\|\mu-a\|^2\mid x)$ decomposes into posterior variance
+plus $\|a-E(\mu\mid x)\|^2$.
+\end{proof}
+For $\mu\sim N(0,s^2I)$ this gives $s^2X/(s^2+\tau^2)$.
+An arbitrary positive function in place of $m$ gives a Tweedie-form
+rule, not necessarily a posterior mean of a proper prior.
+
+\begin{proposition}[Superharmonic risk identity]
+For unit noise and positive twice differentiable $f$, assuming Stein's
+identity and integrability apply to $\nabla\log f$,
+\[
+ R_{X+\nabla\log f}(\mu)
+ =p+4E\frac{\Delta\sqrt f(X)}{\sqrt f(X)}.
+\]
+In particular $\Delta\sqrt f\le0$ implies risk at most $p$.
+\end{proposition}
+\begin{proof}
+In SURE the correction is
+$\|\nabla f\|^2/f^2+2\Delta\log f
+=2\Delta f/f-\|\nabla f\|^2/f^2
+=4\Delta\sqrt f/\sqrt f$.
+\end{proof}
+If $f(x)=\|x\|^{-2m}$, then away from zero
+$\Delta\sqrt f=m(m+2-p)\|x\|^{-m-2}$.
+For $0<m\le p-2$, the square root is superharmonic and the rule
+is $(1-2m/\|X\|^2)X$. At $m=p-2$ the risk correction is zero;
+strict improvement holds for $0<m<p-2$. The function is singular
+at the origin, so use the same cutoff justification as for JS;
+it is not a globally $C^2$ positive function there.
+
+\subsection{Denoising-score connection}
+For $X_t=\alpha X_0+\tau Z$, $\alpha\ne0$, $Z\sim N(0,I)$ independent,
+Tweedie's formula gives
+$E(X_0\mid X_t=x)=[x+\tau^2\nabla\log p_t(x)]/\alpha$.
+Conditioning also yields
+$\nabla\log p_t(x)=-E(Z\mid X_t=x)/\tau$.
+These are identities for conditional means; the full reverse conditional
+distribution need not be Gaussian or have an arbitrarily chosen variance.

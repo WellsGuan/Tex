@@ -60,6 +60,10 @@ P_ng=\frac1n\sum_{i=1}^ng(X_i).
 
 \subsection{Basic probabilistic notation}
 
+\reviewhigh Lecture 11 prerequisites: continuous mapping, Slutsky, and
+the multivariate CLT. The LLN and CLT are probability inputs; the transfer
+arguments used in this review are proved below.
+
 For deterministic $a_n>0$,
 \[
 Z_n=o_P(a_n)
@@ -112,6 +116,24 @@ constant, then
 Continuous transformations, sums, products, and ratios with a
 nonzero limiting denominator may then be applied.
 \end{enumerate}
+
+\paragraph{Proof of continuous mapping and Slutsky.}
+For almost-sure convergence, intersect the event of convergence with
+the event that $g$ is continuous at the limit. For convergence in
+probability, every subsequence has a further subsequence converging
+almost surely; applying the preceding argument and the same subsequence
+criterion proves the result. For weak convergence, the Euclidean
+Skorohod representation theorem supplies copies converging almost surely;
+apply the first argument to the copies. This uses Skorohod as a standard
+external probability theorem. For Slutsky, $(Z_n)$ is tight, and for a
+bounded Lipschitz $f$,
+\[
+ |Ef(Z_n,U_n)-Ef(Z_n,c)|
+ \le L\delta+2\|f\|_\infty P(\|U_n-c\|>\delta).
+\]
+First let $n\to\infty$, then $\delta\downarrow0$. Weak convergence of
+$Z_n$ handles $f(Z_n,c)$, proving joint convergence; the continuous
+mapping theorem gives sums, products, and ratios.
 
 \section{Construction of Estimators}
 
@@ -721,9 +743,16 @@ An arbitrary definition on the event of nonexistence does not
 affect these asymptotic conclusions.
 
 \section{Delta Methods and Distributional Approximations}
+\label{review:delta}
+\reviewhigh Lecture 11. First study the first-order theorem, the zero
+derivative case, and studentization. Later subsections on moment
+approximations, variance stabilization, and Edgeworth expansions are
+retained from the existing notes as additional background, not added
+examination requirements from Lectures 11--20.
 
 \subsection{First-order Delta method}
 
+\begin{theorem}[Delta method]
 Suppose
 \[
 a_n(U_n-u)\xrightarrow{d}Z,
@@ -734,6 +763,16 @@ Then
 \[
 a_n\{g(U_n)-g(u)\}\xrightarrow{d}Dg(u)Z.
 \]
+\end{theorem}
+\begin{proof}
+Tightness gives $a_n(U_n-u)=O_P(1)$ and hence $U_n\to u$ in
+probability. Differentiability gives
+$g(u+h)=g(u)+Dg(u)h+r(h)$ with $\|r(h)\|/\|h\|\to0$.
+Define this ratio as zero at $h=0$. Its value at $U_n-u$ is $o_P(1)$;
+thus $a_nr(U_n-u)=o_P(1)O_P(1)=o_P(1)$. Apply Slutsky.
+This two-scale argument is needed: tightness alone does not imply
+$P(a_n\|U_n-u\|>M)\to0$ for every fixed $M$.
+\end{proof}
 
 The underlying expansion is
 \[
@@ -753,6 +792,9 @@ N_k\bigl(0,Dg(u)\Sigma Dg(u)^\top\bigr).
 \]
 
 \subsection{Degenerate first derivatives}
+
+\reviewhigh Determine the first nonzero Taylor term before choosing
+the normalization.
 
 If $g'(u)=0$, the first-order Delta method yields only a degenerate
 limit. Suppose, in one dimension,
@@ -777,6 +819,19 @@ a_n^r\{g(U_n)-g(u)\}
 \xrightarrow{d}
 \frac{g^{(r)}(u)}{r!}Z^r.
 \]
+\begin{proof}
+If $g(u+h)-g(u)=g^{(r)}(u)h^r/r!+o(|h|^r)$ and the lower
+derivatives vanish, multiply by $a_n^r$. The remainder is $o_P(1)$
+times $|a_n(U_n-u)|^r=O_P(1)$; continuous mapping gives the limit.
+In particular, for $\bar X\sim N(\mu,\sigma^2/n)$,
+\[
+ \sqrt n(\bar X^2-\mu^2)\Rightarrow N(0,4\mu^2\sigma^2)
+ \ (\mu\ne0),\qquad n\bar X^2\Rightarrow\sigma^2\chi_1^2
+ \ (\mu=0).
+\]
+For every $\mu$, $n(\bar X-\mu)^2\Rightarrow\sigma^2\chi_1^2$,
+whereas $\sqrt n(\bar X-\mu)^2\to0$ in probability.
+\end{proof}
 
 \subsection{Moment approximations require additional conditions}
 
@@ -833,6 +888,9 @@ Under suitable fourth-moment and second-derivative bounds,
 
 \subsection{Studentization}
 
+\reviewhigh The variance estimator must converge to the positive
+variance appearing in the same normalization.
+
 Suppose
 \[
 \sqrt n(\widehat q_n-q_0)\xrightarrow{d}N(0,V),
@@ -853,6 +911,12 @@ For example, if $EX_1^2<\infty$ and $\sigma^2>0$, then
 \]
 This asymptotic result does not require normal observations.
 Exact Student $t$ distributions do require stronger assumptions.
+\begin{proof}
+Continuity of the square root and reciprocal at $V>0$ gives
+$\widehat V_n^{-1/2}\to V^{-1/2}$ in probability; Slutsky gives
+the standard normal limit. For the sample variance,
+$S_n^2=\frac n{n-1}(P_nX^2-\bar X^2)\to\sigma^2$ by the LLN.
+\end{proof}
 
 \subsection{Variance-stabilizing transformations}
 
@@ -936,6 +1000,10 @@ Finite moments alone do not guarantee this displayed expansion;
 lattice distributions generally require additional correction terms.
 
 \section{Asymptotic Normality of Estimators}
+\label{review:normality}
+\reviewhigh Lecture 11. Understand the score expansion and the
+asymptotic covariance. The more general estimating-equation theorem
+below supplies explicit sufficient assumptions for that argument.
 
 \subsection{Estimating equations and asymptotic linearity}
 
@@ -986,6 +1054,25 @@ Consequently,
 N_d(0,A^{-1}BA^{-\top}).
 \]
 The matrix $A^{-1}BA^{-\top}$ is the sandwich covariance.
+\begin{proof}
+On the event that $\widehat\theta_n$ is in an interior ball about
+$\theta_*$, the fundamental theorem of calculus gives
+\[
+ 0=P_n\psi(\theta_*)+A_n(\widehat\theta_n-\theta_*),\quad
+ A_n=\int_0^1P_nD\psi(\theta_*+t(\widehat\theta_n-\theta_*))dt.
+\]
+For a radius $\delta'\downarrow0$, continuity and domination imply
+\[
+ E\sup_{\|\theta-\theta_*\|\le\delta'}
+ \|D\psi(X,\theta)-D\psi(X,\theta_*)\|\longrightarrow0.
+\]
+The LLN for this envelope, consistency, and the LLN at $\theta_*$
+show $A_n\to A$ in probability. Inversion is continuous at nonsingular
+$A$, so with probability tending to one
+$\widehat\theta_n-\theta_*=-A_n^{-1}P_n\psi(\theta_*)$.
+The multivariate CLT gives $\sqrt nP_n\psi(\theta_*)\Rightarrow N(0,B)$;
+replacing $A_n^{-1}$ by $A^{-1}$ adds $o_P(n^{-1/2})$.
+\end{proof}
 
 The function
 \[
@@ -1061,6 +1148,9 @@ these identities and the usual $\sqrt n$ theory.
 
 \subsection{Regular maximum likelihood estimators}
 
+\reviewhigh Interior maximization gives a zero score; consistency and
+the local derivative law of large numbers make its Taylor expansion valid.
+
 Suppose a consistent interior MLE exists with probability tending
 to one, and the preceding estimating-equation conditions hold for
 the score. Then
@@ -1079,6 +1169,14 @@ N_d(0,I(\theta_0)^{-1}).
 \]
 This is a conditional theorem: consistency, interiority,
 nonsingular information, and local smoothness must be verified.
+\begin{proof}
+Use the preceding theorem with $\psi=s_\theta$.
+The regular score identities give $A=-I(\theta_0)$ and
+$B=I(\theta_0)$, so the minus sign in the estimating-equation
+expansion cancels and the sandwich covariance is $I(\theta_0)^{-1}$.
+The statement $E\log p_{\theta_0}(X)=0$ is generally false; it is the
+\emph{score} whose expectation is zero.
+\end{proof}
 
 For a canonical exponential family,
 \[
@@ -1122,6 +1220,72 @@ N_2\left(
 \end{pmatrix}
 \right).
 \]
+
+\subsection{Moment estimators and GMM: Lecture 11 supplements}
+\reviewhigh If $m(\theta)=E_\theta(g_1(X),\ldots,g_k(X))^\top$
+has a differentiable inverse $h$ at $m_0$, and the moment vector has
+finite covariance $\Omega$, the multivariate CLT and Delta method give
+\[
+ \sqrt n\{h(P_ng)-\theta_0\}\Rightarrow
+ N(0,Dh(m_0)\Omega Dh(m_0)^\top).
+\]
+For raw powers $g_j(X)=X^j$, finite $E|X|^{2k}$ suffices and
+$\Omega_{ij}=EX^{i+j}-EX^iEX^j$. The proof is exactly these two
+theorems; existence of only the first $k$ moments is not enough for
+the CLT of the moment vector.
+
+\reviewoptional For overidentified GMM let $g(X,\theta)\in\mathbb R^m$,
+$m\ge d$, $Eg(X,\theta_0)=0$, $G=ED_\theta g(X,\theta_0)$ have full
+column rank, and $\Omega=E[g g^\top]$ be finite and nonsingular.
+Minimize $(P_ng(\theta))^\top W_nP_ng(\theta)$ with $W_n\to W\succ0$.
+Assume a consistent interior minimizer, a uniform LLN for local
+derivatives, and the local expansion conditions used above. Then
+\[
+ \sqrt n(\widehat\theta_W-\theta_0)
+ =-L_W\sqrt nP_ng(\theta_0)+o_P(1),\quad
+ L_W=(G^\top WG)^{-1}G^\top W,
+\]
+and its covariance is $V_W=L_W\Omega L_W^\top$.
+For consistency, a compact parameter space, continuity and an integrable
+uniform envelope for $g$, unique population zero, and $W_n\to W\succ0$
+give uniform objective convergence and the earlier argmin theorem.
+\begin{proof}
+The first-order equation is $(P_nDg(\widehat\theta))^\top
+W_nP_ng(\widehat\theta)=0$. Expand $P_ng(\widehat\theta)$ by
+integrating its derivative along the line segment. The consistent
+derivative matrices tend to $G$, so the coefficient of
+$\widehat\theta-\theta_0$ tends to $G^\top WG$; solve and apply
+the CLT. For optimal weighting set
+$L_*=(G^\top\Omega^{-1}G)^{-1}G^\top\Omega^{-1}$.
+Both $L_WG=L_*G=I_d$. With $D=L_W-L_*$,
+$D\Omega L_*^\top=DG(G^\top\Omega^{-1}G)^{-1}=0$, hence
+\[
+ V_W-V_* =D\Omega D^\top\succeq0,\qquad
+ V_*=(G^\top\Omega^{-1}G)^{-1}.
+\]
+This proves optimality within this GMM class. A consistent preliminary
+estimator allows empirical estimation of $\Omega$ and feasible efficient
+weighting, provided the corresponding LLN conditions hold.
+\end{proof}
+
+\reviewoptional Weak convergence does not imply convergence of risk:
+if $a_n(T_n-\theta)\Rightarrow Y$, truncation of $x^2$ gives
+$EY^2\le\liminf E[a_n^2(T_n-\theta)^2]$; uniform integrability is
+needed for equality. The reciprocal Bernoulli estimator is undefined
+at $\bar X=0$ unless a convention is chosen. Assigning a finite value
+there preserves its Delta-method limit since $P(\bar X=0)=(1-p)^n$;
+assigning $+\infty$ instead produces infinite moments.
+
+\reviewoptional A growing-dimension counterexample: if
+$\bar X=\mu_n+G/\sqrt n$, $G\sim N(0,I_{d_n})$,
+$\|\mu_n\|=\rho>0$, and $d_n/n\to c$, then
+\[
+ \frac{\bar X^\top\mu_n}{\|\bar X\|\|\mu_n\|}
+ \xrightarrow{P}(1+c/\rho^2)^{-1/2}.
+\]
+Indeed the cross term $\mu_n^\top G/\sqrt n\to0$ in probability
+and $\|G\|^2/n\to c$ (its variance is $2d_n/n^2$).
+Coordinatewise consistency need not imply directional consistency.
 
 \section{Asymptotic Efficiency and Its Limits}
 

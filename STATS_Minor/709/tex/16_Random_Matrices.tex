@@ -1,0 +1,165 @@
+\section{Norms of Random Matrices (Lecture 16)}
+\label{review:matrices}
+\subsection{Linear algebra and finite nets}
+\reviewhigh For $A=U\operatorname{diag}(s_1,\ldots,s_r)V^\top$,
+\[
+ \|A\|_{\rm op}=s_1=\sup_{\|x\|=\|y\|=1}|y^\top Ax|,
+ \quad\|A\|_F^2=\sum_{j=1}^r s_j^2,\quad
+ \|A\|_{\rm op}\le\|A\|_F\le\sqrt r\|A\|_{\rm op}.
+\]
+These follow by expanding $x$ in the right singular-vector basis.
+For symmetric $B$, $\|B\|_{\rm op}=\sup_{\|x\|=1}|x^\top Bx|$.
+
+\begin{definition}
+An $\epsilon$-net of $K$ is a subset $\mathcal N\subset K$ such that
+every point of $K$ is within distance $\epsilon$ of $\mathcal N$.
+The least size is $N(K,\epsilon)$. A packing has distinct points
+separated by more than $\epsilon$.
+\end{definition}
+\begin{proposition}[Volume bound]
+For the unit Euclidean ball in $\mathbb R^d$, $0<\epsilon<1$,
+\[
+ \epsilon^{-d}\le N(B_2^d,\epsilon)\le(1+2/\epsilon)^d.
+\]
+The sphere has an $\epsilon$-net of size at most $(1+2/\epsilon)^d$.
+\end{proposition}
+\begin{proof}
+Take a maximal separated subset. Balls of radius $\epsilon/2$ about
+its points are disjoint and lie in $(1+\epsilon/2)B_2^d$. Comparing
+volumes bounds the number by $(1+2/\epsilon)^d$ and ensures finiteness.
+Maximality forces the net property. The same packing argument works
+with centers on the sphere. For the lower bound, any covering of the
+unit ball by $M$ radius-$\epsilon$ balls must have total volume at
+least that of the unit ball, so $M\epsilon^d\ge1$.
+\end{proof}
+
+\begin{lemma}[Discretization]
+For an $\epsilon$-net $\mathcal N$ of $S^{d-1}$,
+\[
+ \max_{x\in\mathcal N}\|Ax\|\le\|A\|_{\rm op}
+ \le(1-\epsilon)^{-1}\max_{x\in\mathcal N}\|Ax\|.
+\]
+For nets $\mathcal N,\mathcal M$ of the input and output spheres and
+$\epsilon<1/2$,
+\[
+ \|A\|_{\rm op}\le(1-2\epsilon)^{-1}
+ \max_{x\in\mathcal N,y\in\mathcal M}|y^\top Ax|.
+\]
+For symmetric $B$,
+$\|B\|_{\rm op}\le(1-2\epsilon)^{-1}
+\max_{x\in\mathcal N}|x^\top Bx|$.
+\end{lemma}
+\begin{proof}
+Approximate a maximizing input $x$ by $x_0$; the norm error is at
+most $\epsilon\|A\|$. For the bilinear form use
+$y^\top Ax-y_0^\top Ax_0=(y-y_0)^\top Ax+y_0^\top A(x-x_0)$;
+its absolute value is at most $2\epsilon\|A\|$. For quadratic forms
+use $x^\top Bx-x_0^\top Bx_0=(x-x_0)^\top Bx+x_0^\top B(x-x_0)$.
+Take suprema and move the error term to the left.
+\end{proof}
+
+\subsection{Independent subgaussian entries}
+\reviewhigh Review the assumptions, conclusion, and proof.
+\begin{theorem}
+If $A\in\mathbb R^{m\times d}$ has independent centered entries with
+$\max_{ij}\|A_{ij}\|_{\psi_2}\le K$, then for $t\ge0$,
+\[
+ P\{\|A\|_{\rm op}>CK(\sqrt m+\sqrt d+t)\}\le2e^{-t^2}.
+\]
+\end{theorem}
+\begin{proof}
+Take $1/4$-nets of size at most $9^d,9^m$. For fixed unit $x,y$,
+$y^\top Ax=\sum_{ij}y_ix_jA_{ij}$ is subgaussian with squared scale
+at most $CK^2\sum_{ij}y_i^2x_j^2=CK^2$. Thus
+\[
+ P(\|A\|>2u)\le2\exp[(m+d)\log9-cu^2/K^2].
+\]
+Choose $u=CK(\sqrt m+\sqrt d+t)$ with a sufficiently large constant.
+The exponential tail pays for the exponentially many net points.
+\end{proof}
+Centering matters: a nonzero mean matrix can have norm of order
+$\sqrt{md}$, rather than $\sqrt m+\sqrt d$.
+
+\subsection{Covariance in operator norm}
+\reviewhigh Review the assumptions, conclusion, and proof.
+\begin{theorem}[Isotropic form]
+Let $X_i\in\mathbb R^p$ be iid centered isotropic vectors with
+$\sup_{\|u\|=1}\|u^\top X_i\|_{\psi_2}\le K$. Then, with
+probability at least $1-2e^{-t}$,
+\[
+ \left\|\frac1n\sum X_iX_i^\top-I_p\right\|_{\rm op}
+ \le CK^2\left[\sqrt{\frac{p+t}{n}}+\frac{p+t}{n}\right].
+\]
+\end{theorem}
+\begin{proof}
+For fixed unit $u$, $(u^\top X_i)^2-1$ is centered subexponential
+with norm at most $CK^2$. Bernstein gives
+\[
+ P\left(\left|\frac1n\sum(u^\top X_i)^2-1\right|>s\right)
+ \le2\exp[-cn\min\{s^2/K^4,s/K^2\}].
+\]
+For a $1/4$-net of size at most $9^p$, use the symmetric
+discretization lemma and a union bound. Choose
+$s=CK^2[\sqrt{(p+t)/n}+(p+t)/n]$ so the exponent exceeds
+$p\log9+t$.
+\end{proof}
+\begin{corollary}[General covariance, with a relative tail assumption]
+Suppose $X_i=\Sigma^{1/2}Z_i$ with centered isotropic $K$-subgaussian
+$Z_i$. Then the preceding bound times $\|\Sigma\|_{\rm op}$ bounds
+$\|\widehat\Sigma-\Sigma\|_{\rm op}$.
+\end{corollary}
+\begin{proof}
+$\widehat\Sigma-\Sigma=
+\Sigma^{1/2}(n^{-1}\sum Z_iZ_i^\top-I)\Sigma^{1/2}$; apply
+submultiplicativity. Singular $\Sigma$ can be treated on its range.
+\end{proof}
+The relative assumption is equivalent, when $\Sigma$ is invertible,
+to uniform subgaussian control after whitening. An absolute bound
+$\|u^\top X\|_{\psi_2}\le K$ alone does not justify whitening without
+changing $K$. Coordinatewise subgaussianity alone is insufficient.
+If the mean is unknown, centering subtracts
+$(\bar X-\mu)(\bar X-\mu)^\top$ from the covariance based on the true
+mean; its operator norm is $\|\bar X-\mu\|^2$.
+
+\subsection{Dimension and the meaning of consistency}
+\reviewmid For uniformly bounded $K$ and $\|\Sigma_n\|$, $p_n/n\to0$
+implies operator-norm consistency, by choosing $t_n\to\infty$ with
+$(p_n+t_n)/n\to0$. For iid $N(0,I_p)$ rows,
+\[
+ E\|\widehat\Sigma-I_p\|_F^2=(p^2+p)/n,
+\]
+because diagonal products have variance $2$ and off-diagonal products
+have variance $1$. Thus Frobenius and operator errors have different
+dimension requirements. A positive lower bound on an expectation by
+itself does not disprove convergence in probability; uniform integrability
+or a probability lower bound is additionally needed. If $p>n$, rank
+alone gives $\|\widehat\Sigma-I_p\|_{\rm op}\ge1$ deterministically.
+The proportional Gaussian case $p/n\to\gamma>0$ also fails to be
+consistent; this follows from the sharp spectral limit stated below
+and is not deduced merely from the Frobenius expectation.
+
+\subsection{Gordon comparison and sharp Gaussian scales (extension)}
+\reviewoptional A Gaussian comparison theorem (external input) yields,
+for iid standard normal $A\in\mathbb R^{n\times p}$ with $n\ge p$,
+\[
+ \sqrt n-\sqrt p\le E s_{\min}(A)
+ \le E s_{\max}(A)\le\sqrt n+\sqrt p.
+\]
+Here the lower comparison is $E\|g_n\|-E\|g_p\|\ge\sqrt n-\sqrt p$;
+one needs the standard Gaussian-comparison result and its Gaussian-norm
+estimate, rather than Jensen alone. Both extreme singular values are
+1-Lipschitz in Frobenius distance: the variational formulas give
+$|s(A)-s(B)|\le\|A-B\|_{\rm op}\le\|A-B\|_F$.
+Consequently Gaussian concentration and a union bound yield
+\[
+ \sqrt n-\sqrt p-t\le s_{\min}(A)
+ \le s_{\max}(A)\le\sqrt n+\sqrt p+t
+\]
+with probability at least $1-Ce^{-ct^2}$.
+The sharper asymptotic edge law is an additional random-matrix input:
+if $p/n\to\gamma\in(0,1)$, then almost surely
+\[
+ \lambda_{\max}(A^\top A/n)\to(1+\sqrt\gamma)^2,\qquad
+ \lambda_{\min}(A^\top A/n)\to(1-\sqrt\gamma)^2.
+\]
+The nonasymptotic comparison bound alone is not a proof of these limits.

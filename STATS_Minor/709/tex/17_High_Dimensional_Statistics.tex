@@ -1,0 +1,188 @@
+\section{High-Dimensional Statistical Phenomena (Lecture 17)}
+\label{review:highdim}
+\subsection{PCA, Weyl, and Davis--Kahan}
+\reviewhigh PCA estimates a direction, defined up to sign; a repeated
+top eigenvalue defines an eigenspace rather than a unique direction.
+For centered observations let $\widehat\Sigma=n^{-1}\sum X_iX_i^\top$.
+Write $\lambda_1\ge\cdots\ge\lambda_p$ for the population eigenvalues,
+$u_j$ for unit eigenvectors, and use hats for sample counterparts.
+\begin{proposition}[Weyl]
+For symmetric $B$ and perturbation $E$,
+$\max_j|\lambda_j(B+E)-\lambda_j(B)|\le\|E\|_{\rm op}$.
+\end{proposition}
+\begin{proof}
+Every unit-vector Rayleigh quotient changes by at most $\|E\|$.
+Insert this into the min--max formula
+$\lambda_j(B)=\min_{\dim L=p-j+1}\max_{x\in L,\|x\|=1}x^\top Bx$,
+and reverse the roles of the two matrices for the other inequality.
+\end{proof}
+\begin{theorem}[Davis--Kahan, leading direction]
+If $g=\lambda_1-\lambda_2>0$, then
+\[
+ \min_{s=\pm1}\|s\widehat u_1-u_1\|_2
+ \le\frac{2\sqrt2\|\widehat\Sigma-\Sigma\|_{\rm op}}g.
+\]
+\end{theorem}
+\begin{proof}
+Put $E=\widehat\Sigma-\Sigma$. If $\|E\|>g/2$, the right side
+exceeds $\sqrt2$, an upper bound for the sign-adjusted distance.
+Otherwise Weyl gives $\widehat\lambda_1-\lambda_j\ge g/2$ for $j>1$.
+The eigenvector equations yield
+\[
+ (\widehat\lambda_1-\lambda_j)u_j^\top\widehat u_1
+ =u_j^\top E\widehat u_1.
+\]
+Squaring and summing gives
+$1-|u_1^\top\widehat u_1|^2\le4\|E\|^2/g^2$.
+Finally
+$\min_s\|s\widehat u_1-u_1\|^2
+=2(1-|u_1^\top\widehat u_1|)
+\le2(1-|u_1^\top\widehat u_1|^2)$.
+\end{proof}
+\begin{corollary}[PCA consistency]
+For fixed $p$, finite second moments and a positive eigengap imply
+$\max_j|\widehat\lambda_j-\lambda_j|\to0$ and
+$\min_s\|s\widehat u_1-u_1\|\to0$ in probability. For growing $p_n$,
+the same conclusions hold if the covariance operator error tends to zero
+and the eigengap stays bounded below. In particular this holds when
+$p_n/n\to0$ with uniformly controlled relative subgaussian tails,
+bounded covariance norm and positive uniform eigengap.
+\end{corollary}
+\begin{proof}
+For fixed dimension apply the LLN entrywise to $X_{ij}X_{ik}$, whose
+absolute expectations are finite by Cauchy--Schwarz; finite-dimensional
+norm equivalence gives operator convergence. Then use Weyl and
+Davis--Kahan. In growing dimension use the covariance bound in
+Section~\ref{review:matrices} instead of norm equivalence.
+\end{proof}
+
+\subsection{Spiked covariance: interpretation and sharp limit}
+\reviewmid In $\Sigma=I_p+\theta uu^\top$, the population eigengap is
+$\theta$, but noise need not disappear when $p/n\to\gamma>0$.
+\reviewoptional The precise proportional-limit formulas require a
+deep random-matrix theorem (external input). For Gaussian samples,
+$p/n\to\gamma\in(0,1)$ and fixed $\theta>0$,
+\[
+ \widehat\lambda_1\longrightarrow
+ \begin{cases}(1+\theta)(1+\gamma/\theta),&\theta>\sqrt\gamma,\\
+ (1+\sqrt\gamma)^2,&\theta\le\sqrt\gamma,
+ \end{cases}
+\]
+\[
+ |\widehat u_1^\top u|^2\longrightarrow
+ \begin{cases}\displaystyle\frac{1-\gamma/\theta^2}{1+\gamma/\theta},
+ &\theta>\sqrt\gamma,\\0,&\theta\le\sqrt\gamma.
+ \end{cases}
+\]
+The denominator of the overlap is $1+\gamma/\theta$, correcting the
+old PDF. The threshold and lack of consistency are consequences of
+these limits, not consequences of an upper perturbation bound alone.
+As $\gamma\downarrow0$ or $\theta\to\infty$, the overlap tends to one.
+
+\subsection{Regression below and above interpolation}
+\reviewmid Let $y=X\beta+\varepsilon$, with design independent of
+$E\varepsilon=0$, $E\varepsilon\varepsilon^\top=\sigma^2I_n$.
+Let an independent test point have $Ex_0x_0^\top=I_p$. All risks here
+predict the noiseless mean $x_0^\top\beta$; predicting a new noisy response
+adds $\sigma^2$.
+\begin{proposition}[Underparametrized risk]
+For full column rank $X$, OLS is conditionally unbiased and
+\[
+ E(\|\widehat\beta-\beta\|^2\mid X)
+ =E[(x_0^\top\widehat\beta-x_0^\top\beta)^2\mid X]
+ =\sigma^2\operatorname{tr}(X^\top X)^{-1}.
+\]
+For fixed $x_0$, replace the trace by
+$x_0^\top(X^\top X)^{-1}x_0$.
+\end{proposition}
+\begin{proof}
+$\widehat\beta-\beta=(X^\top X)^{-1}X^\top\varepsilon$ has covariance
+$\sigma^2(X^\top X)^{-1}$. Take its trace. For prediction condition
+also on $\varepsilon$ and use $Ex_0x_0^\top=I_p$.
+\end{proof}
+If $X$ has iid standard Gaussian entries and $p/n\to0$, the covariance
+bound gives $\|X^\top X/n-I\|\to0$. Every inverse eigenvalue is
+$1+o_P(1)$, uniformly, and the risk is $(1+o_P(1))\sigma^2p/n$.
+
+\begin{proposition}[Minimum-norm interpolation]
+If $p>n$ and $X$ has full row rank, the unique minimum-Euclidean-norm
+solution of $Xb=y$ is
+\[
+ \widehat\beta=X^\top(XX^\top)^{-1}y.
+\]
+With $H=X^\top(XX^\top)^{-1}X$,
+\[
+ E(\widehat\beta\mid X)=H\beta,\qquad
+ E(\|\widehat\beta-\beta\|^2\mid X)
+ =\|(I-H)\beta\|^2+\sigma^2\operatorname{tr}(XX^\top)^{-1}.
+\]
+The prediction risk for isotropic $x_0$ equals the same expression.
+\end{proposition}
+\begin{proof}
+The displayed fit solves $Xb=y$ and lies in the row space of $X$.
+Every other solution differs by a vector in $\ker X$, orthogonal to
+that row space, so Pythagoras proves uniqueness and minimality.
+Now $H$ is the orthogonal row-space projector and
+$\widehat\beta-\beta=-(I-H)\beta+X^\top(XX^\top)^{-1}\varepsilon$.
+The bias and noise lie in orthogonal subspaces; take the noise covariance
+trace. The test-point argument is the same as for OLS.
+\end{proof}
+
+\reviewoptional The following refined risk curves use inverse-Wishart
+or Marchenko--Pastur inputs, beyond the elementary decompositions above.
+For iid Gaussian design, the \emph{unconditional} excess risks are exactly
+\[
+ R_{n,p}=\begin{cases}
+ \sigma^2p/(n-p-1),&n>p+1,\\
+ (1-n/p)\|\beta\|^2+\sigma^2n/(p-n-1),&p>n+1.
+ \end{cases}
+\]
+To see the bias term, rotational invariance gives $EH=(n/p)I_p$.
+The variance uses the external identity
+$EW^{-1}=I/(m-d-1)$ for $W\sim W_d(I,m)$, $m>d+1$.
+Thus for $p/n\to c<1$ the limit is $\sigma^2c/(1-c)$; for $c>1$
+and $\|\beta\|^2\to r^2$, it is
+$(1-1/c)r^2+\sigma^2/(c-1)$. These display the spike near $c=1$.
+When $n/p\to0$ with $n\to\infty$, $XX^\top/p\to I_n$ in operator
+norm, so the conditional variance is $(1+o_P(1))\sigma^2n/p$.
+For a fixed direction $\beta/\|\beta\|$,
+$\beta^\top H\beta/\|\beta\|^2\sim
+\operatorname{Beta}(n/2,(p-n)/2)$, by rotational invariance and the
+Gaussian representation of a uniform direction. Its mean is $n/p$
+and its relative variance is $2(p-n)/(n(p+2))$, tending to zero.
+This justifies the corresponding conditional bias approximation.
+
+\subsection{Community detection (entire section optional)}
+\reviewoptional The instructor explicitly excludes this section from
+examinations. Retain it as an application of the matrix-to-eigenvector
+proof pattern. Consider a balanced two-block model with membership
+$z^*\in\{\pm1\}^N$, $(z^*)^\top\mathbf1=0$, within-block edge
+probability $a>b$ and between-block probability $b$, fixed in $N$.
+Allow independent Bernoulli self-loops for the convenient exact mean
+\[
+ EA=\tfrac{a+b}{2}\mathbf1\mathbf1^\top
+       +\tfrac{a-b}{2}z^*(z^*)^\top.
+\]
+\begin{proposition}
+The leading eigenvector $u$ of
+$B=A-(a+b)\mathbf1\mathbf1^\top/2$, rounded by coordinate signs,
+has a vanishing fraction of misclassified vertices, up to global sign.
+\end{proposition}
+\begin{proof}
+Split $A-EA$ into upper and lower triangular centered pieces. Entries
+within each piece are independent and uniformly subgaussian; their
+operator norms are $O_P(\sqrt N)$ by the matrix theorem. The mean of
+$B$ has top eigenvector $u^*=z^*/\sqrt N$ and eigengap $(a-b)N/2$.
+Davis--Kahan gives $\min_s\|su-u^*\|=O_P(N^{-1/2})$.
+Every sign error has $|su_i-u_i^*|\ge N^{-1/2}$, so its fraction is
+at most $\|su-u^*\|^2=O_P(1/N)$. This is almost-exact recovery,
+not automatically exact recovery. Also
+$N^{-1}\|s\widehat z-z^*\|^2=4$ times the error fraction.
+\end{proof}
+For sparse $a_N=\alpha\log N/N$, $b_N=\beta\log N/N$,
+the sharp exact-recovery threshold is
+$(\sqrt\alpha-\sqrt\beta)^2=2$ (strict inequalities away from the
+boundary). Achievability above it requires a suitable algorithm and
+entrywise or refinement analysis; an $\ell^2$ Davis--Kahan argument
+alone does not certify it. This sharp threshold is a deep external
+result, not proved or used in the examination route.

@@ -1,0 +1,149 @@
+\section{Denoising via Thresholding (Lecture 19)}
+\label{review:denoising}
+\reviewoptional Entire lecture is outside examination scope. The main
+reading route is sparsity, soft thresholding, risk, and orthogonal LASSO.
+
+\subsection{Sparse coordinates and orthogonal transforms}
+Exact sparsity is $\|\theta\|_0=|\{j:\theta_j\ne0\}|\le s$.
+Approximate sparsity can be expressed by $\sum_j|\theta_j|^q\le R^q$,
+$0<q<2$; for $q<1$ this defines a quasi-norm rather than a norm.
+For a fixed finite vector $\lim_{q\downarrow0}\sum_j|\theta_j|^q
+=\|\theta\|_0$.
+
+For a periodic function with matching derivatives at the endpoints and
+integrable $m$th derivative, the convention
+$c_k=(2\pi)^{-1}\int_{-\pi}^{\pi}f(x)e^{-ikx}dx$ gives
+$|c_k|\le\|f^{(m)}\|_{L^1}/(2\pi|k|^m)$ by $m$ integrations by
+parts. Matching derivatives removes all boundary terms. This explains
+approximate sparsity of smooth functions in Fourier coordinates.
+The normalized DFT has entries $N^{-1/2}e^{-2\pi ijk/N}$ and is
+unitary, not real orthogonal. Discrete real wavelet transforms can be
+orthogonal and encode localized features. A mother wavelet uses
+$\psi_{jk}(t)=2^{j/2}\psi(2^jt-k)$; an orthonormal basis requires
+appropriate conditions on the mother wavelet.
+
+For $Y=\theta+\sigma Z$, $Z\sim N(0,I_N)$, a real orthogonal
+transform $W$ preserves both the noise law and squared loss. Hence
+transform, threshold, and invert is equivalent to estimating sparse
+coefficients in the Gaussian sequence model.
+
+\subsection{Hard and soft thresholding}
+Hard thresholding is $H_t(y)=y1_{\{|y|>t\}}$; soft thresholding is
+$T_t(y)=\operatorname{sign}(y)(|y|-t)_+$.
+\begin{proposition}
+$T_t(y)$ uniquely minimizes $\frac12(v-y)^2+t|v|$; it is
+1-Lipschitz and $|T_t(y)-y|\le t$.
+\end{proposition}
+\begin{proof}
+For $v>0$ the stationary equation gives $v=y-t$, valid only when
+$y>t$; for $v<0$ it gives $v=y+t$, valid only when $y<-t$.
+At zero the subgradient condition is $y\in[-t,t]$.
+The quadratic makes the objective strictly convex. The piecewise affine
+formula has slopes zero or one, proving the Lipschitz and bias bounds.
+\end{proof}
+The Gaussian tail and a union bound give
+\[
+ P(\max_{j\le N}|\sigma Z_j|>t)\le2Ne^{-t^2/(2\sigma^2)}.
+\]
+Thus $t=\sigma\sqrt{2\log(2N/\delta)}$ controls all noise coordinates
+with probability $1-\delta$. At the conventional universal threshold
+$\sigma\sqrt{2\log N}$, the sharper Mills bound gives failure
+$O((\log N)^{-1/2})\to0$. The meaningful maximum limit is
+$\max_j|Z_j|/\sqrt{2\log N}\to1$ in probability, a ratio statement.
+
+\subsection{Oracle comparison with an explicit proof}
+For known coefficient sizes, the oracle chooses between $Y_j$ (risk
+$\sigma^2$) and zero (risk $\theta_j^2$). Its ideal risk is
+$R^*(\theta,\sigma)=\sum_j\min(\theta_j^2,\sigma^2)$, which is
+\emph{at most} $s\sigma^2$ for $s$-sparse vectors, not always equal.
+\begin{theorem}[Universal-threshold oracle inequality]
+For $N\ge2$, $t=\sigma\sqrt{2\log N}$ and
+$\widehat\theta_j=T_t(Y_j)$,
+\[
+ E\|\widehat\theta-\theta\|^2
+ \le(2\log N+1)[\sigma^2+R^*(\theta,\sigma)].
+\]
+\end{theorem}
+\begin{proof}
+Scale to $\sigma=1$, put $a=t/\sigma$, and let
+$r_a(v)=E[T_a(v+Z)-v]^2$. SURE in one dimension gives
+\[
+ r_a(v)=E\min\{(v+Z)^2,a^2\}+2P(|v+Z|>a)-1\le a^2+1.
+\]
+Differentiating this expression under the Gaussian density yields
+\[
+ r_a'(v)=2vP(|v+Z|\le a).
+\]
+For completeness, the derivative of the first expectation is
+$2E[(v+Z)1_{\{|v+Z|\le a\}}]$ and that of twice the tail
+probability is $2[\phi(a-v)-\phi(a+v)]$; the truncated $Z$ terms
+cancel. The risk is even, so $r_a(v)\le r_a(0)+v^2$.
+Combining the two bounds gives
+$r_a(v)\le r_a(0)+(1+a^2)\min(v^2,1)$.
+Also
+\[
+ r_a(0)=2\int_a^\infty(z-a)^2\phi(z)dz
+ \le2\bar\Phi(a).
+\]
+The last inequality follows from
+$(z-a)^2\le z(z-a)$ for $z\ge a$ and
+$\int_a^\infty z(z-a)\phi(z)dz=\bar\Phi(a)$.
+Using $\bar\Phi(a)\le\phi(a)/a$ and $a=\sqrt{2\log N}$,
+$Nr_a(0)\le\sqrt{2/\pi}/a\le1+a^2$ for $N\ge2$.
+Sum the coordinate bounds and restore $\sigma$.
+\end{proof}
+
+\begin{theorem}[Sparse upper bound, including the leading constant]
+Suppose $1\le s=s_N<N$, $s/N\to0$, and
+$t=\sigma\sqrt{2\log(N/s)}$. Then
+\[
+ \sup_{\|\theta\|_0\le s}E\|T_t(Y)-\theta\|^2
+ \le(1+o(1)),2s\sigma^2\log(N/s).
+\]
+\end{theorem}
+\begin{proof}
+Set $a=t/\sigma$. On a nonzero coordinate the uniform bound just
+proved is $\sigma^2(1+a^2)$. On a zero coordinate,
+$r_a(0)\le2\bar\Phi(a)\le2\phi(a)/a$.
+Since $e^{-a^2/2}=s/N$, total risk is bounded by
+$s\sigma^2(1+a^2)+Cs\sigma^2/a$.
+Divide by $s\sigma^2a^2$ and use $a\to\infty$.
+This supplies the sharp upper constant missing from the crude
+factor-two calculation in the PDF.
+\end{proof}
+The matching minimax lower bound
+\[
+ \inf_\delta\sup_{\|\theta\|_0\le s}E\|\delta(Y)-\theta\|^2
+ \ge(1-o(1)),2s\sigma^2\log(N/s)
+\]
+and the sharp asymptotic oracle-adaptation lower constant $2\log N$
+are deep external minimax results from the sequence-model literature;
+their full lower-bound proofs are not included. They are distinct from
+the elementary upper bounds just proved.
+
+\subsection{Orthogonal LASSO and penalty normalization}
+\begin{proposition}
+For the objective
+$\|y-X\theta\|^2/(2n)+\lambda\|\theta\|_1$ with
+$X^\top X=nI_p$, the unique minimizer is
+\[
+ \widehat\theta_j=T_\lambda((X^\top y/n)_j).
+\]
+If $n=p$ and $X$ itself is orthogonal ($X^\top X=I$), the answer is
+instead $T_{n\lambda}((X^\top y)_j)$.
+\end{proposition}
+\begin{proof}
+Expand the square. In the first convention it is, up to a constant,
+$\sum_j[\frac12(\theta_j-z_j)^2+\lambda|\theta_j|]$,
+$z=X^\top y/n$. In the second it is
+$n^{-1}\sum_j[\frac12(\theta_j-z_j)^2+n\lambda|\theta_j|]$.
+Apply the scalar minimization separately. This corrects the lost factor
+$n$ in the old lecture PDF.
+\end{proof}
+SCAD and MCP replace the absolute-value penalty by a nonconvex penalty
+whose derivative becomes zero for sufficiently large coefficients.
+For a nonzero scalar stationary point,
+$\widehat\theta-z+P_\lambda'(\widehat\theta)=0$;
+vanishing derivative removes the soft-threshold offset on that branch.
+It does not, by itself, guarantee zero unconditional statistical bias,
+global optimality, or a unique solution.

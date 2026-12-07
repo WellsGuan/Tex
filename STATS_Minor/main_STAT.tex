@@ -16,6 +16,13 @@
 \usepackage{tikz-cd}
 \usepackage{dsfont}
 \usepackage{mathrsfs}
+\usepackage{longtable}
+\usepackage{microtype}
+\setlength{\emergencystretch}{2em}
+\newcommand{\reviewhigh}{\par\noindent\textcolor{BrickRed}{\textbf{[High priority]}}\quad}
+\newcommand{\reviewmid}{\par\noindent\textcolor{RoyalBlue}{\textbf{[Mid priority]}}\quad}
+\newcommand{\reviewoptional}{\par\noindent\textcolor{ForestGreen}{\textbf{[Optional / not examined]}}\quad}
+\newcommand{\reviewproof}{\par\noindent\textbf{Proof checkpoint.}\quad}
 
 \colorlet{LightGray}{White!90!Periwinkle}
 \colorlet{LightOrange}{Orange!15}
@@ -25,7 +32,7 @@
 \newcommand{\Pf}[1]{$Proof.$\par}
 
 
-\declaretheoremstyle[name=Definiton,]{thmsty}
+\declaretheoremstyle[name=Definition,]{thmsty}
 \declaretheorem[style=thmsty,numberwithin=subsection]{definition}
 
 \declaretheoremstyle[name=Theorem,]{thmsty}
@@ -60,6 +67,7 @@
 % ------------------------------------------------------------------------------
 
 \begin{document}
+\hypersetup{hidelinks,pdftitle={STAT 709 Mathematical Statistics: Notes and Final Review},pdfauthor={Wells Guan}}
 
 % ------------------------------------------------------------------------------
 % Cover Page and ToC
@@ -85,7 +93,20 @@
 
 % ------------------------------------------------------------------------------
 
+\input{709/tex/00_Review_Guide}
+
 \include{tex/Estimation}
+
+\include{709/tex/12_Unbiased_Estimation}
+\include{709/tex/13_Information_Bounds}
+\include{709/tex/14_Concentration}
+\include{709/tex/15_Random_Vectors}
+\include{709/tex/16_Random_Matrices}
+\include{709/tex/17_High_Dimensional_Statistics}
+\include{709/tex/18_Shrinkage}
+\include{709/tex/19_Denoising}
+\include{709/tex/20_Sparse_Regression}
+\input{709/tex/99_Review_Checklist}
 
 \include{tex/appendix_STAT}
 
@@ -94,6 +115,7 @@
 % ------------------------------------------------------------------------------
 
 \bibliographystyle{IEEEtran}
+\nocite{zhong7092026,shao2003,vershynin2018,johnstone2017,wainwright2019}
 \bibliography{References.bib}
 
 % ------------------------------------------------------------------------------

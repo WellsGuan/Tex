@@ -1,0 +1,150 @@
+\section{Random Vectors in High Dimensions (Lecture 15)}
+\label{review:vectors}
+\subsection{Graph degrees and entrywise covariance}
+\reviewhigh The reusable pattern is a scalar tail bound followed by a
+union bound; independence between the events in the union is unnecessary.
+\begin{proposition}
+In $G(N,p)$ let $d_i$ be vertex degrees and $d=(N-1)p$. For
+$0<\epsilon\le1$,
+\[
+ P\left(\max_i|d_i-d|>\epsilon d\right)
+ \le2N\exp(-c\epsilon^2d).
+\]
+Thus $d\ge C\epsilon^{-2}\log(N/\delta)$ gives simultaneous relative
+accuracy with probability at least $1-\delta$.
+\end{proposition}
+\begin{proof}
+For each fixed vertex the incident Bernoulli edges are independent,
+bounded by one after centering, and their total variance is at most $d$.
+Apply bounded Bernstein with $t=\epsilon d$ and union over the $N$
+vertices. Degrees themselves are dependent, which causes no difficulty.
+This also proves the weaker $d\gtrsim(\log N)^2$ version in the PDF.
+\end{proof}
+
+\begin{proposition}
+Let $Y_1,\ldots,Y_n\in\mathbb R^p$ be independent copies of a centered
+vector with $\max_j\|Y_j\|_{\psi_2}\le K$. Put
+$\widehat\Sigma=n^{-1}\sum Y_iY_i^\top$. For $u>0$, with probability
+at least $1-2e^{-u}$,
+\[
+ \|\widehat\Sigma-\Sigma\|_{\max}
+ \le CK^2\left[\sqrt{\frac{\log(2p^2)+u}{n}}
+ +\frac{\log(2p^2)+u}{n}\right].
+\]
+\end{proposition}
+\begin{proof}
+Each centered product $Y_{ij}Y_{ik}-E(Y_{ij}Y_{ik})$ has $\psi_1$
+norm at most $CK^2$, regardless of dependence between coordinates.
+Bernstein applies across sample index $i$. A union over at most $p^2$
+entries proves the result. The simpler square-root-only form requires
+$\log p+u\lesssim n$.
+\end{proof}
+
+\subsection{Norm concentration and spherical projections}
+\reviewhigh Review the assumptions, conclusion, and proof.
+\begin{theorem}[Concentration of length]
+If $X=(X_1,\ldots,X_p)$ has independent coordinates with $EX_i^2=1$
+and $\max_i\|X_i\|_{\psi_2}\le K$, then
+\[
+ P\bigl(|\|X\|_2-\sqrt p|>t\bigr)
+ \le2e^{-ct^2/K^4},\qquad
+ \|\|X\|_2-\sqrt p\|_{\psi_2}\le CK^2.
+\]
+\end{theorem}
+\begin{proof}
+Apply Bernstein to $X_i^2-1$:
+\[
+ P(|\|X\|_2^2-p|>s)
+ \le2\exp[-c\min\{s^2/(pK^4),s/K^2\}].
+\]
+For $z\ge0$, $|z-1|>a$ implies
+$|z^2-1|>\max(a,a^2)$: if $z\le1$ then $a<1$ and $z+1\ge1$;
+if $z>1$ then $z+1\ge\max(1,z-1)$. Set $z=\|X\|/\sqrt p$ and
+$a=t/\sqrt p$. Since $K$ is bounded below by a positive constant
+($EX_i^2=1$), adjust constants to obtain the claimed exponent.
+\end{proof}
+For iid coordinates, the delta-method limit
+$\|X\|-\sqrt p\Rightarrow N(0,\operatorname{Var}(X_1^2)/4)$ requires
+a finite fourth moment. Its variance is $1/2$ for Gaussian coordinates;
+it is not $1/2$ for every isotropic product distribution.
+
+\begin{definition}
+A centered vector is $K$-subgaussian if
+$\sup_{\|u\|=1}\|u^\top X\|_{\psi_2}\le K$; it is isotropic if
+$EXX^\top=I_p$. Coordinatewise subgaussianity alone is weaker than a
+dimension-free vector bound. For example $X=Z(1,\ldots,1)$ has bounded
+coordinate norms but a $\sqrt p$ projection in the diagonal direction.
+\end{definition}
+\begin{theorem}
+$U\sim\operatorname{Unif}(\sqrt p\,S^{p-1})$ is isotropic and
+$\sup_{\|u\|=1}\|u^\top U\|_{\psi_2}\le C$.
+\end{theorem}
+\begin{proof}
+Rotational invariance gives $EUU^\top=cI$ and its trace is $p$, so $c=1$.
+Represent $U=\sqrt p G/\|G\|$, $G\sim N(0,I_p)$. Rotational invariance
+in polar coordinates makes the direction uniform and independent of
+the radius. On $E=\{\|G\|\ge\sqrt p/2\}$,
+$|u^\top U|\le2|u^\top G|$, and the preceding length bound gives
+$P(E^c)\le2e^{-cp}$. Hence
+$P(|u^\top U|>t)\le2e^{-t^2/8}+2e^{-cp}$.
+For $t\le\sqrt p$ this is at most $Ce^{-ct^2}$; for larger $t$ the
+probability is zero. Adjust constants and use the subgaussian
+equivalence. Coordinates of $U$ are not independent.
+\end{proof}
+
+\subsection{Random projection and Johnson--Lindenstrauss}
+\reviewmid Know the pointwise bound, how many pairs enter the union,
+and why the target dimension is logarithmic in the number of points.
+\begin{theorem}[JL with a Gaussian map]
+For a fixed set $Q\subset\mathbb R^d$ of size $N$, $0<\epsilon<1$,
+and $A\in\mathbb R^{k\times d}$ with iid $N(0,1)$ entries, the map
+$f(x)=Ax/\sqrt k$ satisfies, with probability at least
+$1-2N^2e^{-c\epsilon^2k}$,
+\[
+ (1-\epsilon)\|x-y\|^2\le\|f(x)-f(y)\|^2
+ \le(1+\epsilon)\|x-y\|^2\quad(x,y\in Q).
+\]
+Thus $k\ge C\epsilon^{-2}\log(N/\delta)$ suffices for failure
+probability at most $\delta$.
+\end{theorem}
+\begin{proof}
+For nonzero fixed $v$, $\|Av\|^2/\|v\|^2$ is a sum of $k$ independent
+standard normal squares. Bernstein yields relative error $\epsilon$
+with failure at most $2e^{-ck\epsilon^2}$. Apply this to all nonzero
+pairwise differences; zero differences need no bound. The union bound
+does not require independent pairwise errors. The construction preserves
+a finite set, not every direction in $\mathbb R^d$ simultaneously.
+\end{proof}
+
+\subsection{General concentration: statements and an optional proof}
+\reviewmid Gaussian concentration: an $L$-Lipschitz real function of
+$G\sim N(0,I_p)$ has
+$P(|F(G)-EF(G)|>t)\le2e^{-ct^2/L^2}$.
+Talagrand's convex concentration: for independent $|X_i|\le K$ and
+\emph{convex} $L$-Lipschitz $F$,
+$P(|F(X)-EF(X)|>t)\le Ce^{-ct^2/(K^2L^2)}$.
+The convexity condition missing from the old PDF is essential.
+Talagrand's general proof is an external input.
+
+\reviewoptional Here is the Gaussian rotation proof, including the
+independence step. Let $H$ be an independent copy of $G$ and set
+$G_\theta=G\cos\theta+H\sin\theta$,
+$G'_\theta=-G\sin\theta+H\cos\theta$. They are independent standard
+normal vectors because the joint transform is orthogonal. Jensen,
+the fundamental theorem of calculus, and Jensen over the uniform
+measure on $[0,\pi/2]$ give
+\[
+\begin{split}
+ Ee^{\lambda(F(G)-EF(G))}
+ &\le Ee^{\lambda(F(G)-F(H))}\\
+ &\le\frac2\pi\int_0^{\pi/2}
+ E\exp[-(\pi\lambda/2)\nabla F(G_\theta)^\top G'_\theta]d\theta\\
+ &\le\exp(\pi^2\lambda^2L^2/8).
+\end{split}
+\]
+Conditioning on $G_\theta$ justifies the last Gaussian mgf bound.
+Chernoff proves the assertion. Mollification and dominated convergence
+extend the calculation from smooth Lipschitz $F$ to all Lipschitz $F$.
+Both $A\mapsto\|A\|_F$ and $A\mapsto\|A\|_{\rm op}$ are 1-Lipschitz
+in Frobenius distance, so their centered Gaussian fluctuations are
+$O_P(1)$, even when their expectations grow with dimension.

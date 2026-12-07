@@ -1,0 +1,209 @@
+\section{Basis Pursuit and Sparse Regression (Lecture 20)}
+\label{review:sparse}
+\reviewoptional Entire lecture is outside examination scope. The proofs
+are retained because they complete the sparsity branch of the notes.
+
+\subsection{Null-space property and basis pursuit}
+For noiseless $y=X\theta^*$, basis pursuit (BP) minimizes
+$\|\theta\|_1$ subject to $X\theta=y$. Let $S=\operatorname{supp}\theta^*$
+and define $C_r(S)=\{h:\|h_{S^c}\|_1\le r\|h_S\|_1\}$.
+\begin{theorem}[Null-space property]
+If $\ker X\cap C_1(S)=\{0\}$, then BP uniquely recovers every signal
+supported on $S$. Conversely, recovery of every such signal implies
+this null-space property.
+\end{theorem}
+\begin{proof}
+Every other feasible vector is $\theta^*+h$ for nonzero $h\in\ker X$,
+and
+$\|\theta^*+h\|_1\ge\|\theta^*\|_1-\|h_S\|_1+\|h_{S^c}\|_1
+>\|\theta^*\|_1$. Conversely if a nonzero kernel vector satisfies
+$\|h_{S^c}\|_1\le\|h_S\|_1$, the two feasible vectors $-h_S$ and
+$h_{S^c}$ have the same image, and the former cannot be the unique
+BP solution for its data. For recovery of one fixed signed signal the
+exact descent cone can be smaller; $C_1(S)$ is a uniform sufficient cone.
+\end{proof}
+The $\ell^1$ norm is convex but not strictly convex. BP uniqueness
+comes from the kernel geometry, not strict convexity. BP can be written
+as a linear program by splitting $\theta=\theta^+-\theta^-$ with
+nonnegative parts and minimizing their summed coordinates.
+
+\subsection{Pairwise incoherence}
+\begin{definition}
+Use the lecture's unnormalized Gaussian-design convention:
+$\delta_{\rm pw}(X)=\|X^\top X/n-I_p\|_{\max}$, which includes
+diagonal normalization errors as well as off-diagonal correlations.
+\end{definition}
+\begin{theorem}
+If $|S|\le k$ and $\delta_{\rm pw}(X)<1/(2k)$, the null-space
+property holds for $S$.
+\end{theorem}
+\begin{proof}
+Let $D=X^\top X/n-I_p$, $\delta=\|D\|_{\max}$, and
+$0\ne h\in\ker X$. Then $h=-Dh$, so
+$\|h_S\|_1\le k\delta\|h\|_1
+=k\delta(\|h_S\|_1+\|h_{S^c}\|_1)$.
+Thus $\|h_S\|_1\le[k\delta/(1-k\delta)]\|h_{S^c}\|_1
+<\|h_{S^c}\|_1$. If $h_{S^c}=0$, this inequality forces $h=0$,
+contradicting the choice. Apply the preceding theorem.
+\end{proof}
+\begin{proposition}[Gaussian incoherence]
+For iid $N(0,1)$ entries, with probability at least $1-\eta$,
+\[
+ \delta_{\rm pw}(X)\le C\left[
+ \sqrt{\frac{\log(2p^2/\eta)}n}
+ +\frac{\log(2p^2/\eta)}n\right].
+\]
+Hence $n\ge Ck^2\log(2p/\eta)$ suffices for uniform $k$-sparse BP
+recovery with this probability.
+\end{proposition}
+\begin{proof}
+Each centered Gram entry is an average of independent Gaussian
+products with uniformly bounded $\psi_1$ norms. Bernstein and a union
+over $p^2$ entries give the display. Choose the constant to make it
+less than $1/(2k)$. The linear term may be dropped only in the regime
+$\log(p/\eta)\lesssim n$, not for arbitrary failure probabilities.
+\end{proof}
+
+\subsection{Restricted isometry and improved sample size}
+For a normalized matrix $A$, the restricted isometry constant $\delta_s$
+is the least number such that
+$(1-\delta_s)\|v\|^2\le\|Av\|^2\le(1+\delta_s)\|v\|^2$
+for every $s$-sparse $v$. In particular $\delta_1=0$ only means that
+columns have unit norm; it does not imply a global isometry.
+\begin{theorem}[RIP recovery]
+If $\delta_{2k}<1$, a $k$-sparse signal is the unique sparsest feasible
+solution. If $\delta_{2k}<\sqrt2-1$, it is also the unique BP solution.
+\end{theorem}
+\begin{proof}
+Two $k$-sparse feasible vectors differ by a $2k$-sparse kernel vector;
+the lower RIP inequality forces it to vanish. For BP let
+$S_0=S$, $|S|\le k$, and partition $S^c$ into successive blocks
+$S_1,S_2,\ldots$ of $k$ largest remaining absolute coordinates of a
+nonzero $h\in\ker A$. Set $T=S_0\cup S_1$. Sorting gives
+\[
+ \sum_{j\ge2}\|h_{S_j}\|_2\le\|h_{S^c}\|_1/\sqrt k.
+\]
+Indeed each entry in block $j$ is at most the preceding block's
+average absolute value, and sum over the preceding blocks.
+RIP also gives restricted orthogonality
+$|\langle Av,Aw\rangle|\le\delta_{2k}\|v\|\|w\|$ for disjoint
+$k$-sparse vectors: normalize the vectors and polarize the RIP bounds
+on their sum and difference. Therefore, writing $\delta=\delta_{2k}$,
+\[
+\begin{split}
+ (1-\delta)\|h_T\|^2
+ &\le\|Ah_T\|^2
+ =-\sum_{j\ge2}\langle Ah_T,Ah_{S_j}\rangle\\
+ &\le\sqrt2\delta\|h_T\|
+          \sum_{j\ge2}\|h_{S_j}\|.
+\end{split}
+\]
+The last step splits $T$ into its two $k$-blocks. Thus
+$\|h_S\|_1\le\sqrt k\|h_T\|
+\le[\sqrt2\delta/(1-\delta)]\|h_{S^c}\|_1$.
+The coefficient is less than one exactly at the stated threshold,
+so the null-space property proves BP recovery.
+\end{proof}
+
+\begin{theorem}[Gaussian RIP]
+If $X\in\mathbb R^{n\times p}$ has iid standard Gaussian entries,
+$A=X/\sqrt n$, $0<\delta<1$ and $1\le s\le p$, then
+\[
+ n\ge C\delta^{-2}\{s\log(ep/s)+\log(2/\eta)\}
+ \quad\Longrightarrow\quad P(\delta_s(A)\le\delta)\ge1-\eta.
+\]
+\end{theorem}
+\begin{proof}
+For a fixed unit vector $v$, $\|Av\|^2$ is a normalized chi-square
+variable, so its deviation by $\delta/2$ has probability at most
+$2e^{-cn\delta^2}$. On each fixed $s$-coordinate support take a
+$1/4$-net of size $9^s$. Apply the quadratic-form discretization
+lemma to $A_S^\top A_S-I_s$. A union bound over at most
+$\binom ps\le(ep/s)^s$ supports gives failure
+$2\exp[s\log9+s\log(ep/s)-cn\delta^2]$. Smaller supports extend to
+size $s$, proving the claim.
+\end{proof}
+For fixed RIP tolerance and order $2k$, the required sample size is
+$O(k\log(ep/k))$, improving the $k^2\log p$ incoherence route.
+
+\subsection{LASSO: basic inequality, cone, and error}
+Consider $y=X\theta^*+\varepsilon$, $S=\operatorname{supp}\theta^*$,
+$|S|=k$, and any minimizer
+\[
+ \widehat\theta\in\operatorname*{arg\,min}_\theta
+ \left\{\frac{\|y-X\theta\|^2}{2n}+\lambda\|\theta\|_1\right\},
+ \quad\lambda>0.
+\]
+A minimizer exists by continuity and coercivity, even when $p>n$;
+it need not be unique. The fitted vector $X\widehat\theta$ is unique:
+if two minimizers had different fitted vectors, strict convexity of the
+quadratic in the fitted vector, together with convexity of the penalty,
+would make their midpoint strictly better.
+\begin{definition}[RE convention]
+The design has restricted eigenvalue $\kappa>0$ over $S$ if
+$\|Xh\|^2/n\ge\kappa\|h\|^2$ for every $h\in C_3(S)$.
+Here $\kappa$ is a squared singular-value lower bound; formulas using
+a different convention may have $\kappa^2$ in the denominator.
+\end{definition}
+\begin{theorem}[Deterministic LASSO error]
+If $\lambda\ge2\|X^\top\varepsilon/n\|_\infty$ and RE holds,
+then for $h=\widehat\theta-\theta^*$,
+\[
+ h\in C_3(S),\quad
+ \|h\|_2\le\frac{3\lambda\sqrt k}{\kappa},\quad
+ \|h\|_1\le\frac{12k\lambda}{\kappa},\quad
+ \frac{\|Xh\|^2}{n}\le\frac{9k\lambda^2}{\kappa}.
+\]
+\end{theorem}
+\begin{proof}
+Optimality compared with $\theta^*$ and expansion of the square give
+\[
+ \frac{\|Xh\|^2}{2n}
+ \le\frac{\varepsilon^\top Xh}{n}
+ +\lambda(\|\theta^*\|_1-\|\theta^*+h\|_1)
+ \le\frac{3\lambda}{2}\|h_S\|_1
+       -\frac\lambda2\|h_{S^c}\|_1.
+\]
+The right side must be nonnegative, proving the cone condition.
+Apply RE and $\|h_S\|_1\le\sqrt k\|h\|_2$ to get
+$\kappa\|h\|_2^2\le3\lambda\sqrt k\|h\|_2$.
+If $h=0$ all claims hold; otherwise divide. The cone then gives
+$\|h\|_1\le4\sqrt k\|h\|_2$. Dropping the negative term in the
+basic inequality and inserting the $\ell^2$ bound gives prediction error.
+\end{proof}
+
+\begin{proposition}[Gaussian noise level]
+For deterministic $\max_j\|X_j\|\le L\sqrt n$ and independent
+$\varepsilon\sim N(0,\sigma^2I_n)$, with probability $1-\eta$,
+\[
+ \|X^\top\varepsilon/n\|_\infty
+ \le\sigma L\sqrt{2\log(2p/\eta)/n}.
+\]
+Thus for RE bounded below, LASSO has
+$\ell^2$ error $O(\sigma\sqrt{k\log(p/\eta)/n})$.
+\end{proposition}
+\begin{proof}
+Conditional on $X$, each coordinate is normal with variance at most
+$\sigma^2L^2/n$. Use a Gaussian tail and a union bound; the coordinates
+need not be independent. Choose $\lambda$ twice the displayed bound.
+\end{proof}
+For completeness, Gaussian design satisfies the needed RE at the same
+order of sample size. Here is one concrete sufficient argument. Assume
+$37k\le p$ and $\delta_{37k}(X/\sqrt n)\le1/4$.
+For $h\in C_3(S)$, take $T=S$ plus the $36k$ largest coordinates
+outside $S$, and divide the rest into blocks of size $36k$. Sorting
+and the cone condition give
+\[
+ \sum_{j\ge2}\|h_{S_j}\|_2
+ \le\frac{\|h_{S^c}\|_1}{6\sqrt k}
+ \le\tfrac12\|h_T\|_2.
+\]
+Triangle inequality and RIP imply
+\[
+ \frac{\|Xh\|}{\sqrt n}
+ \ge\left(\sqrt{3/4}-\tfrac12\sqrt{5/4}\right)\|h_T\|,
+ \qquad \|h\|\le\tfrac32\|h_T\|.
+\]
+This proves RE with an absolute positive constant. Gaussian RIP proves
+this event at $n\gtrsim k\log(ep/k)+\log(1/\eta)$; order-one RIP also
+bounds column lengths.
