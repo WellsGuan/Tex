@@ -24,12 +24,32 @@ Equality of risks at $P$ holds exactly when $U=U^*$ $P$-almost surely.
 For convex loss, conditional Jensen gives the analogous risk improvement.
 \end{theorem}
 \begin{proof}
-Write $U-q=(U-U^*)+(U^*-q)$. The cross term has expectation zero by
-conditioning on $T$. Also $E_PU^*=E_PU$. Sufficiency ensures the
-conditional expectation can be computed from the same conditional kernel
-for every $P$; without it the proposed improvement may involve the unknown
-parameter. The nonnegative residual second moment proves the equality
-criterion. Conditional Jensen proves the final assertion.
+First we show that the same function of $T$ represents the conditional
+expectation under every $P$. Write $X$ for the full sample and $U=u(X)$.
+By sufficiency, there is a single probability kernel $K(t,dx)$ giving
+the conditional law of $X$ given $T=t$ under every $P$ in the model.
+Define
+\[
+ g(t)=\int u(x)\,K(t,dx)
+ \quad\text{when }\int |u(x)|\,K(t,dx)<\infty,
+\]
+and set $g(t)=0$ otherwise. For each $P$, the expectation of
+$\int |u(x)|\,K(T,dx)$ is $E_P|U|<\infty$, so the second case has
+probability zero. The function $g(T)$ is $\sigma(T)$-measurable, and for
+every measurable set $B$ in the range of $T$ the kernel identity gives
+\[
+ E_P[\mathbf{1}_{\{T\in B\}}g(T)]
+ =\int_B\!\int u(x)\,K(t,dx)\,P_T(dt)
+ =E_P[\mathbf{1}_{\{T\in B\}}U],
+\]
+where $P_T$ is the law of $T$ under $P$. Thus $g(T)$ is a version of
+$E_P(U\mid T)$ for every $P$. The defining formula for $g$ uses only
+$u$ and the common kernel $K$.
+
+Now set $U^*=g(T)$ and write $U-q=(U-U^*)+(U^*-q)$. The cross term
+has expectation zero by conditioning on $T$. Also $E_PU^*=E_PU$.
+The nonnegative residual second moment proves the equality criterion.
+Conditional Jensen proves the final assertion.
 \end{proof}
 
 \subsection{Completeness and Lehmann--Scheffe}
