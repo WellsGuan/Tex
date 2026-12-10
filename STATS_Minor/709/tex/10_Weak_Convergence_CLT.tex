@@ -1,0 +1,101 @@
+\section{Weak Convergence and the Central Limit Theorem (Lecture 10)}
+\label{review:weak-clt}
+
+\subsection{Convergence of probability laws}
+\reviewhigh $X_n\Rightarrow X$ means $Ef(X_n)\to Ef(X)$ for every
+bounded continuous $f$. On $\mathbb R$ this is equivalent to
+$F_n(x)\to F(x)$ at every continuity point of $F$.
+For example $\delta_{1/n}\Rightarrow\delta_0$ even though
+$F_n(0)=0$ and $F(0)=1$. Convergence in probability implies weak
+convergence by the almost-sure subsequence criterion and bounded
+convergence. The converse holds for a constant limit, by the
+closed-set bound for the set outside any open ball around that
+constant. With a random limit it can fail: $X_n=-X$ for all $n$,
+where $P(X=\pm1)=1/2$, has the same law as $X$ but is never close.
+
+\begin{proposition}[Portmanteau criteria used here]
+Weak convergence implies $\limsup_n P(X_n\in F)\le P(X\in F)$
+for closed $F$ and $\liminf_n P(X_n\in G)\ge P(X\in G)$ for open $G$.
+In particular, probabilities converge for every Borel set $B$
+with $P(X\in\partial B)=0$.
+\end{proposition}
+\begin{proof}
+Approximate $1_F$ from above by $(1-m\,d(x,F))_+$, apply weak
+convergence for each $m$ and let $m\to\infty$. The open-set
+bound follows by complementation. Apply the two bounds to the
+interior and closure of $B$.
+\end{proof}
+For the converse CDF criterion on $\mathbb R$, pick continuity
+points $\pm$ at the ends of a large interval so that both tails
+of the limit law have small mass. By CDF convergence the same is
+true eventually for the sequence. Partition that interval at
+continuity points of $F$ with small mesh. Interval probabilities
+converge as differences of CDF values, and a bounded continuous
+test function is uniformly approximated there by steps. Change
+the mesh and then the tail bound to conclude weak convergence.
+Weak convergence alone does not give moment convergence:
+$P(X_n=n)=1/n$ and $P(X_n=0)=1-1/n$ imply $X_n\Rightarrow0$
+while $EX_n=1$.
+
+\subsection{Scalar and vector CLT}
+\begin{theorem}[Iid central limit theorem]
+For iid $X_i\in\mathbb R^d$ with mean $\mu$ and finite covariance
+$\Sigma$, $\sqrt n(\bar X_n-\mu)\Rightarrow N_d(0,\Sigma)$.
+In the scalar case with variance $\sigma^2>0$,
+$\sqrt n(\bar X_n-\mu)/\sigma\Rightarrow N(0,1)$.
+\end{theorem}
+\begin{proof}
+First center and standardize the scalar law. With $\phi(t)=Ee^{itX_1}$,
+Taylor expansion and dominated convergence give
+$\phi(t)=1-t^2/2+o(t^2)$: the remainder in
+$e^{iu}-1-iu+u^2/2$ is $o(u^2)$ and bounded in modulus by $u^2$,
+so $X_1^2$ is the integrable envelope. By independence,
+the normalized sum has characteristic function $\phi(t/\sqrt n)^n$.
+Set $a_n=\phi(t/\sqrt n)$, $b_n=e^{-t^2/(2n)}$. They have modulus
+at most one and $a_n-b_n=o(n^{-1})$, hence
+$|a_n^n-b_n^n|\le n|a_n-b_n|\to0$.
+The limit is $e^{-t^2/2}$, and L\'evy's continuity theorem gives
+the scalar CLT. For every vector $b$, apply it to $b^\top X_i$.
+If $b^\top\Sigma b=0$, the centered projection is zero almost surely.
+Cram\'er--Wold yields the vector conclusion, also for singular $\Sigma$.
+\end{proof}
+\reviewmid L\'evy's theorem says that pointwise convergence of
+characteristic functions to a function continuous at zero gives
+weak convergence to a probability law with that characteristic
+function. Its converse follows by testing sine and cosine. It also
+proves the Cram\'er--Wold criterion in $\mathbb R^d$ by identifying
+each multivariate characteristic-function value with a scalar
+projection. The general continuity theorem is an external input.
+
+For Bernoulli data $\sqrt n(\widehat p-p)\Rightarrow N(0,p(1-p))$
+when $0<p<1$. For $X_i$ with finite fourth moments, apply the
+vector theorem to $(X_i,X_i^2)$, with the covariance of that
+pair, before using the delta method for the sample variance.
+Its first component is centered at $EX$, and its second at $EX^2$.
+
+\subsection{Other proof routes and convergence of moments}
+\reviewoptional With finite third absolute moments, a Lindeberg
+replacement proof swaps each normalized summand for an independent
+Gaussian of equal mean and variance. For a smooth bounded test
+function with bounded third derivative, expand around the sum of
+the other terms. The first two terms cancel in expectation and the
+$n$ remainders add up to $O(n^{-1/2})$. To obtain CDF convergence,
+sandwich each half-line indicator between bounded smooth cutoffs
+whose transition regions have arbitrarily small Gaussian mass.
+The general finite-variance case needs a truncation or a
+Lindeberg remainder argument if using this route.
+The method of moments needs tightness, enough moment control to pass
+moments to subsequential limits, and a moment-determinate target.
+Uniform subgaussian tails imply uniform integrability of every
+fixed power by tail integration, and the candidate's exponential
+moments give uniqueness when the moments match.
+
+Scheff\'e's lemma provides a stronger conclusion for densities.
+If $f_n,f\ge0$ integrate to one against a common measure and
+$f_n\to f$ almost everywhere, then
+$\int|f_n-f|=2-2\int\min(f_n,f)\to0$ by dominated convergence
+with envelope $f$. A weak limit need not satisfy pointwise density
+convergence or this stronger conclusion.
+
+\reviewproof Check the finite-variance remainder in the scalar CLT
+and practice using scalar projections to deduce the vector version.

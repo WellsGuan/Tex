@@ -1,0 +1,105 @@
+\section{Bias, Variance, and Regularization (Lecture 7)}
+\label{review:ridge}
+
+\subsection{Shrinkage and comparison by MSE}
+\reviewhigh Keep squared bias and variance separate, and specify
+whether the risk is estimation risk or prediction risk.
+\begin{proposition}[Shrinkage toward a fixed reference]
+Suppose $E_\theta U=\theta$ and $\operatorname{Var}_\theta U=v>0$.
+For $U_\alpha=(1-\alpha)U+\alpha a$, $0\le\alpha\le1$,
+\[
+ R_\theta(U_\alpha)=(1-\alpha)^2v+\alpha^2(a-\theta)^2 .
+\]
+The oracle weight is
+$\alpha_* =v/[v+(a-\theta)^2]$, which uses the unknown $\theta$.
+\end{proposition}
+\begin{proof}
+The centered random part is $(1-\alpha)(U-\theta)$ and the
+deterministic bias is $\alpha(a-\theta)$. The mixed term has mean zero.
+Differentiate the resulting strictly convex quadratic. For fixed
+$\alpha>0$, shrinkage strictly improves risk exactly when
+$(a-\theta)^2<(2/\alpha-1)v$.
+\end{proof}
+
+\subsection{Ridge regression}
+\begin{theorem}[Solution, bias and coefficient covariance]
+For a fixed design $X\in\mathbb R^{n\times p}$ and $\lambda>0$,
+minimizing $\|Y-Xb\|^2+\lambda\|b\|^2$ yields the unique solution
+$\widehat\beta_\lambda=(X^\top X+\lambda I)^{-1}X^\top Y$.
+If $Y=X\beta+\varepsilon$ with $E\varepsilon=0$ and
+$\operatorname{Cov}(\varepsilon)=\sigma^2I$, write $A=X^\top X$.
+Then
+\[
+ \operatorname{Bias}(\widehat\beta_\lambda)
+ =-\lambda(A+\lambda I)^{-1}\beta,\qquad
+ \operatorname{Cov}(\widehat\beta_\lambda)
+ =\sigma^2(A+\lambda I)^{-1}A(A+\lambda I)^{-1}.
+\]
+\end{theorem}
+\begin{proof}
+The gradient is $2(A+\lambda I)b-2X^\top Y$, and the Hessian
+is positive definite even if $X$ is rank deficient. Substitute the
+data model in the unique stationary point, take expectations, and
+use the covariance formula for a deterministic linear transform.
+\end{proof}
+If $v_j$ is a right singular vector, $s_j>0$ is the corresponding
+singular value and $\beta_j=v_j^\top\beta$, the coordinate risk is
+\[
+ \frac{\lambda^2\beta_j^2+\sigma^2s_j^2}{(s_j^2+\lambda)^2}.
+\]
+The OLS coordinate is multiplied by $s_j^2/(s_j^2+\lambda)$.
+A null-space coordinate is always estimated by zero and contributes
+$\beta_j^2$ to the risk. Summing the coordinates gives coefficient
+MSE. One $\lambda$ generally cannot minimize every coordinate risk:
+when $\beta_j\ne0$, differentiating the display gives the
+coordinatewise optimum $\sigma^2/\beta_j^2$.
+\reviewmid The fitted-value smoother is
+$H_\lambda=X(A+\lambda I)^{-1}X^\top$. Its effective degrees of
+freedom are $\operatorname{tr}H_\lambda
+=\sum_{s_j>0}s_j^2/(s_j^2+\lambda)$, by singular-value decomposition.
+Changing the normalization of the squared loss changes the
+meaning of $\lambda$.
+
+\subsection{Prediction and model complexity}
+\begin{proposition}[Prediction error at a fixed test point]
+Let $Y_0=m(x)+\varepsilon_0$, where the test noise is independent
+of training data, centered and has variance $\sigma_0^2$. For a
+predictor $\widehat m(x)$ based on the training data,
+\[
+ E(Y_0-\widehat m(x))^2
+ =\sigma_0^2+\operatorname{Var}(\widehat m(x))
+       +(E\widehat m(x)-m(x))^2 .
+\]
+\end{proposition}
+\begin{proof}
+First expand around $m(x)$, using independence and centering to
+eliminate the test-noise cross term. Next apply the scalar
+bias--variance identity to estimation of $m(x)$.
+\end{proof}
+For $k$ nearest neighbors, condition on the training features.
+With independent centered training errors of common variance
+$\sigma^2$, the conditional variance is $\sigma^2/k$ and the
+conditional bias is the mean of $m(x_i)-m(x)$ over the selected
+neighbors. Increasing $k$ decreases this variance but can bring in
+points farther from $x$. With random training features, unconditional
+variance also includes variation of that conditional mean.
+Training interpolation means zero training residual. Prediction error
+is evaluated against an independent test response.
+
+\subsection{Minimum-norm interpolation}
+\reviewmid When $X$ has full row rank, the minimum Euclidean norm
+solution to $Xb=Y$ is $X^\top(XX^\top)^{-1}Y$. Indeed, it fits the data
+and is in the row space. Every other solution adds a null-space
+vector orthogonal to it, so its squared norm increases by the squared
+norm of that vector. A full bias--variance calculation appears in
+Section~\ref{review:highdim}.
+\reviewoptional In least squares, gradient descent started at zero
+remains in the row space because every gradient belongs to it.
+For a stable constant step size, each nonzero singular coordinate
+converges by a scalar geometric recursion, so the limit is the
+minimum-norm least-squares solution. Different starting null-space
+components persist. Double descent and implicit algorithmic
+regularization are extension topics.
+
+\reviewproof Derive ridge from the normal equation and use the
+same eigenbasis for the bias, covariance, and fitted-value smoother.

@@ -1,0 +1,118 @@
+\section{Convergence, Laws of Large Numbers, and Consistency (Lecture 9)}
+\label{review:lln-consistency}
+
+\subsection{Convergence modes and stochastic orders}
+\reviewhigh $X_n\to_P X$ if for every $\epsilon>0$ the probability
+of $\|X_n-X\|>\epsilon$ tends to zero. Almost-sure convergence
+requires samplewise convergence on an event of probability one.
+$L^p$ convergence, $p\ge1$, means $E\|X_n-X\|^p\to0$.
+Almost-sure convergence implies convergence in probability by
+dominated convergence of the indicators, and $L^p$ convergence
+implies it by Markov's inequality.
+For independent $X_n\sim\operatorname{Bernoulli}(1/n)$, $X_n\to_P0$
+but $X_n=1$ infinitely often almost surely by the second
+Borel--Cantelli lemma. Conversely, if
+$\sum_n P(\|X_n-X\|>\epsilon)<\infty$ for every rational $\epsilon>0$,
+the first Borel--Cantelli lemma implies almost-sure convergence.
+
+\begin{proposition}[Calculus of stochastic scales]
+For deterministic $a_n,b_n>0$, $X_n=O_P(a_n)$ means
+$X_n/a_n$ is bounded in probability and $X_n=o_P(a_n)$ means
+$X_n/a_n\to_P0$. If $X_n=O_P(a_n)$ and $Y_n=O_P(b_n)$, then
+$X_nY_n=O_P(a_nb_n)$, and the product is $o_P(a_nb_n)$ if either
+factor is little $o_P$ at its scale. In particular, $O_P(a_n)$
+with $a_n\to0$ gives convergence in probability to zero.
+\end{proposition}
+\begin{proof}
+For the product of two bounded-in-probability sequences, choose
+large constants making each exceptional event small, then use the
+union bound. If $Y_n/b_n\to_P0$, take $M>0$ controlling $X_n/a_n$.
+Outside that exceptional event, a scaled product above $\epsilon$
+requires $|Y_n|/b_n>\epsilon/M$. The last claim follows by viewing
+$a_n$ itself as $o(1)$.
+\end{proof}
+
+\subsection{Weak laws and example}
+\begin{theorem}[Weak LLN for iid integrable observations]
+If $E|X_1|<\infty$, then $\bar X_n\to_P EX_1$.
+\end{theorem}
+\begin{proof}
+If the variance exists, Chebyshev uses
+$\operatorname{Var}(\bar X_n)=\operatorname{Var}(X_1)/n$.
+For the general case, fix $M$ and truncate
+$X_i^{(M)}=X_i1_{\{|X_i|\le M\}}$. Its sample mean converges
+in probability to $EX_1^{(M)}$ by the finite-variance argument.
+Markov bounds the error from the untruncated mean by
+$P(P_n|X-X^{(M)}|>\epsilon)\le E|X_1-X_1^{(M)}|/\epsilon$.
+The same expectation bounds the deterministic centering error.
+First let $n\to\infty$ with $M$ fixed, then let $M\to\infty$.
+\end{proof}
+\reviewmid An equivalent truncation route uses $Z_{ni}=X_i1_{\{|X_i|\le n\}}$.
+The union bound gives $P(\exists i\le n:Z_{ni}\ne X_i)
+\le nP(|X_1|>n)\to0$ since $E|X_1|<\infty$.
+Also $\operatorname{Var}(n^{-1}\sum_i Z_{ni})
+\le E[X_1^2 1_{\{|X_1|\le n\}}]/n\to0$ by dominated convergence
+with envelope $|X_1|$. The truncated mean converges to $EX_1$.
+The same proof applies to weak-law conditions
+$nP(|X_1|>n)\to0$ and $E[X_1^2 1_{\{|X_1|\le n\}}]/n\to0$
+with truncated centering even if $EX_1$ does not exist.
+A fixed-dimensional vector LLN follows coordinatewise by a union bound.
+For a Pareto tail $P(X>x)=x^{-\alpha}$, $x\ge1$, $1<\alpha<2$,
+tail integration gives a finite mean and infinite variance, so
+the integrable LLN still applies.
+
+\subsection{Consistency of moment and likelihood estimators}
+\reviewhigh An estimator is consistent at $\theta$ when its error
+is $o_{P_\theta}(1)$. Uniform consistency strengthens this by
+taking the supremum over $\theta$ of the error probabilities.
+The notation $O_P(n^{-1/2})$ alone specifies a rate, not a limit law.
+
+If the estimator is $g(P_nh)$ and $g$ is continuous at $Ph$,
+the LLN and continuity give consistency for $g(Ph)$.
+For a concrete example, with $EX^2<\infty$,
+$S_n^2=\frac n{n-1}[P_nX^2-(P_nX)^2]\to_P\operatorname{Var}(X)$.
+For a moment estimator one needs the chosen moment map to identify
+the target and its inverse to be continuous at the true moment.
+For the uniform endpoint MLE, $P_\theta(X_{(n)}\le(1-\epsilon)\theta)
+=(1-\epsilon)^n$ for $0<\epsilon<1$, giving consistency directly.
+
+\reviewmid For model likelihoods with finite expectations,
+$E_{\theta_0}[-\log p_\theta(X)]-
+E_{\theta_0}[-\log p_{\theta_0}(X)]
+=D_{\rm KL}(P_{\theta_0}\|P_\theta)\ge0$.
+Identifiability therefore gives the unique population minimizer.
+A local MLE justification in a minimal natural exponential family
+uses $\bar T_n\to_P\nabla A(\eta_0)$ and local invertibility of
+$\nabla A$ at $\eta_0$. Strict concavity then makes the local
+score solution a global maximizer with probability tending to one.
+
+\subsection{Uniform control for minimizers (extension)}
+\reviewoptional The strong law under a finite first absolute moment,
+Kolmogorov's tail zero--one law, and Glivenko--Cantelli give different
+almost-sure statements. The zero--one law follows because an iid tail
+event is independent of each finite initial block, hence by a
+monotone-class argument independent of the full sequence and itself.
+For other optional consistency tools see Appendix~\ref{app:older-estimation}.
+
+\begin{theorem}[Argmin consistency]
+Suppose $\sup_\theta|M_n(\theta)-M(\theta)|\to_P0$,
+$M_n(\widehat\theta_n)\le M_n(\theta_0)+o_P(1)$, and for each
+$\epsilon>0$ there is a gap
+$\inf_{\|\theta-\theta_0\|\ge\epsilon}M(\theta)-M(\theta_0)>0$.
+Then $\widehat\theta_n\to_P\theta_0$.
+\end{theorem}
+\begin{proof}
+Writing $D_n=\sup_\theta|M_n-M|$, the empirical comparison gives
+$0\le M(\widehat\theta_n)-M(\theta_0)\le2D_n+o_P(1)$.
+Outside an $\epsilon$-neighborhood this gap is bounded below
+by a positive number. Its probability therefore tends to zero.
+Compactness and continuity give the gap when the minimizer is unique.
+\end{proof}
+\reviewmid Pointwise criterion convergence does not justify moving the
+argmin. On $[0,1]$ take $M(\theta)=\theta^2$ and
+$M_n(\theta)=\theta^2-2\,1_{\{\theta=1-1/n\}}$ for $n\ge2$.
+Each fixed argument eventually sees $M_n=M$, while the minimizers
+converge to $1$ and the population minimizer is $0$.
+
+\reviewproof Know why a finite first moment suffices for the LLN and
+where the uniform gap argument is required for minimizer consistency.

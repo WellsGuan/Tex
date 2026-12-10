@@ -1,0 +1,139 @@
+\section{Statistical Decisions and Sufficiency (Lecture 6)}
+\label{review:decision}
+
+\subsection{Models and statistics}
+\reviewhigh Distinguish the full-sample model $P_\theta$ from the
+one-observation law $Q_\theta$. Under iid sampling
+$P_\theta=Q_\theta^{\otimes n}$. A dominated model has a common
+$\sigma$-finite reference measure $\mu$ such that $P_\theta\ll\mu$.
+A parametric model uses a fixed finite-dimensional parameter, a
+nonparametric model allows an infinite-dimensional unknown, and a
+semiparametric model combines a finite-dimensional target with an
+infinite-dimensional nuisance parameter. A statistic is a measurable
+function of the data whose defining rule contains no unknown parameter.
+Identifiability of a target $q(\theta)$ means $P_\theta=P_{\theta'}$
+implies $q(\theta)=q(\theta')$.
+
+\begin{proposition}[Variance conventions and extremes]
+For iid $X_i$ of mean $m$ and finite variance $\sigma^2$, with
+$n\ge2$,
+\[
+ E\bar X=m,\quad
+ E S_n^2=\sigma^2,\quad E V_n=\frac{n-1}{n}\sigma^2,
+ \quad V_n=\frac1n\sum_i(X_i-\bar X)^2,\quad
+ S_n^2=\frac n{n-1}V_n .
+\]
+For iid observations with CDF $F$, the maximum has CDF $F(x)^n$
+and the minimum has survival probability $(1-F(x))^n$ at $x$.
+\end{proposition}
+\begin{proof}
+Use $\sum_i(X_i-\bar X)^2=\sum_i(X_i-m)^2-n(\bar X-m)^2$
+and $\operatorname{Var}(\bar X)=\sigma^2/n$. For the extremes, the
+events are intersections of iid coordinate events.
+\end{proof}
+\reviewmid For iid standard normals, the maximum divided by
+$\sqrt{2\log n}$ converges to one in probability. At
+$t_\pm=(1\pm\varepsilon)\sqrt{2\log n}$ for $0<\varepsilon<1$,
+the Gaussian tail bounds give $n\bar\Phi(t_+)\to0$ and
+$n\bar\Phi(t_-)\to\infty$. Use the union bound above $t_+$ and
+$\Phi(t_-)^n\le e^{-n\bar\Phi(t_-)}$ below $t_-$.
+
+\subsection{Exponential families}
+\reviewhigh Identify the natural parameter, the canonical statistic,
+the base factor, and the log normalizer in
+$p_\eta(x)=e^{\eta^\top T(x)-A(\eta)}h(x)$, where
+$A(\eta)=\log\int e^{\eta^\top T(x)}h(x)\mu(dx)$.
+In iid samples the canonical statistic is $\sum_i T(X_i)$.
+For normal data with unknown $(m,\sigma^2)$ the one-observation
+statistic is $(X,X^2)$ and $\eta=(m/\sigma^2,-1/(2\sigma^2))$.
+
+\begin{proposition}[Derivatives of the log normalizer]
+In the interior of the natural parameter domain,
+$\nabla A=E_\eta T$ and $D^2A=\operatorname{Cov}_\eta(T)$.
+\end{proposition}
+\begin{proof}
+An interior box around $\eta$ lies in the finite normalizer domain.
+On a smaller box the factors $\|T\|$ and $\|T\|^2$ can be absorbed by
+an exponential in $\|T\|_1$, leaving a bound by a finite sum of
+exponentials at the larger box's vertices. This justifies
+differentiating under the integral twice.
+If $Z=e^A$, then $\nabla Z/Z=E_\eta T$ and
+$D^2Z/Z=E_\eta TT^\top$. Apply the Hessian rule to $\log Z$.
+\end{proof}
+
+\subsection{Decisions, loss and risk}
+\reviewhigh For a decision rule $\delta$ taking values in an action
+space, $L(\theta,a)$ is the loss of action $a$ and
+$R(\theta,\delta)=E_\theta L(\theta,\delta(X))$ is its risk.
+Under squared loss for a scalar target $q$, expanding around
+$E_\theta\delta$ gives
+\[
+ R(\theta,\delta)=\operatorname{Var}_\theta(\delta)
+             +(E_\theta\delta-q(\theta))^2 .
+\]
+Under testing loss $1_{\{\mathrm{wrong\ decision}\}}$, risk is the
+probability of the corresponding error under the given parameter.
+The two kinds of error and their calibration are developed in
+Section~\ref{review:testing}.
+\reviewoptional A Bayes rule minimizes prior average risk. A minimax
+rule minimizes $\sup_\theta R(\theta,\delta)$. Admissibility excludes
+another rule that improves risk somewhere without raising it elsewhere.
+Each comparison needs a specified class of rules.
+
+\subsection{Sufficiency and factorization}
+\reviewhigh State the common conditional-law definition and be able
+to produce a factorization including the support indicator.
+\begin{theorem}[Factorization criterion]
+For a dominated model on standard Borel sample and statistic spaces,
+$T$ is sufficient if and only if there are measurable nonnegative
+factors such that
+\[
+ p_\theta(x)=g_\theta(T(x))h(x)\qquad\mu\text{-a.e. for each }\theta,
+\]
+where $h$ is common to all parameters. Sufficiency means that one
+conditional law of the data given $T$ works under each $P_\theta$.
+\end{theorem}
+\begin{proof}
+First choose a countable mixture $Q=\sum_j w_jP_{\theta_j}$,
+$w_j>0$, dominating the model. For justification replace $\mu$ by an
+equivalent probability reference, and consider the positivity sets of
+the densities. Choose finite unions of these sets whose reference
+masses approach the supremum over all finite unions. Their countable
+union contains every positivity set up to a reference null set,
+since adjoining any set with positive mass outside would exceed the
+supremum. A mixture over the selected laws therefore dominates.
+
+If $T$ is sufficient with common kernel $K$, that kernel also
+disintegrates the mixture $Q$. Writing
+$r_\theta=dP_{\theta,T}/dQ_T$, for every measurable $A$ we have
+\[
+ P_\theta(A)=\int K(t,A)r_\theta(t)Q_T(dt)
+           =\int 1_A(x)r_\theta(T(x))Q(dx).
+\]
+Thus $p_\theta(x)=r_\theta(T(x))\,dQ/d\mu(x)$.
+
+Conversely, if the factors exist then
+$dQ/d\mu(x)=h(x)\sum_jw_jg_{\theta_j}(T(x))$.
+The derivative $dP_\theta/dQ$ is therefore a measurable function
+$r_\theta(T)$, by taking the ratio on the positive-density set.
+Let $K$ be a regular conditional law under $Q$. For each measurable
+$A,B$, reweighting gives
+\[
+ P_\theta(X\in A,T\in B)
+ =\int_B K(t,A)r_\theta(t)Q_T(dt)
+ =\int_B K(t,A)P_{\theta,T}(dt).
+\]
+Here the second equality follows from pushing $dP_\theta/dQ$ through $T$.
+\end{proof}
+For Bernoulli data, the total $S$ is sufficient, because likelihood
+depends on the data only through $S$. Conditional on $S=s$ and
+$0<p<1$, the $\binom ns$ binary strings have equal probabilities
+$\binom ns^{-1}$. The endpoint cases have only one possible string.
+For $U(0,\theta)$ data the likelihood is
+$\theta^{-n}1_{\{X_{(n)}\le\theta\}}1_{\{X_{(1)}\ge0\}}$, so the
+maximum is sufficient. One observation alone is not sufficient for
+the interior Bernoulli model when $n\ge2$: the conditional law of
+the remaining observations still depends on $p$.
+
+\reviewproof Separate support from parameter dependence, then give a
+factorization or compute the conditional law explicitly.

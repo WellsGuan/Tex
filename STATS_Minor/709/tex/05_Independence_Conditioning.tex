@@ -1,0 +1,123 @@
+\section{Independence and Conditional Expectation (Lecture 5)}
+\label{review:independence}
+
+\subsection{Product laws and sums}
+\reviewhigh Recognize independence from a joint law and use it to
+evaluate moments and distributions of sums.
+\begin{proposition}[Equivalent independence criteria]
+For random elements $X,Y$, independence is equivalent to
+$P_{X,Y}=P_X\otimes P_Y$ and to
+$E[f(X)g(Y)]=Ef(X)\,Eg(Y)$ for all bounded measurable $f,g$.
+If densities exist relative to a product reference measure, it is
+equivalent to $p_{X,Y}=p_Xp_Y$ almost everywhere.
+\end{proposition}
+\begin{proof}
+Independence gives equality on measurable rectangles, which determine
+the product law by the $\pi$--$\lambda$ theorem. Product integration
+then factors the expectation. Conversely, take $f,g$ to be indicators.
+The density criterion follows by uniqueness of Radon--Nikodym
+derivatives. For integrable $f(X),g(Y)$ the product is also integrable
+under independence, by Tonelli applied to the absolute values.
+\end{proof}
+For independent real $X,Y$, the law of $X+Y$ is the convolution
+$P_X*P_Y$, since $P(X+Y\in B)=\int P_X(B-y)P_Y(dy)$.
+If $X$ has density $f$, the sum has density
+$x\mapsto\int f(x-y)P_Y(dy)$, by Tonelli and a translation.
+For finitely many variables, pairwise independence is weaker than
+joint independence: two independent fair bits $B_1,B_2$ and their
+sum modulo two are pairwise independent, but their triple has only
+four possible values. Zero covariance is weaker still:
+$X\sim N(0,1)$ and $X^2$ have zero covariance and are dependent.
+
+\subsection{Directions and information}
+\reviewmid A standard Gaussian vector $Z$ has a uniform direction
+$U=Z/\|Z\|$ independent of its radius $R=\|Z\|$.
+For $d\ge2$, changing to polar coordinates factors the density
+against $dr$ and sphere surface measure as
+$c_dr^{d-1}e^{-r^2/2}$ times a constant in the direction.
+For $d=1$, the evenness of the density gives the corresponding
+independence of sign and absolute value.
+For any pair, mutual information is
+$I(X;Y)=D_{\rm KL}(P_{X,Y}\|P_X\otimes P_Y)$.
+Nonnegativity and the equality condition for KL show that $I(X;Y)=0$
+exactly under independence. In the finite discrete case this is
+$H(X)-H(X\mid Y)$ by expanding the logarithm of
+$p_{X,Y}/(p_Xp_Y)$. Keep the joint law and the product of the
+marginals distinct when computing it.
+
+\subsection{Conditioning and iterated expectation}
+\reviewhigh Know the defining integral identity, the measurability
+requirement, and the role of nested information.
+\begin{definition}[Conditional expectation and conditional law]
+For integrable $Y$, $E(Y\mid\mathcal G)$ is a $\mathcal G$-measurable
+integrable random variable $M$ such that
+$E(1_A M)=E(1_A Y)$ for all $A\in\mathcal G$.
+For conditioning on $X$ this means $\mathcal G=\sigma(X)$.
+A regular conditional law $K(x,dy)$ of $Y$ given $X$ satisfies
+\[
+ P(X\in A,Y\in B)=\int_A K(x,B)\,P_X(dx).
+\]
+Here $K(x,\cdot)$ is a probability measure for each $x$, and $K(\cdot,B)$
+is measurable for each $B$. Such kernels exist on standard Borel spaces.
+\end{definition}
+If $X$ has a finite partition into cells, the conditional expectation
+on a positive-probability cell $A$ is $E(Y1_A)/P(A)$.
+For a density pair, a conditional density given $X=x$ is
+$p_{X,Y}(x,y)/p_X(x)$ when $p_X(x)>0$, up to the usual version
+convention. Integrating $y$ against the kernel produces $E(Y\mid X)$:
+the identity for indicators extends first to simple functions and then
+to integrable functions by monotone convergence and positive/negative
+parts.
+
+\begin{proposition}[Tower and pull-out rules]
+If $\mathcal H\subseteq\mathcal G$, then
+$E[E(Y\mid\mathcal G)\mid\mathcal H]=E(Y\mid\mathcal H)$.
+Also $E[ZY\mid\mathcal G]=ZE[Y\mid\mathcal G]$ when $Z$ is
+$\mathcal G$-measurable and the products are integrable.
+\end{proposition}
+\begin{proof}
+The tower expression is $\mathcal H$-measurable and its integrals on
+events in $\mathcal H$ equal those of $Y$, by applying the defining
+identity at each level. For pull-out, start with an indicator $Z=1_B$,
+$B\in\mathcal G$, and test on $A\in\mathcal G$ using $A\cap B$.
+Linearity, bounded simple approximation and truncation give the general
+identity. The conditional expectation is unique almost surely:
+if two versions differ, test their difference on the measurable event
+where one is larger than the other.
+\end{proof}
+
+\subsection{Prediction and conditional variance}
+\begin{theorem}[Conditional mean minimizes squared prediction error]
+If $Y\in L^2$, put $m(X)=E(Y\mid X)$. For each square-integrable
+predictor $g(X)$,
+\[
+ E(Y-g(X))^2=E(Y-m(X))^2+E(m(X)-g(X))^2.
+\]
+In particular $m(X)$ is the almost-surely unique minimizer, and
+$\operatorname{Var}(Y)=E\operatorname{Var}(Y\mid X)+
+\operatorname{Var}(m(X))$.
+\end{theorem}
+\begin{proof}
+The definition of $m(X)$ makes $Y-m(X)$ orthogonal to indicators
+of $\sigma(X)$-events. By linearity and $L^2$ approximation by
+simple functions, it is orthogonal to $m(X)-g(X)$.
+Expand the square to get the identity and its equality case.
+Taking $g(X)=EY$ and applying the tower rule to the conditional
+variance proves the variance formula.
+\end{proof}
+\reviewmid For scalar $X$ with positive variance, the best affine
+predictor is $EY+\operatorname{Cov}(X,Y)(X-EX)/\operatorname{Var}(X)$.
+Center $X,Y$, expand the quadratic risk in the slope, and minimize.
+For jointly Gaussian $(X,Y)$ this equals the conditional mean:
+the affine residual is jointly Gaussian with $X$ and uncorrelated
+with it, hence independent. The same proof in vector notation gives
+$E(Y\mid X)=EY+\Sigma_{YX}\Sigma_{XX}^{-1}(X-EX)$ for nonsingular
+$\Sigma_{XX}$, with residual covariance
+$\Sigma_{YY}-\Sigma_{YX}\Sigma_{XX}^{-1}\Sigma_{XY}$.
+\reviewoptional Markov-chain and graphical-model examples use the same
+conditional-law formalism. For instance, if $K$ is a transition kernel,
+the tower rule gives $K^2(x,A)=\int K(y,A)K(x,dy)$.
+
+\reviewproof Start with the defining identity on indicators, then show
+exactly where the tower rule and the $L^2$ projection enter. This proof
+is also used in Rao--Blackwell (Section~\ref{review:unbiased}).
