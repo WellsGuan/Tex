@@ -1,0 +1,171 @@
+\section{Hypothesis Tests and \(p\)-Values (Lecture 21)}
+\label{review:testing}
+
+The definitions and examples follow Lecture 21 of \cite{zhong7092026} and its reference to \cite{bickelDoksum2001}.
+
+\subsection{Tests, errors, and power}
+\reviewhigh Specify the null, the alternative, and the rejection
+rule before computing its sampling probabilities.
+
+\begin{definition}[Size, level, and power]
+A randomized test is a measurable function $\varphi:\mathcal X\to[0,1]$.
+Given $X=x$, it rejects with probability $\varphi(x)$. An ordinary
+test has $\varphi=1_R$ for a rejection region $R$.
+For testing $H_0:\theta\in\Theta_0$ against $H_1:\theta\in\Theta_1$,
+write
+\[
+ \pi(\theta)=E_\theta\varphi(X),\qquad
+ \operatorname{size}(\varphi)=\sup_{\theta\in\Theta_0}\pi(\theta).
+\]
+A level-$\alpha$ test has size at most $\alpha$. Under the alternative,
+the Type II error probability is $1-\pi(\theta)$. A hypothesis is
+simple when it specifies a single data law. A restriction on only
+one parameter can leave a composite null if nuisance parameters vary.
+\end{definition}
+
+\begin{example}[Known-variance Normal mean]
+Let $X_i$ be iid $N(\mu,\sigma^2)$ with $\sigma$ known. For
+$H_0:\mu\le\mu_0$ against $\mu>\mu_0$, use
+$Z=\sqrt n(\bar X-\mu_0)/\sigma$ and reject when $Z\ge z_{1-\alpha}$,
+where $z_u=\Phi^{-1}(u)$. Since $Z\sim N(d,1)$ for
+$d=\sqrt n(\mu-\mu_0)/\sigma$, the power is
+\[
+ \pi(\mu)=1-\Phi(z_{1-\alpha}-d).
+\]
+It increases with $\mu$, giving size $\alpha$ at $\mu_0$. To reach
+power at least $1-\beta$ at a specified $\mu_1>\mu_0$, solve
+\[
+ \sqrt n\,(\mu_1-\mu_0)/\sigma\ge z_{1-\alpha}+z_{1-\beta}.
+\]
+For a positive right side the minimum sample size is the square of
+the resulting lower bound on $\sqrt n$, rounded up to an integer.
+For any $n\ge1$, the unsquared inequality gives the criterion.
+\end{example}
+
+\begin{example}[Discrete calibration]
+For $S\sim\operatorname{Bin}(4,p)$ and $R=\{S=4\}$, the power is
+$p^4$. Testing $p=1/2$ versus $p=3/4$ gives size $1/16$ and Type II
+error $1-(3/4)^4=175/256$. Under $p\le1/2$ the size remains $1/16$,
+so this rule exceeds a $.05$ error budget. Rejecting with probability
+$.8$ at $S=4$ and zero elsewhere gives size $.05$.
+In general, if $P_0(S>c)\le\alpha\le P_0(S\ge c)$ and
+$P_0(S=c)>0$, reject at $S=c$ with probability
+\[
+ \gamma=\frac{\alpha-P_0(S>c)}{P_0(S=c)}.
+\]
+The resulting null rejection probability is the upper tail plus
+$\gamma$ times the mass at $c$.
+\end{example}
+
+\subsection{Tail \(p\)-values}
+\reviewhigh Larger values of the chosen statistic $T$ represent greater
+disagreement with the null. Given an observation $x$, use
+\[
+ p(x)=\sup_{\theta\in\Theta_0}
+        P_\theta\{T(X')\ge T(x)\},
+\]
+where $X'$ denotes a repeat sample. For a simple null the supremum
+reduces to that one law. Validity means $P_\theta(p(X)\le u)\le u$
+for all $u\in[0,1]$ and all $\theta\in\Theta_0$. It gives level
+$\alpha$ for the rejection rule $p(X)\le\alpha$.
+
+For the Normal statistic in the preceding example, the upper, lower,
+and two-sided tail areas at $Z=z$ are respectively
+\[
+ 1-\Phi(z),\qquad \Phi(z),\qquad 2[1-\Phi(|z|)].
+\]
+The one-sided alternatives determine which tail to use. If the
+direction is chosen after observing the sign, the smaller one-sided
+value is $1-\Phi(|z|)$. Under the point null, comparing this value
+with $\alpha<1/2$ rejects with probability $2\alpha$. For $z=-2$
+the three prespecified values are about $.97725$, $.02275$, and $.04550$.
+
+\reviewoptional The proof of tail validity is optional in the course.
+For fixed $\theta$, put $G(t)=P_\theta(T\ge t)$. The set
+$\{t:G(t)\le u\}$ is an upper ray for $0<u<1$, if nonempty.
+A closed ray starting at $a$ has probability $G(a)\le u$.
+For an open ray use $P_\theta(T>a)=\lim_{t\downarrow a,\ t>a}G(t)$.
+Continuity of the CDF gives equality via the probability integral
+transform. For a composite null, $p(X)\ge G(T(X))$ for each true
+null parameter, so the bound holds for every such parameter.
+The supremum need not be attained.
+
+\subsection{Neyman--Pearson, monotone likelihood ratios, and UMP}
+\reviewmid Compare power at a fixed alternative first. A uniformly
+most powerful (UMP) test maximizes power at each alternative among
+the same class of level-$\alpha$ tests.
+
+\begin{theorem}[Neyman--Pearson]
+For simple hypotheses with densities $f_0,f_1$ relative to a
+common measure, suppose $\varphi^*$ rejects where $f_1>k f_0$,
+accepts where $f_1<k f_0$, and is calibrated to $E_0\varphi^*=\alpha$
+with possible randomization at equality, for $k\ge0$. Then it is
+most powerful at $P_1$ among tests with $E_0\varphi\le\alpha$.
+\end{theorem}
+\reviewoptional The proof is outside examination scope on the course page.
+\begin{proof}
+For each competitor, the product
+$(\varphi^*-\varphi)(f_1-kf_0)$ is nonnegative. Integration gives
+$E_1\varphi^*-E_1\varphi\ge k(\alpha-E_0\varphi)\ge0$.
+The density comparison also covers points with $f_0=0<f_1$.
+\end{proof}
+
+\reviewmid The likelihood-ratio threshold can serve all one-sided
+alternatives when the likelihood ratio is monotone in a common statistic.
+\begin{proposition}[One-sided UMP test under MLR]
+Assume common positive support and that $f_b/f_a$ is a
+nondecreasing function of $T$ whenever $b>a$. An upper-tail test
+in $T$, with boundary randomization if needed and calibrated at
+$\theta_0$ to size $\alpha$, is UMP for testing
+$\theta\le\theta_0$ against $\theta>\theta_0$.
+\end{proposition}
+\reviewoptional The proof is outside examination scope on the course page.
+\begin{proof}
+For $b>a$ write $r=f_b/f_a$. Then $E_a r=1$ and the increase in
+rejection probability is $\operatorname{Cov}_a(\varphi^*,r)$.
+For independent copies $T,T'$ this covariance equals half the
+expectation of the product of the two increments of the
+nondecreasing functions. It is therefore nonnegative. This locates
+the worst null at $\theta_0$. For each fixed $b>\theta_0$, the
+upper-tail rule satisfies the Neyman--Pearson comparison at
+$\theta_0$ against $b$, with ties allowed. Every composite-null
+competitor satisfies the size constraint at $\theta_0$.
+\end{proof}
+\reviewmid For Bernoulli samples with $0<a<b<1$ and $S=\sum_i X_i$,
+\[
+ \frac{f_b(X)}{f_a(X)}
+ =\left(\frac{1-b}{1-a}\right)^n
+  \left(\frac{b(1-a)}{a(1-b)}\right)^S.
+\]
+The base of the second factor exceeds one, so the high-count rule
+is UMP for the one-sided alternative. Monotonicity of binomial tails
+can also be checked by coupling $X_i(p)=1_{\{U_i\le p\}}$ with the
+same iid uniform variables across $p$.
+
+\subsection{Generalized likelihood ratio}
+\reviewmid For the data fixed at $x$, compare the best null fit with
+the best fit over $\Theta$:
+\[
+ \Lambda(x)=\frac{\sup_{\theta\in\Theta_0}L(\theta;x)}
+                 {\sup_{\theta\in\Theta}L(\theta;x)},\qquad
+ W(x)=-2\log\Lambda(x).
+\]
+The denominator must be positive and finite. Reject for large $W$
+after calibrating its null distribution. If the numerator is zero,
+set $W=\infty$. For attained finite log-likelihood maxima, $W$ is
+twice the maximized log-likelihood gap.
+
+\begin{example}[Exact Normal GLR]
+For known variance and $H_0:\mu=\mu_0$, the full fit is $\bar x$.
+The identity
+$\sum_i(x_i-\mu_0)^2=\sum_i(x_i-\bar x)^2+n(\bar x-\mu_0)^2$
+gives $W=n(\bar X-\mu_0)^2/\sigma^2=Z^2$. Under the point null it
+has exactly the $\chi^2_1$ law. The upper tail at $z^2$ is the
+two-sided Normal $p$-value.
+\end{example}
+
+\reviewproof Compute size and power from the sampling law at the
+specified parameter. Check whether calibration is exact or asymptotic,
+and keep the ratio $f_1/f_0$ distinct from the null-over-full GLR.
+Inverting the resulting family of tests gives the sets in
+Section~\ref{review:confidence-tests}.

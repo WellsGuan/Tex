@@ -1,0 +1,208 @@
+\section{Confidence Sets and Asymptotic Tests (Lecture 22)}
+\label{review:confidence-tests}
+
+The definitions and examples follow Lecture 22 of \cite{zhong7092026} and its reference to \cite{bickelDoksum2001}.
+
+\subsection{Coverage and exact pivots}
+\reviewhigh The unknown $\theta$ is fixed and the confidence set $C(X)$
+depends on the sample. For a target $\tau(\theta)$, level $1-\alpha$
+requires
+\[
+ P_\theta\{\tau(\theta)\in C(X)\}\ge 1-\alpha
+ \quad\text{for all }\theta\in\Theta.
+\]
+The left side is the coverage at $\theta$, and its infimum over
+$\Theta$ is the confidence coefficient. One-sided sets give lower or
+upper bounds by the same coverage condition.
+
+\begin{definition}[Pivot]
+A quantity $Q(X,\theta)$ is a pivot when its sampling law is known
+and independent of $\theta$. For an event $Q(X,\theta)\in A$ of
+probability $1-\alpha$, solve the event for candidate values of
+$\theta$ to construct a confidence set.
+\end{definition}
+
+\begin{example}[Normal mean and variance]
+For iid $N(\mu,\sigma^2)$ data with known $\sigma$,
+$\sqrt n(\bar X-\mu)/\sigma$ has the standard Normal law.
+Solving the two-sided pivot inequality gives
+$\bar X\pm z_{1-\alpha/2}\sigma/\sqrt n$.
+For target half-width $d>0$, take
+$n\ge (z_{1-\alpha/2}\sigma/d)^2$ and round up.
+If $\sigma$ is unknown and $n\ge2$, put
+$S^2=(n-1)^{-1}\sum_i(X_i-\bar X)^2$. Orthogonal projection of the
+standardized Gaussian sample onto the constant vector and its
+orthogonal complement makes $Z=\sqrt n(\bar X-\mu)/\sigma$ and
+$V=(n-1)S^2/\sigma^2$ independent, with $V\sim\chi^2_{n-1}$.
+Thus $Z/\sqrt{V/(n-1)}\sim t_{n-1}$, and the exact mean interval is
+\[
+ \bar X\pm t_{n-1,1-\alpha/2} S/\sqrt n.
+\]
+Inverting the chi-square pivot gives the variance interval
+\[
+ \left[\frac{(n-1)S^2}{\chi^2_{n-1,1-\alpha/2}},
+       \frac{(n-1)S^2}{\chi^2_{n-1,\alpha/2}}\right],
+\]
+where the second subscript is the lower-tail quantile probability.
+\end{example}
+
+\reviewmid For iid $U(0,\theta)$ with $M=\max_iX_i$,
+$P_\theta(M/\theta\le u)=u^n$ on $[0,1]$. Thus $M/\theta$ is a
+pivot. Its event $M/\theta\ge\alpha^{1/n}$ has probability
+$1-\alpha$, giving $[M,M/\alpha^{1/n}]$. Equal tails give the set
+$[M/(1-\alpha/2)^{1/n},\,M/(\alpha/2)^{1/n}]$.
+Track the reversal when dividing by the unknown positive endpoint.
+
+\subsection{Inverting a family of tests}
+\reviewhigh For each candidate $t$, choose an ordinary level-$\alpha$
+test of $H_{0,t}:\tau(\theta)=t$ uniformly over its nuisance
+parameters.
+
+\begin{theorem}[Test and confidence-set duality]
+If $C(X)=\{t:\varphi_t(X)=0\}$, then it has coverage at least
+$1-\alpha$. Conversely, a set with this coverage gives a level-$\alpha$
+test of each candidate by rejecting when $t\notin C(X)$.
+\end{theorem}
+\begin{proof}
+Under parameter $\theta$, noncoverage is exactly
+$\{\varphi_{\tau(\theta)}(X)=1\}$. Its probability is at most $\alpha$
+at each $\theta$ by the level assumption for that particular test.
+The same event identity proves the converse.
+\end{proof}
+With the convention of rejection for $p_t(x)<\alpha$ the set
+retains $p_t(x)\ge\alpha$. If the test uses $\le\alpha$ instead, it
+retains $p_t(x)>\alpha$. Use the same rule at the boundaries.
+For the upper-sided known-variance Normal test at candidate $t$,
+acceptance yields a lower confidence bound
+$\bar X-z_{1-\alpha}\sigma/\sqrt n$. Its coverage follows from
+$P_\mu(Z\le z_{1-\alpha})=1-\alpha$.
+
+\subsection{Wald calibration and transformations}
+\reviewhigh Fix $\theta$ and suppose
+$\sqrt n(\widehat\theta_n-\theta)\Rightarrow N(0,v(\theta))$,
+where $0<v(\theta)<\infty$ and $\widehat v_n\to_P v(\theta)$.
+Then Slutsky gives
+\[
+ Z_n(\theta)=\frac{\widehat\theta_n-\theta}{\sqrt{\widehat v_n/n}}
+ \Rightarrow N(0,1).
+\]
+The standard error is $\sqrt{\widehat v_n/n}$. Since the Normal
+limit has no mass at its critical points, the Wald interval
+$\widehat\theta_n\pm z_{1-\alpha/2}\sqrt{\widehat v_n/n}$ has
+coverage tending to $1-\alpha$ at the fixed $\theta$.
+For a fixed alternative $\theta_1\ne\theta_0$, consistency and a
+positive finite limiting variance estimate give
+$|Z_n(\theta_0)|\to_P\infty$, so the two-sided Wald test is consistent.
+Uniform coverage over $\Theta$ requires a uniform approximation.
+
+\reviewmid The delta method gives the transformed standard error
+$|g'(\widehat\theta_n)|\sqrt{\widehat v_n/n}$ when the derivative is
+continuous and nonzero at the true parameter. A strictly monotone
+transformation applied to the whole confidence set preserves the
+coverage event, with the endpoints reversed for a decreasing map.
+These two constructions can give different endpoints in a finite sample.
+In a regular scalar iid model the MLE variance is $I(\theta)^{-1}$
+in $\sqrt n$ units. Information per observation is $I(\theta)$.
+The total information is $nI(\theta)$. The comparison with other
+regular estimators is discussed in the asymptotic efficiency chapter.
+
+\subsection{Wald, score, and likelihood-ratio tests}
+\reviewmid Suppose the true $\theta_0$ is interior, the scalar MLE is
+consistent and interior with probability tending to one, the score
+satisfies $U_n(\theta_0)/\sqrt n\Rightarrow N(0,I_0)$, and the local
+curvature $-n^{-1}\ell_n''$ converges uniformly near $\theta_0$ to a
+continuous function taking value $I_0=I(\theta_0)>0$ there. Assume
+$I$ is continuous at $\theta_0$. Under $H_0:\theta=\theta_0$,
+\[
+ \begin{aligned}
+ W_{\mathrm W}&=nI(\widehat\theta_n)(\widehat\theta_n-\theta_0)^2,\\
+ W_{\mathrm S}&=U_n(\theta_0)^2/(nI_0),\\
+ W_{\mathrm{LR}}&=2[\ell_n(\widehat\theta_n)-\ell_n(\theta_0)]
+ \end{aligned}
+\]
+have $\chi^2_1$ limits, and pairwise differences are $o_P(1)$.
+Here $U_n=\ell_n'$ is the sample score.
+
+\reviewoptional The scalar likelihood-ratio proof is outside examination
+scope on the course page. For the derivation, use $U_n(\widehat\theta_n)=0$
+and the mean value theorem to obtain
+\[
+ \sqrt n(\widehat\theta_n-\theta_0)
+ =\frac{U_n(\theta_0)/\sqrt n}{-n^{-1}\ell_n''(\theta_n^*)},
+\]
+for a point $\theta_n^*$ between $\theta_0$ and $\widehat\theta_n$.
+Taylor expansion of $\ell_n(\theta_0)$ around the MLE yields
+$W_{\mathrm{LR}}=n(\widehat\theta_n-\theta_0)^2
+[-n^{-1}\ell_n''(\theta_n^{**})]$ at another such point.
+Both curvature factors converge in probability to $I_0$, giving
+the equivalence and the limit by Slutsky.
+
+\reviewmid The confidence set obtained by inverting the likelihood-ratio tests
+keeps $t$ with $2[\ell_n(\widehat\theta_n)-\ell_n(t)]
+\le\chi^2_{1,1-\alpha}$. Its coverage at any fixed regular interior
+parameter tends to $1-\alpha$. With nuisance parameters, use the
+best fit at each candidate target value.
+
+\reviewoptional Under regular smooth
+$r$-restriction nulls in fixed dimension, Wilks' theorem uses $r$
+degrees of freedom. In the Uniform endpoint model the null support
+instead depends on $\theta_0$. There $W_{\mathrm{LR}}=-2\log\bigl((M/\theta_0)^n\bigr)$
+under the null, and the exact law is $\chi^2_2$ by the uniform pivot.
+
+\begin{example}[Bernoulli Wald, Wilson, and likelihood sets]
+If $\widehat p=S/n$ and $0<p_0<1$, then
+\[
+ \begin{aligned}
+ W_{\mathrm W}&=\frac{n(\widehat p-p_0)^2}{\widehat p(1-\widehat p)},&
+ W_{\mathrm S}&=\frac{n(\widehat p-p_0)^2}{p_0(1-p_0)},\\
+ W_{\mathrm{LR}}
+ &=2n\left[\widehat p\log\frac{\widehat p}{p_0}
+       +(1-\widehat p)\log\frac{1-\widehat p}{1-p_0}\right].
+ \end{aligned}
+\]
+Use $0\log0=0$ for boundary sample counts in the LR statistic.
+The Wald denominator is zero at those counts.
+To invert the score test, let $z=z_{1-\alpha/2}$ and solve
+$n(\widehat p-p)^2\le z^2p(1-p)$. The quadratic has leading coefficient
+$n+z^2$ and linear coefficient $-(2n\widehat p+z^2)$. Its two roots
+give the Wilson interval
+\[
+ \frac{\widehat p+z^2/(2n)\ \pm\
+ z\sqrt{\widehat p(1-\widehat p)/n+z^2/(4n^2)}}{1+z^2/n}.
+\]
+Endpoints equal to $0$ or $1$ are interpreted by closure.
+For $58$ successes in $100$ trials and $p_0=.5$, the three statistics
+are approximately $2.627$, $2.560$, and $2.571$. Under the
+$\chi^2_1$ calibration, the corresponding tail areas are about
+$.105$, $.110$, and $.109$. All three retain $.5$ at level $.05$.
+\end{example}
+
+\subsection{Pearson goodness of fit}
+\reviewmid Let $N\sim\operatorname{Multinomial}(n,p^0)$ under the null,
+with a fixed number $k$ of categories and every specified $p_j^0>0$.
+Then
+\[
+ X^2=\sum_{j=1}^k\frac{(N_j-np_j^0)^2}{np_j^0}
+ \Rightarrow \chi^2_{k-1}.
+\]
+For the analogous likelihood-ratio statistic,
+$G^2=2\sum_j N_j\log(N_j/(np_j^0))$, the difference
+$G^2-X^2\to_P0$. A fitted null needs separate accounting for the
+constraints and its calibration.
+
+\reviewoptional The degrees-of-freedom proof is outside examination scope
+on the course page. For standardized count deviations, the vector
+CLT gives covariance $I-aa^\top$, with $a_j=\sqrt{p_j^0}$.
+It is the orthogonal projection to $a^\perp$ of rank $k-1$,
+so its Gaussian squared norm has the stated chi-square law.
+For the LR expansion set $\delta_j=(N_j-np_j^0)/(np_j^0)$.
+Then $\delta_j=O_P(n^{-1/2})$ and
+$2(1+x)\log(1+x)=2x+x^2+O(|x|^3)$ near zero.
+The linear sum is $2\sum_j(N_j-np_j^0)=0$ and the total
+remainder is $O_P(n^{-1/2})$ for fixed $k$.
+For example, counts $(18,22,20,20)$ under four equal probabilities
+give expected counts $20$ and $X^2=.4$. Compare with $\chi^2_3$
+to obtain the approximate upper-tail probability $0.940$.
+
+\reviewproof Express coverage as nonrejection at the true target.
+For Wald calibration, state the limit law and the consistent standard error.

@@ -1,7 +1,11 @@
 \section{Statistical Decisions and Sufficiency (Lecture 6)}
 \label{review:decision}
 
-\subsection{Models and statistics}
+\subsection{Models, targets, and identification}
+\reviewmid The model is the set of possible laws for the observed sample.
+Start from a scientific question and specify which part of the law
+answers it before choosing an estimator.
+
 \reviewhigh Distinguish the full-sample model $P_\theta$ from the
 one-observation law $Q_\theta$. Under iid sampling
 $P_\theta=Q_\theta^{\otimes n}$. A dominated model has a common
@@ -12,7 +16,25 @@ semiparametric model combines a finite-dimensional target with an
 infinite-dimensional nuisance parameter. A statistic is a measurable
 function of the data whose defining rule contains no unknown parameter.
 Identifiability of a target $q(\theta)$ means $P_\theta=P_{\theta'}$
-implies $q(\theta)=q(\theta')$.
+implies $q(\theta)=q(\theta')$. Equivalently, a well-defined target
+can be written as a map $q:\mathcal P\to\mathbb R$, for example
+$q(P)=\int x\,P(dx)$ for a population mean. The target is fixed under
+$P$ and the estimator is a statistic of the sample.
+
+\begin{example}[Identifiability of softmax coefficients]
+For class probabilities proportional to $\exp(\beta_j^\top x)$,
+adding the same vector to every $\beta_j$ cancels from the
+normalized probabilities. Set $\gamma_j=\beta_j-\beta_K$ with
+$\gamma_K=0$. Then $\log(p_j(x)/p_K(x))=\gamma_j^\top x$.
+If the design points span the covariate space, these linear equations
+determine the $\gamma_j$. A direction orthogonal to every design
+point is not identified by the observed design.
+\end{example}
+
+For a density model, $P$ itself can be the infinite-dimensional
+parameter. In a regression with $E(Y\mid X)=\beta^\top X$ but
+otherwise unspecified conditional error law, the finite-dimensional
+target $\beta$ coexists with a nuisance law.
 
 \begin{proposition}[Variance conventions and extremes]
 For iid $X_i$ of mean $m$ and finite variance $\sigma^2$, with
@@ -71,6 +93,10 @@ $E_\theta\delta$ gives
  R(\theta,\delta)=\operatorname{Var}_\theta(\delta)
              +(E_\theta\delta-q(\theta))^2 .
 \]
+For $X\sim N(\mu,1)$, estimating $\mu$ by $X$ gives risk $1$,
+and estimating it by $0$ gives risk $\mu^2$. Their risks cross at
+$|\mu|=1$, so neither dominates the other. Lecture 7 adds a rule
+between these two and compares its risk at fixed $\mu$.
 Under testing loss $1_{\{\mathrm{wrong\ decision}\}}$, risk is the
 probability of the corresponding error under the given parameter.
 The two kinds of error and their calibration are developed in
@@ -134,6 +160,20 @@ $\theta^{-n}1_{\{X_{(n)}\le\theta\}}1_{\{X_{(1)}\ge0\}}$, so the
 maximum is sufficient. One observation alone is not sufficient for
 the interior Bernoulli model when $n\ge2$: the conditional law of
 the remaining observations still depends on $p$.
+
+For a normal sample with both mean and variance unknown,
+$(\sum_iX_i,\sum_iX_i^2)$ is sufficient. Indeed, expanding
+$\sum_i(X_i-\mu)^2$ leaves the dependence on the sample in exactly
+these two sums. For a continuous iid sample, the ordered sample is
+sufficient because the product density is permutation invariant.
+Conditional on the distinct order statistics, each of the $n!$
+orderings has the same probability.
+
+\reviewoptional In a Markov chain $X\to Y\to Z$, the data-processing
+inequality follows from the mutual information chain rule:
+$I(X;Y,Z)=I(X;Y)+I(X;Z\mid Y)=I(X;Y)$ and
+$I(X;Y,Z)=I(X;Z)+I(X;Y\mid Z)\ge I(X;Z)$, whenever the chain
+rule is applied with nonnegative extended information values.
 
 \reviewproof Separate support from parameter dependence, then give a
 factorization or compute the conditional law explicitly.

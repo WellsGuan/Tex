@@ -1,7 +1,7 @@
 \section{Bias, Variance, and Regularization (Lecture 7)}
 \label{review:ridge}
 
-\subsection{Shrinkage and comparison by MSE}
+\subsection{Squared bias, variance, and shrinkage}
 \reviewhigh Keep squared bias and variance separate, and specify
 whether the risk is estimation risk or prediction risk.
 \begin{proposition}[Shrinkage toward a fixed reference]
@@ -21,7 +21,17 @@ $\alpha>0$, shrinkage strictly improves risk exactly when
 $(a-\theta)^2<(2/\alpha-1)v$.
 \end{proof}
 
+\begin{example}[A shrinkage comparison]
+If $U=\bar X$ estimates the mean of iid observations of variance
+$\sigma^2$, shrinkage by $\alpha=1/4$ toward $a$ improves MSE when
+$|\theta-a|<\sqrt{7}\sigma/\sqrt n$. The improvement region shrinks
+as the sample mean becomes more precise. To calculate it, subtract
+$v$ from the shrinkage risk and use $v=\sigma^2/n$.
+\end{example}
+
 \subsection{Ridge regression}
+\reviewhigh Derive the normal equation and separate the effect of the
+penalty on the expectation from its effect on covariance.
 \begin{theorem}[Solution, bias and coefficient covariance]
 For a fixed design $X\in\mathbb R^{n\times p}$ and $\lambda>0$,
 minimizing $\|Y-Xb\|^2+\lambda\|b\|^2$ yields the unique solution
@@ -59,6 +69,13 @@ freedom are $\operatorname{tr}H_\lambda
 =\sum_{s_j>0}s_j^2/(s_j^2+\lambda)$, by singular-value decomposition.
 Changing the normalization of the squared loss changes the
 meaning of $\lambda$.
+\reviewoptional For full column rank and $\sigma^2>0$, each positive
+singular coordinate has risk derivative $-2\sigma^2/s_j^4$ at
+$\lambda=0$. The bias begins at order $\lambda^2$, while variance
+decreases to first order. In fixed dimension their sum therefore
+decreases for all sufficiently small positive $\lambda$ at any
+fixed $\beta$. This local improvement gives no data-independent
+positive penalty that works for arbitrarily large $\|\beta\|$.
 
 \subsection{Prediction and model complexity}
 \begin{proposition}[Prediction error at a fixed test point]
@@ -83,6 +100,11 @@ conditional bias is the mean of $m(x_i)-m(x)$ over the selected
 neighbors. Increasing $k$ decreases this variance but can bring in
 points farther from $x$. With random training features, unconditional
 variance also includes variation of that conditional mean.
+For example, at $x=0$ with fixed training features $0,h,2h$ and
+$m(x)=bx$, the one-neighbor predictor has mean $0$ and variance
+$\sigma^2$. The three-neighbor predictor has mean $bh$ and
+variance $\sigma^2/3$. With the same fresh-noise term, using three
+neighbors improves prediction exactly if $b^2h^2<2\sigma^2/3$.
 Training interpolation means zero training residual. Prediction error
 is evaluated against an independent test response.
 
@@ -98,8 +120,16 @@ remains in the row space because every gradient belongs to it.
 For a stable constant step size, each nonzero singular coordinate
 converges by a scalar geometric recursion, so the limit is the
 minimum-norm least-squares solution. Different starting null-space
-components persist. Double descent and implicit algorithmic
-regularization are extension topics.
+components persist. To see the rate, write $X=U D V^\top$ on its
+nonzero singular directions and use
+$b^{(j+1)}=b^{(j)}-\eta X^\top(Xb^{(j)}-Y)$.
+In coordinate $i$, the error from the minimum-norm solution is
+multiplied by $1-\eta s_i^2$ each step. The condition
+$0<\eta<2/s_{\max}^2$ ensures geometric decay for this normalization
+of the squared loss. For squared loss without the factor $1/2$,
+the corresponding upper bound on $\eta$ is $1/s_{\max}^2$.
+Detailed double-descent analyses are developed in
+Section~\ref{review:highdim}.
 
 \reviewproof Derive ridge from the normal equation and use the
 same eigenbasis for the bias, covariance, and fitted-value smoother.

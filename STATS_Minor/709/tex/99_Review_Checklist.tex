@@ -1,8 +1,21 @@
 \clearpage
 \section*{Review Checklist and Corrections}
 \addcontentsline{toc}{section}{Review Checklist and Corrections}
-\paragraph{First pass: reproduce the argument without looking.}
+\paragraph{First-pass practice}
 \begin{enumerate}
+\item Lecture 5: compute a convolution and a conditional density,
+then derive the prediction-risk and total-variance identities.
+\item Lecture 6: distinguish the target functional from the estimator.
+Check identifiability and factorize the likelihood, including its support.
+\item Lecture 7: compute shrinkage risk and derive the ridge normal
+equation. Explain the fresh-noise term in prediction risk.
+\item Lecture 8: solve moment equations and maximize a likelihood,
+checking feasible parameter values and any boundary maximizers.
+\item Lecture 9: prove the weak LLN by truncation and use it for
+a moment estimator. Explain why pointwise convergence of objectives
+allows an inconsistent minimizer.
+\item Lecture 10: use continuity points for CDF convergence and
+characteristic functions for the CLT. Apply the vector CLT to $(X,X^2)$.
 \item Lecture 11: write the Taylor remainder, explain why it is
 $o_P(1/a_n)$, distinguish $\sqrt n$ from $n$ at a zero derivative,
 and studentize. Derive the moment-estimator covariance and the regular
@@ -29,6 +42,11 @@ tails from vector tails and relative tails after whitening.
 leading-vector perturbation inequality. Identify the population eigengap.
 Derive both regression risk decompositions and distinguish conditional
 bias, variance, and test-noise error.
+\item Lecture 21: compute size and power at specified parameters.
+Use the correct tail for a prespecified alternative and locate
+the worst case under a composite null.
+\item Lecture 22: invert a pivot or a family of tests. Compare Wald,
+score and LR calibration, and derive the Wilson roots.
 \end{enumerate}
 
 \paragraph{Second pass.}
@@ -50,8 +68,22 @@ the elementary proofs; no general proof of those deep inputs is claimed.
 \clearpage
 \paragraph{Corrections carried into these notes.}
 \small
-\begin{longtable}{p{.10\textwidth}p{.78\textwidth}}
+\begin{longtable}{p{.10\textwidth}>{\raggedright\arraybackslash}p{.80\textwidth}}
 \textbf{Lecture}&\textbf{Mathematical point to check}\\\hline
+\endhead
+5 & Conditioning on a continuous observation needs a conditional-law
+version. Pairwise independence alone does not give a joint product law.\\
+6 & Identifiability concerns a population law. Sufficiency concerns the
+sample conditional law and requires support terms in a factorization.\\
+7 & The same ridge penalty has different numerical values under losses
+scaled by $1/n$. Fresh prediction noise remains after a perfect fit.\\
+8 & A likelihood maximizer and a score root can differ at a boundary.
+Moment matching requires identification by the chosen moments.\\
+9 & A gap away from the minimizer and uniform objective control give
+the consistency proof. A stochastic rate alone does not give a limit law.\\
+10 & Distribution convergence at continuity points permits jumps in
+the limit CDF. Joint convergence involves dependence, and weak
+convergence alone supplies no moment bound.\\
 11 & The score, not the log density, has expectation zero.
 Tightness controls tails after the threshold is made large; it does not
 force every fixed-threshold probability to vanish.\\
@@ -83,6 +115,10 @@ For $X^\top X=I$, a loss divided by $n$ gives threshold $n\lambda$.
 The normalized DFT is unitary; the unnormalized one is not.\\
 20 & $\ell^1$ is not strictly convex. RIP of low order is not a global
 isometry. Gaussian incoherence needs a linear deviation term outside
-the small-deviation regime. State which RE convention is being used.\\\hline
+the small-deviation regime. State which RE convention is being used.\\
+21 & Level bounds the worst null rejection probability. Choosing a
+one-sided direction after observing the data changes that probability.\\
+22 & Distinguish exact and asymptotic coverage.
+Check degrees of freedom and cutoff conventions.\\\hline
 \end{longtable}
 \normalsize

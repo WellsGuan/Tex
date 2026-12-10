@@ -14,6 +14,11 @@ but $X_n=1$ infinitely often almost surely by the second
 Borel--Cantelli lemma. Conversely, if
 $\sum_n P(\|X_n-X\|>\epsilon)<\infty$ for every rational $\epsilon>0$,
 the first Borel--Cantelli lemma implies almost-sure convergence.
+On $((0,1),\mathcal B,\mathrm{Leb})$, the sequence
+$X_n=n1_{(0,1/\log n]}$ for $n\ge3$ goes to zero almost surely.
+For every point $x>0$ the interval eventually excludes $x$.
+However $E|X_n|^p=n^p/\log n\to\infty$ for every fixed $p>0$.
+This separates almost-sure convergence from convergence of moments.
 
 \begin{proposition}[Calculus of stochastic scales]
 For deterministic $a_n,b_n>0$, $X_n=O_P(a_n)$ means
@@ -65,7 +70,14 @@ the integrable LLN still applies.
 \reviewhigh An estimator is consistent at $\theta$ when its error
 is $o_{P_\theta}(1)$. Uniform consistency strengthens this by
 taking the supremum over $\theta$ of the error probabilities.
-The notation $O_P(n^{-1/2})$ alone specifies a rate, not a limit law.
+The notation $O_P(n^{-1/2})$ bounds the stochastic scale. A limit law
+for the scaled error requires more information. For instance, for
+fixed $\theta>0$ in the uniform endpoint example and fixed $x\ge0$,
+\[
+ P_\theta\{n(\theta-X_{(n)})/\theta>x\}
+ = (1-x/n)^n\longrightarrow e^{-x}.
+\]
+This supplies an $n$-rate and an exponential limit by direct computation.
 
 If the estimator is $g(P_nh)$ and $g$ is continuous at $Ph$,
 the LLN and continuity give consistency for $g(Ph)$.
@@ -92,8 +104,31 @@ Kolmogorov's tail zero--one law, and Glivenko--Cantelli give different
 almost-sure statements. The zero--one law follows because an iid tail
 event is independent of each finite initial block, hence by a
 monotone-class argument independent of the full sequence and itself.
-For other optional consistency tools see Appendix~\ref{app:older-estimation}.
+The strong law states $\bar X_n\to EX$ almost surely for iid
+$X_i$ with $E|X|<\infty$. The almost-sure conclusion also gives a
+uniform empirical CDF result, $\sup_x|F_n(x)-F(x)|\to0$ a.s.
+For continuous $F$, choose finitely many cut points such that adjacent
+CDF values differ by at most $\epsilon$, including the tails.
+Apply the strong law at those cut points and sandwich $F_n(x)$ by
+monotonicity. For arbitrary $F$, use quantile cuts and both
+$F_n(x)$ and $F_n(x-)$ at the cuts, so jumps at cut points are
+handled by convergence there.
 
+For a compact metric parameter set, suppose $g_\theta(x)$ is
+continuous in $\theta$ and dominated by an integrable envelope.
+The uniform LLN $\sup_\theta|(P_n-P)g_\theta|\to0$ a.s. follows by
+finite covers. At each $\theta_0$, the local oscillation
+$w_\delta(x)=\sup_{d(\theta,\theta_0)<\delta}|g_\theta(x)-g_{\theta_0}(x)|$
+has expectation tending to zero by dominated convergence.
+Choose finitely many such neighborhoods and apply the strong law
+at their centers and to their oscillations. Within each neighborhood
+the empirical error is bounded by the center error plus
+$(P_n+P)w_\delta$. Then let the chosen expectation bound tend to zero.
+The next theorem uses this type of uniform control for a sample objective.
+
+\reviewmid Distinguish uniform control of the objective from separation of
+its population minimizer. The following general proof is a useful
+extension of the consistency examples.
 \begin{theorem}[Argmin consistency]
 Suppose $\sup_\theta|M_n(\theta)-M(\theta)|\to_P0$,
 $M_n(\widehat\theta_n)\le M_n(\theta_0)+o_P(1)$, and for each

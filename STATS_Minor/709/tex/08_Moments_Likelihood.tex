@@ -8,9 +8,19 @@ Solve $m(\widehat\theta)=m_n$ when a solution exists. Uniqueness
 requires identification by these particular moments. For example,
 $X\sim N(\theta,1)$ is identifiable, but $EX^2-1=\theta^2$ does
 not distinguish the sign of $\theta$, and the empirical counterpart
-can be negative. Extra or infeasible moment equations can instead
-be treated by minimizing a weighted squared discrepancy, as in the
-optional GMM discussion in Section~\ref{review:normality}.
+can be negative. For $X\sim N(\mu,\sigma^2)$, the two raw moment
+equations give $\widehat\mu=\bar X$ and
+$\widehat{\sigma^2}=P_nX^2-\bar X^2$. The latter uses divisor $n$.
+The expected bias of this choice follows from
+Section~\ref{review:decision}.
+
+\reviewoptional With more moment equations than parameters, or when
+the empirical moment vector lies outside the feasible image, GMM can
+minimize $(m_n-m(\theta))^\top W(m_n-m(\theta))$ for fixed $W\succ0$.
+If $m(\theta)=A\theta$ and $A$ has full column rank, differentiation
+gives $\widehat\theta=(A^\top WA)^{-1}A^\top Wm_n$. An exact match
+attains zero objective. See Section~\ref{review:normality} for
+the asymptotic setup.
 
 \begin{example}[Uniform endpoints and support information]
 For iid $U(a,b)$, write $c=(a+b)/2$, $r=(b-a)/2>0$.
@@ -63,7 +73,7 @@ $X$ has full column rank.
 For $\widehat p=S/n$, the log likelihood is maximized at
 $\widehat p$ when $0<S<n$: the score has the sign of $S-np$ and
 the log likelihood is strictly concave. For $S=0$ or $S=n$,
-the maximizing endpoint is only a supremum if $\Theta=(0,1)$.
+the likelihood reaches its supremum only in the limit if $\Theta=(0,1)$.
 The closed model $[0,1]$ includes that endpoint.
 \end{example}
 
@@ -93,6 +103,7 @@ $\operatorname{tr}(AL)$ by $\sum_{j\le K}a_jb_j$.
 The bound is attained by aligned eigenvectors. Now minimize the
 resulting squared error coordinatewise, giving $b_j=(a_j)_+$.
 \end{proof}
+\reviewoptional Topic moments and whitening extend the preceding second-moment ideas.
 Co-occurrence matrices summarize pairs of categorical observations
 and can be used to fit low-dimensional word embeddings. In a
 simplified topic model, a document picks topic $j$ with weight $w_j$
@@ -100,7 +111,7 @@ and has conditionally iid one-hot words of mean $m_j$. Conditioning
 on the topic gives $M_r=E[X_1\otimes\cdots\otimes X_r]
 =\sum_j w_jm_j^{\otimes r}$ for $r=2,3$, because the tensor entries
 are products of conditionally independent coordinates across words.
-\reviewoptional Whitening restricts to the positive eigenspace of
+Whitening restricts to the positive eigenspace of
 $M_2=UDU^\top$. With $W=UD^{-1/2}$, $W^\top M_2W=I$.
 If the topic directions are linearly independent and $w_j>0$,
 the columns $\sqrt{w_j}W^\top m_j$ form an orthonormal basis,
@@ -112,21 +123,20 @@ $\widehat q_j=N_j/n$, and model probabilities $p_j$, the negative
 multinomial log likelihood per observation is
 $-\sum_j\widehat q_j\log p_j$ plus a parameter-free term.
 This cross-entropy is $H(\widehat q)+D_{\rm KL}(\widehat q\|p)$.
-For sequences, the conditional chain rule gives
-$p_\theta(x_{1:m})=\prod_jp_\theta(x_j\mid x_{1:j-1})$, so the
-negative log likelihood is a sum of next-token log losses. In
-general a population negative log-likelihood difference equals
-a KL divergence whenever the expectations are well defined.
+For example, with counts $(3,1)$ and predicted probabilities
+$(p,1-p)$, the derivative of the total loss is
+$-3/p+1/(1-p)$ and its zero is $p=3/4$. In general the empirical
+proportions minimize the loss by the KL identity, with zero
+empirical counts handled by the boundary convention.
+For a sequence, the chain rule factors $p_\theta(x_{1:m})$ into
+the $p_\theta(x_j\mid x_{1:j-1})$. Its negative log likelihood
+sums the next-token losses. At the population level, the expected
+loss difference is a KL divergence when both expectations exist.
 
-For a balanced two-block graph with independent edges, common
-within-block probability $p$ and cross-block probability $q<p$,
-the numbers of possible within and cross pairs are fixed across
-balanced labelings. Holding the graph fixed, its log likelihood
-depends on the observed number of within-block edges with
-coefficient $\log[p(1-q)/(q(1-p))]>0$. Thus maximizing it is
-equivalent to minimizing the number of crossing edges over balanced
-splits. Continuous spectral and semidefinite relaxations are
-extensions. See Section~\ref{review:highdim} for a spectral example.
+For a balanced two-block model with independent edges and within and
+cross probabilities $p>q$, the possible within- and cross-pair counts
+are fixed. The observed within-edge count has log-likelihood
+coefficient $\log[p(1-q)/(q(1-p))]>0$. Thus likelihood maximization
+minimizes crossing edges. See Section~\ref{review:highdim}.
 
-\reviewproof Derive the normal MLE by profiling and explain where
-the support matters in the uniform model.
+\reviewproof Profile the Normal likelihood and check the Uniform support.

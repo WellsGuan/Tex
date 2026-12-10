@@ -23,6 +23,12 @@ For independent real $X,Y$, the law of $X+Y$ is the convolution
 $P_X*P_Y$, since $P(X+Y\in B)=\int P_X(B-y)P_Y(dy)$.
 If $X$ has density $f$, the sum has density
 $x\mapsto\int f(x-y)P_Y(dy)$, by Tonelli and a translation.
+\begin{example}[Convolution of two uniforms]
+For independent $X,Y\sim U(0,1)$, the density of $X+Y$ at $z$ is
+the length of $[0,1]\cap[z-1,z]$. It is $z$ on $[0,1]$, $2-z$
+on $[1,2]$, and zero elsewhere. The same conditioning argument gives
+$P(X+Y=k)=\sum_jP(X=j)P(Y=k-j)$ for integer-valued variables.
+\end{example}
 For finitely many variables, pairwise independence is weaker than
 joint independence: two independent fair bits $B_1,B_2$ and their
 sum modulo two are pairwise independent, but their triple has only
@@ -43,31 +49,44 @@ Nonnegativity and the equality condition for KL show that $I(X;Y)=0$
 exactly under independence. In the finite discrete case this is
 $H(X)-H(X\mid Y)$ by expanding the logarithm of
 $p_{X,Y}/(p_Xp_Y)$. Keep the joint law and the product of the
-marginals distinct when computing it.
+marginals distinct when computing it. For a fair bit $B$ and an
+independent bit $E$ of success probability $\epsilon$, the released
+bit $Y=B+E$ modulo two is fair. Given $B$, its conditional entropy
+equals $h(\epsilon)=-\epsilon\log\epsilon-(1-\epsilon)\log(1-\epsilon)$,
+with $0\log0=0$. Thus $I(B;Y)=\log2-h(\epsilon)$, which vanishes
+at $\epsilon=1/2$. This quantifies average dependence in this example.
 
 \subsection{Conditioning and iterated expectation}
-\reviewhigh Know the defining integral identity, the measurability
-requirement, and the role of nested information.
-\begin{definition}[Conditional expectation and conditional law]
-For integrable $Y$, $E(Y\mid\mathcal G)$ is a $\mathcal G$-measurable
-integrable random variable $M$ such that
-$E(1_A M)=E(1_A Y)$ for all $A\in\mathcal G$.
-For conditioning on $X$ this means $\mathcal G=\sigma(X)$.
-A regular conditional law $K(x,dy)$ of $Y$ given $X$ satisfies
+\reviewhigh Given an event $A$ of positive probability,
+$E(Y\mid A)=E(Y1_A)/P(A)$. Given a discrete $X$, compute this
+on each positive-probability cell $\{X=x\}$ and evaluate the resulting
+function at the random $X$. For a density pair, divide the joint
+density by the marginal where $p_X(x)>0$.
+
+\begin{example}[Conditioning on a continuous observation]
+If $(X,Y)$ is uniform on $0<y<x<1$, then $p_X(x)=2x$ there.
+The conditional law of $Y$ given $X=x$ is $U(0,x)$, giving
+$E(Y\mid X)=X/2$ and $\operatorname{Var}(Y\mid X)=X^2/12$.
+In particular, $EY=E(X/2)=1/3$.
+\end{example}
+
+\reviewmid A regular conditional law $K(x,dy)$ of $Y$ given $X$ satisfies
 \[
  P(X\in A,Y\in B)=\int_A K(x,B)\,P_X(dx).
 \]
 Here $K(x,\cdot)$ is a probability measure for each $x$, and $K(\cdot,B)$
 is measurable for each $B$. Such kernels exist on standard Borel spaces.
-\end{definition}
-If $X$ has a finite partition into cells, the conditional expectation
-on a positive-probability cell $A$ is $E(Y1_A)/P(A)$.
-For a density pair, a conditional density given $X=x$ is
-$p_{X,Y}(x,y)/p_X(x)$ when $p_X(x)>0$, up to the usual version
-convention. Integrating $y$ against the kernel produces $E(Y\mid X)$:
-the identity for indicators extends first to simple functions and then
-to integrable functions by monotone convergence and positive/negative
-parts.
+Integrating $y$ against the kernel produces $E(Y\mid X)$.
+The identity for indicators extends to simple functions and to
+integrable functions by monotone convergence and positive and
+negative parts. A version can be assigned arbitrarily on
+$P_X$-null sets.
+
+\reviewoptional The general information formulation in the lecture
+takes $\mathcal G$ to be a sub-$\sigma$-field. For integrable $Y$,
+$E(Y\mid\mathcal G)$ is $\mathcal G$-measurable, integrable, and satisfies
+$E(1_A E(Y\mid\mathcal G))=E(1_AY)$ for all $A\in\mathcal G$.
+Conditioning on $X$ uses $\mathcal G=\sigma(X)$.
 
 \begin{proposition}[Tower and pull-out rules]
 If $\mathcal H\subseteq\mathcal G$, then
@@ -108,8 +127,9 @@ variance proves the variance formula.
 \reviewmid For scalar $X$ with positive variance, the best affine
 predictor is $EY+\operatorname{Cov}(X,Y)(X-EX)/\operatorname{Var}(X)$.
 Center $X,Y$, expand the quadratic risk in the slope, and minimize.
-For jointly Gaussian $(X,Y)$ this equals the conditional mean:
-the affine residual is jointly Gaussian with $X$ and uncorrelated
+\reviewoptional For jointly Gaussian $(X,Y)$ the best affine predictor
+equals the conditional mean.
+The affine residual is jointly Gaussian with $X$ and uncorrelated
 with it, hence independent. The same proof in vector notation gives
 $E(Y\mid X)=EY+\Sigma_{YX}\Sigma_{XX}^{-1}(X-EX)$ for nonsingular
 $\Sigma_{XX}$, with residual covariance
@@ -117,6 +137,13 @@ $\Sigma_{YY}-\Sigma_{YX}\Sigma_{XX}^{-1}\Sigma_{XY}$.
 \reviewoptional Markov-chain and graphical-model examples use the same
 conditional-law formalism. For instance, if $K$ is a transition kernel,
 the tower rule gives $K^2(x,A)=\int K(y,A)K(x,dy)$.
+
+\reviewmid For a group variable $D$ with $P(D=1)=p$, let
+$m_j=E(Y\mid D=j)$ and $v_j=\operatorname{Var}(Y\mid D=j)$.
+The total mean is $(1-p)m_0+pm_1$, and the total variance is
+$(1-p)v_0+pv_1+p(1-p)(m_1-m_0)^2$. The final term is the variance
+of the two group means. This calculation separates the two terms in
+the conditional variance identity.
 
 \reviewproof Start with the defining identity on indicators, then show
 exactly where the tower rule and the $L^2$ projection enter. This proof

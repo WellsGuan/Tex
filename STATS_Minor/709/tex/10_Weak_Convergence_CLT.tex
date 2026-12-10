@@ -13,9 +13,12 @@ closed-set bound for the set outside any open ball around that
 constant. With a random limit it can fail: $X_n=-X$ for all $n$,
 where $P(X=\pm1)=1/2$, has the same law as $X$ but is never close.
 
-\begin{proposition}[Portmanteau criteria used here]
-Weak convergence implies $\limsup_n P(X_n\in F)\le P(X\in F)$
-for closed $F$ and $\liminf_n P(X_n\in G)\ge P(X\in G)$ for open $G$.
+\begin{proposition}[Open- and closed-set bounds]
+If $X_n\Rightarrow X$, then for every closed $F$ and every open $G$,
+\[
+ \limsup_n P(X_n\in F)\le P(X\in F),\qquad
+ \liminf_n P(X_n\in G)\ge P(X\in G).
+\]
 In particular, probabilities converge for every Borel set $B$
 with $P(X\in\partial B)=0$.
 \end{proposition}
@@ -26,7 +29,7 @@ bound follows by complementation. Apply the two bounds to the
 interior and closure of $B$.
 \end{proof}
 For the converse CDF criterion on $\mathbb R$, pick continuity
-points $\pm$ at the ends of a large interval so that both tails
+points at the two ends of a large interval so that both tails
 of the limit law have small mass. By CDF convergence the same is
 true eventually for the sequence. Partition that interval at
 continuity points of $F$ with small mesh. Interval probabilities
@@ -37,7 +40,15 @@ Weak convergence alone does not give moment convergence:
 $P(X_n=n)=1/n$ and $P(X_n=0)=1-1/n$ imply $X_n\Rightarrow0$
 while $EX_n=1$.
 
+\reviewmid Coordinatewise weak convergence by itself leaves joint dependence
+undetermined. For instance, let $Z$ be a fair random sign and consider
+$(Z,(-1)^nZ)$. Both marginals have fixed laws, but the bounded
+continuous function $f(x,y)=\cos(\pi(x-y)/2)$ has alternating
+expectations. Cram\'er--Wold uses all linear projections.
+
 \subsection{Scalar and vector CLT}
+\reviewhigh Center at the population mean, scale by $\sqrt n$ for a
+sample mean, and compute the covariance of the vector being averaged.
 \begin{theorem}[Iid central limit theorem]
 For iid $X_i\in\mathbb R^d$ with mean $\mu$ and finite covariance
 $\Sigma$, $\sqrt n(\bar X_n-\mu)\Rightarrow N_d(0,\Sigma)$.
@@ -72,6 +83,19 @@ when $0<p<1$. For $X_i$ with finite fourth moments, apply the
 vector theorem to $(X_i,X_i^2)$, with the covariance of that
 pair, before using the delta method for the sample variance.
 Its first component is centered at $EX$, and its second at $EX^2$.
+Writing $\mu=EX$, the two coordinates have covariance matrix
+\[
+ \begin{pmatrix}
+ EX^2-\mu^2 & EX^3-\mu EX^2\\
+ EX^3-\mu EX^2 & EX^4-(EX^2)^2
+ \end{pmatrix}.
+\]
+For a centered symmetric population the off-diagonal term is zero.
+For the sample variance use the map $(a,b)\mapsto b-a^2$ and
+gradient $(-2\mu,1)$ at $(\mu,EX^2)$.
+The limiting variance is $\operatorname{Var}((X-\mu)^2)$.
+The $n/(n-1)$ correction differs from one by $O(n^{-1})$.
+Section~\ref{review:delta} gives the theorem used in this last step.
 
 \subsection{Other proof routes and convergence of moments}
 \reviewoptional With finite third absolute moments, a Lindeberg
@@ -83,19 +107,25 @@ $n$ remainders add up to $O(n^{-1/2})$. To obtain CDF convergence,
 sandwich each half-line indicator between bounded smooth cutoffs
 whose transition regions have arbitrarily small Gaussian mass.
 The general finite-variance case needs a truncation or a
-Lindeberg remainder argument if using this route.
-The method of moments needs tightness, enough moment control to pass
-moments to subsequential limits, and a moment-determinate target.
-Uniform subgaussian tails imply uniform integrability of every
-fixed power by tail integration, and the candidate's exponential
-moments give uniqueness when the moments match.
+Lindeberg remainder argument if using this route. For comparison,
+Berry--Esseen bounds the CDF error of the standardized scalar sum
+by $C E|X-\mu|^3/(\sigma^3\sqrt n)$ when $\sigma>0$ and the third
+absolute moment is finite. This bound is an external result.
+The factor $\sigma^{-3}$ makes the moment ratio invariant to rescaling.
+The moment method uses tightness, uniform integrability of the powers
+to pass to subsequential moments, and a moment-determinate limit.
+Uniform subgaussian tails supply the required integrability.
+A limiting law with an mgf near zero is moment determinate.
 
-Scheff\'e's lemma provides a stronger conclusion for densities.
-If $f_n,f\ge0$ integrate to one against a common measure and
-$f_n\to f$ almost everywhere, then
-$\int|f_n-f|=2-2\int\min(f_n,f)\to0$ by dominated convergence
-with envelope $f$. A weak limit need not satisfy pointwise density
-convergence or this stronger conclusion.
+For centered iid variance-one variables with finite fourth moment
+$m_4$, the fourth moment of the standardized sum is
+$m_4/n+3(1-1/n)$. The terms with four equal indices contribute
+$n m_4/n^2$ and the terms with two pairs contribute
+$6\binom n2/n^2$. Every term with a singleton index has mean zero.
 
-\reviewproof Check the finite-variance remainder in the scalar CLT
-and practice using scalar projections to deduce the vector version.
+Scheff\'e's lemma gives $L^1$ convergence for probability densities
+$f_n\to f$ almost everywhere relative to a common measure.
+Indeed, $\int|f_n-f|=2-2\int\min(f_n,f)\to0$ by dominated
+convergence using $f$ as envelope.
+
+\reviewproof Justify the scalar CLT remainder and apply Cram\'er--Wold.

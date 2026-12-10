@@ -1,12 +1,9 @@
-\section*{Final Review Guide: Lectures 11--20}
-\addcontentsline{toc}{section}{Final Review Guide: Lectures 11--20}
+\section*{Final Review Guide: Lectures 5--22}
+\addcontentsline{toc}{section}{Final Review Guide: Lectures 5--22}
 \label{review:guide}
-This guide supplements the existing Mathematical Statistics notes in
-lecture order. Lectures 11--20 supplied with this review are the primary
-sources; the instructor's Fall 2026 lecture pages are used to check errata
-and examination exemptions (checked December 7, 2026). This is an outline
-of the supplied lectures, not a claim that Lectures 1--10 or later lectures
-are excluded from the final.
+This guide follows Lectures 5--22 in order. The \href{https://yiqiao-zhong.github.io/stat709-fall2026/lect-5.html}{Fall 2026 Lecture 5 page} supplies the independence and conditioning material. For Lectures 6--22 we use the available course PDFs and the course pages, checked December 9, 2026, for notation and priority details.
+Lecture 11 remains integrated into the estimation chapters. The guide
+covers the stated lecture range.
 
 \paragraph{How to use the priorities.}
 \textcolor{BrickRed}{\textbf{High}}: first pass; know definitions,
@@ -21,8 +18,32 @@ They are study recommendations; explicit scope exemptions come from the
 course pages. Proof checkpoints do not predict individual exam questions.
 
 \small
-\begin{longtable}{p{.10\textwidth}p{.38\textwidth}p{.41\textwidth}}
+\begin{longtable}{p{.10\textwidth}>{\raggedright\arraybackslash}p{.38\textwidth}>{\raggedright\arraybackslash}p{.41\textwidth}}
 \textbf{Lecture}&\textbf{First pass (high)}&\textbf{Second pass / optional}\\\hline
+\endhead
+5 & Product laws, convolution, conditioning, and the conditional mean
+(Section~\ref{review:independence}).
+& Mid: Gaussian directions, mutual information and affine prediction.
+Optional: general $\sigma$-field formulation, Markov chains and conditional Gaussian law.\\
+6 & Identify the model and target, derive risk, and check factorization
+(Section~\ref{review:decision}).
+& Mid: extremes and examples. Optional: optimal-rule criteria and data processing.\\
+7 & Bias--variance, ridge and prediction risk
+(Section~\ref{review:ridge}).
+& Mid: effective degrees of freedom and minimum-norm interpolation.
+Optional: local ridge improvement and implicit regularization.\\
+8 & Moment equations, likelihood, support and maximization
+(Section~\ref{review:moments-mle}).
+& Mid: second-moment and likelihood applications.
+Optional: GMM, topic tensors and spectral relaxations.\\
+9 & Convergence modes, stochastic orders, weak LLN and consistency
+(Section~\ref{review:lln-consistency}).
+& Mid: truncation and worked consistency examples.
+Optional: strong and uniform laws, general extremum-estimator theory.\\
+10 & Weak convergence criteria and the scalar/vector CLT
+(Section~\ref{review:weak-clt}).
+& Mid: characteristic functions and applications. Optional: moment
+method, Lindeberg replacement and Berry--Esseen in this lecture.\\
 11 & Delta method, studentization, moment-estimator and regular MLE
 normality (existing Sections~\ref{review:delta}--\ref{review:normality}).
 & Mid: limits of asymptotic variance. Optional: GMM and growing-dimension
@@ -49,22 +70,38 @@ Gaussian singular-value consequences.\\
 (Section~\ref{review:highdim}).
 & Mid: OLS/minimum-norm risk decompositions and interpretation.
 Optional: detailed interpolation-risk curves, community detection.\\
-18 & \multicolumn{2}{p{.81\textwidth}}{Entire lecture optional / not examined.
+18 & \multicolumn{2}{>{\raggedright\arraybackslash}p{.81\textwidth}}{Entire lecture optional / not examined.
 Suggested reading order: Stein identity and JS risk, positive part,
 Tweedie, superharmonic construction, diffusion connection
 (Section~\ref{review:shrinkage}).}\\
-19 & \multicolumn{2}{p{.81\textwidth}}{Entire lecture optional / not examined.
+19 & \multicolumn{2}{>{\raggedright\arraybackslash}p{.81\textwidth}}{Entire lecture optional / not examined.
 Suggested reading order: sparsity and soft thresholding, oracle risk,
 sparse risk, orthogonal LASSO, wavelets and nonconvex penalties
 (Section~\ref{review:denoising}).}\\
-20 & \multicolumn{2}{p{.81\textwidth}}{Entire lecture optional / not examined.
+20 & \multicolumn{2}{>{\raggedright\arraybackslash}p{.81\textwidth}}{Entire lecture optional / not examined.
 Suggested reading order: null-space property, incoherence, RIP,
-LASSO basic inequality and RE bound (Section~\ref{review:sparse}).}\\\hline
+LASSO basic inequality and RE bound (Section~\ref{review:sparse}).}\\
+21 & Type I/II errors, size, power, and calibrated $p$-values
+(Section~\ref{review:testing}).
+& Mid: randomized tests, Neyman--Pearson and UMP statements, GLR.
+Optional: Neyman--Pearson and MLR proofs.\\
+22 & Exact coverage, pivots, duality, and Wald calibration
+(Section~\ref{review:confidence-tests}).
+& Mid: Wilson interval, regular LR, score and Pearson tests.
+Optional: scalar LR and Pearson degrees-of-freedom proofs.\\\hline
 \end{longtable}
 \normalsize
 
 \paragraph{Proof rehearsal, in order.}
 \begin{enumerate}
+\item Factor a product law and compute a conditional mean from a kernel.
+Use the conditional-mean projection to split prediction error.
+\item Check identification, construct a sufficient statistic, and compare
+squared-error risks. Derive the ridge normal equations.
+\item Solve a moment system and profile a likelihood. Apply the LLN to
+the sample moments and explain the separation step for a minimizer.
+\item Prove a weak-convergence implication and derive the normal
+characteristic-function limit for standardized sums.
 \item Differentiability remainder times an $O_P(1)$ sequence: Delta
 method; handle a zero derivative by changing the rate.
 \item Conditional variance decomposition, then completeness:
@@ -82,6 +119,8 @@ net entropy against the scalar tail bound. Repeat for covariance.
 \item Expand in an eigenbasis to prove Davis--Kahan; use the eigengap
 to turn covariance consistency into PCA consistency. Derive OLS and
 minimum-norm risk by conditioning on the design.
+\item Calibrate Normal and binomial tests, then invert tests to get
+confidence intervals. Derive the Wald limit and Wilson roots.
 \end{enumerate}
 
 \paragraph{Source and proof conventions.}
@@ -95,7 +134,7 @@ stated inputs. Optional results are not promoted into examination
 requirements merely because a proof is included.
 
 \paragraph{Course pages used for scope and corrections.}
-For $j=11,\ldots,20$, the corresponding page is
+For $j=5,\ldots,22$, the corresponding page is
 \texttt{https://yiqiao-zhong.github.io/stat709-fall2026/lect-}$j$\texttt{.html}.
 In particular, see
 \href{https://yiqiao-zhong.github.io/stat709-fall2026/lect-17.html}{Lecture 17's scope note}
