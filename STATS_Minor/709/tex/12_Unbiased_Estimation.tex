@@ -8,13 +8,34 @@ exist for every distribution in the stated model.
 \reviewhigh Review the assumptions, conclusion, and proof.
 \begin{definition}
 $T$ is sufficient if the conditional law of the full data given $T$ has a
-version independent of the unknown distribution. A square-integrable
+version independent of the unknown distribution. A square-integrable statistics
 $U$ is unbiased for $q(P)$ if $E_PU=q(P)$ for every $P$ in the model, where $q$ is the target function, i.e. the statistic functional.
 A UMVUE has variance no larger than every other square-integrable
 unbiased estimator, simultaneously for every $P$.
 \end{definition}
+
+\begin{lemma}[Common regular conditional distribution]
+Let $\mathcal X$ and $\mathcal T$ be standard Borel spaces, and let
+$T=T(X)$ take values in $\mathcal T$. Suppose $T$ is sufficient for
+$\mathcal P$ in the eventwise sense: for each measurable
+$A\subseteq\mathcal X$, there is a measurable $g_A:\mathcal T\to[0,1]$
+such that
+\[
+ g_A(T)=E_P[\mathbf 1_A(X)\mid\sigma(T)]
+ \quad P\text{-a.s. for every }P\in\mathcal P.
+\]
+Then there is a single probability kernel $K$ from $\mathcal T$ to
+$\mathcal X$ such that, for every $P\in\mathcal P$ and all measurable
+$A\subseteq\mathcal X$ and $B\subseteq\mathcal T$,
+\[
+ P(X\in A,T\in B)=\int_B K(t,A)\,P_T(dt),
+\]
+where $P_T$ is the law of $T$ under $P$. Conversely, the existence of
+such a kernel implies eventwise sufficiency.
+\end{lemma}
+
 \begin{theorem}[Rao--Blackwell]
-If $T$ is sufficient and $U$ is square-integrable, the common conditional
+If $T$ is sufficient and $U$ is a square-integrable statistic, the common conditional
 expectation $U^*=E(U\mid T)$ is an estimator independent of the unknown
 parameter, has the same mean, and satisfies
 \[
@@ -86,12 +107,23 @@ $T$ is sufficient and complete.
 \begin{proof}
 Factorization gives sufficiency. Suppose $E_\eta a(T)=0$ throughout the
 family. Choose an interior point $\eta_0$ and form the finite signed measure
-$\nu(B)=E_{\eta_0}[a(T)1_{\{T\in B\}}]$. Its Laplace transform
-vanishes in a neighborhood of zero, since
-\[
- \int e^{t^\top z}\nu(dz)
- =e^{A(\eta_0+t)-A(\eta_0)}E_{\eta_0+t}a(T)=0.
-\]
+$\nu(B)=E_{\eta_0}[a(T)1_{\{T\in B\}}]$. Let $\mu$ be the dominating measure, and take $t$ small enough
+that $\eta_0+t$ belongs to the natural parameter space. By the
+definition of $\nu$,
+\begin{align*}
+\int_{\mathbb R^k} e^{t^\top z}\,\nu(dz)
+&= E_{\eta_0}\!\left[a(T)e^{t^\top T}\right]\\
+&= \int_{\mathcal X}
+    a(T(x))e^{t^\top T(x)}p_{\eta_0}(x)\,\mu(dx)\\
+&= \int_{\mathcal X}
+    a(T(x))h(x)
+    e^{(\eta_0+t)^\top T(x)-A(\eta_0)}\,\mu(dx)\\
+&= e^{A(\eta_0+t)-A(\eta_0)}
+    \int_{\mathcal X} a(T(x))p_{\eta_0+t}(x)\,\mu(dx)\\
+&= e^{A(\eta_0+t)-A(\eta_0)}
+    E_{\eta_0+t}[a(T)]\\
+&= 0.
+\end{align*}
 Absolute integrability on a sufficiently small box follows by bounding
 $e^{t^\top T}$ by a sum over the box vertices. Uniqueness of Laplace
 transforms for finite signed measures with such exponential moments
