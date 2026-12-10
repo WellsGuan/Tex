@@ -1,0 +1,174 @@
+\section{Conditioning, sufficiency, and risk}
+
+\subsection*{Lecture 5: Conditional prediction}
+
+\problem{Conditioning on a continuous observation}{\lecture{5}{continuous conditioning example}}
+
+Let $(X,Y)$ be uniform on $\{(x,y):0<y<x<1\}$.
+\begin{enumerate}[label=(\alph*)]
+\item Find the marginal density of $X$ and the conditional density of $Y$ given $X=x$.
+\item Compute the best squared-error predictor of $Y$ given $X$, its
+prediction risk, and the minimum risk among constant predictors.
+\end{enumerate}
+
+\problem{Conditional variance and dependence}{\homework{4}{Problem 2}{}}
+
+Give an example in which $Z$ determines $Y$ exactly, but
+\[
+\operatorname{Var}(Z\mid Y)=\operatorname{Var}(Z)
+\qquad\text{almost surely}.
+\]
+Require $Y$ to be nonconstant and $Z$ to have finite, positive variance.
+Verify both properties.
+
+\problem{Predicting with conditionally varying noise}{\lecture{5}{Exercise 5 (adapted)}}
+
+Let $Z$ take the values $-1$ and $1$ with equal probabilities, and let
+$Y=Z+\varepsilon$. Assume $\E(\varepsilon\mid Z)=0$ and
+$\E(\varepsilon^2\mid Z)=1+Z/2$. Find the optimal predictor of $Y$ from
+$Z$ under squared loss, its risk, and $\Var(Y)$. Can $Z$ and
+$\varepsilon$ be independent?
+
+\subsection*{Lecture 6: Identifiability and sufficiency}
+
+\problem{Identifiability in softmax regression}{\lecture{6}{multinomial regression example}}
+
+For $Y\in\{1,\ldots,K\}$ and $x\in\R^d$, let
+\[
+p_k(x)=\P(Y=k\mid x)=
+\frac{\exp(\beta_k^\top x)}{\sum_{j=1}^K\exp(\beta_j^\top x)}.
+\]
+\begin{enumerate}[label=(\alph*)]
+\item Show that adding the same vector to every $\beta_k$ preserves the probabilities.
+\item Use class $K$ as the reference and express the model in terms of the
+$K-1$ coefficient differences.
+\item Show that those differences are identifiable when the design
+vectors span $\R^d$. What ambiguity remains if the design has smaller span?
+\end{enumerate}
+
+\problem{Sufficiency of the order statistics}{\homework{4}{Problem 1, Exercise 2.31}{\enspace\textbullet\enspace Shao}}
+
+Let $X_1,\ldots,X_n$ be i.i.d.\ random variables having a distribution
+$P\in\mathcal{P}$, where $\mathcal{P}$ is the family of distributions on
+$\mathbb{R}$ having continuous c.d.f.'s. Let
+\[
+T=\bigl(X_{(1)},\ldots,X_{(n)}\bigr)
+\]
+be the vector of order statistics. Show that, given $T$, the conditional
+distribution of
+\[
+X=(X_1,\ldots,X_n)
+\]
+is a discrete distribution putting probability $1/n!$ on each of the
+$n!$ points
+\[
+\bigl(X_{(i_1)},\ldots,X_{(i_n)}\bigr)\in\mathbb{R}^n,
+\]
+where $(i_1,\ldots,i_n)$ is a permutation of $(1,\ldots,n)$; hence,
+$T$ is sufficient for $P\in\mathcal{P}$.
+
+\problem{Refining a sufficient statistic}{\homework{4}{Problem 1, Exercise 2.25}{\enspace\textbullet\enspace Shao\optional}}
+
+Show that if $T$ is a sufficient statistic and
+\[
+T=\psi(S),
+\]
+where $\psi$ is measurable and $S$ is another statistic, then $S$ is
+sufficient.
+
+\problem{Smoothness and convexity in exponential families}{\homework{4}{Problem 3}{}}
+
+Let $X\in\R^d$ have a density, with respect to Lebesgue measure, of the form
+\[
+f_\theta(x)
+=h(x)\exp\!\left\{\theta^\top T(x)-\xi(\theta)\right\},
+\qquad \theta\in\Theta.
+\]
+Here $h$ is nonnegative and Borel measurable,
+$T:\R^d\to\R^k$ is continuous, and the natural parameter space is
+\[
+\Theta
+=
+\left\{
+\theta\in\R^k:
+0<\int_{\R^d}h(x)e^{\theta^\top T(x)}\,dx<\infty
+\right\}.
+\]
+Fix $\theta_0$ in its interior, and let $B$ be an open convex neighborhood
+of $\theta_0$ contained in $\Theta$.
+
+\begin{enumerate}[label=(\arabic*),leftmargin=*]
+\item Show that
+\[
+\xi(\theta)
+=\log\int_{\R^d}h(x)e^{\theta^\top T(x)}\,dx
+\]
+and that $\xi\in C^\infty(B)$. Thus, for every multi-index
+$\alpha=(\alpha_1,\ldots,\alpha_k)\in\{0,1,2,\ldots\}^k$, with
+$|\alpha|=\alpha_1+\cdots+\alpha_k$,
+\[
+\frac{\partial^{|\alpha|}\xi}
+{\partial\theta_1^{\alpha_1}\cdots\partial\theta_k^{\alpha_k}}
+\]
+exists and is continuous on $B$.
+
+\item For $\theta\in B$, express $\E_\theta T(X)$,
+$\operatorname{Cov}_\theta(T(X))$, and the moment-generating function of
+$T(X)$ using $\xi$ and its derivatives. Specify where the
+moment-generating function is finite.
+
+\item Show that $\Theta$ is convex and that $\xi$ is convex on $\Theta$.
+Show that $\xi$ is strictly convex on $B$ if $T(X)$ is not supported on any
+proper affine hyperplane: there are no $a\ne0$ and $b$ with
+\[
+a^\top T(X)=b
+\qquad\text{almost surely under }\P_{\theta_0}.
+\]
+\end{enumerate}
+
+\subsection*{Lecture 7: Bias, variance, and regularization}
+
+\problem{Minimax tuning of Bernoulli shrinkage}{\homework{4}{Problem 4}{}}
+
+Let
+\[
+X_1,\ldots,X_n\overset{\mathrm{i.i.d.}}{\sim}\operatorname{Bernoulli}(\theta),
+\qquad \theta\in[0,1],
+\]
+and write
+\[
+\overline X=\frac{1}{n}\sum_{i=1}^n X_i.
+\]
+Consider the estimator
+\[
+\widehat\theta
+=(1-\varepsilon_n)\left(\overline X-\frac12\right)+\frac12,
+\qquad 0<\varepsilon_n<1.
+\]
+The constant $\varepsilon_n$ may depend only on $n$. Setting
+$\varepsilon_n=0$ would recover the sample mean.
+
+\begin{enumerate}[label=(\arabic*),leftmargin=*]
+\item Find the bias and variance of $\widehat\theta$.
+
+\item Find the choice of $\varepsilon_n\in(0,1)$ that minimizes the
+worst-case mean squared error
+\[
+\sup_{\theta\in[0,1]}
+\E_\theta\!\left[(\widehat\theta-\theta)^2\right].
+\]
+\end{enumerate}
+
+\problem{Risk of ridge along a design direction}{\lecture{7}{ridge regression example}}
+
+Let $Y=A\beta+\varepsilon$, with a fixed $n\times p$ design satisfying
+$A^\top A=\operatorname{diag}(d_1,\ldots,d_p)$, $d_j>0$,
+and with $\E\varepsilon=0$, $\Cov(\varepsilon)=\sigma^2I_n$.
+For $\lambda\ge0$, let $\widehat\beta_\lambda$ minimize
+$\norm{Y-Ab}_2^2+\lambda\norm b_2^2$ over $b\in\R^p$.
+\begin{enumerate}[label=(\alph*)]
+\item Derive $\widehat\beta_{\lambda,j}$ and compute its bias, variance,
+and mean squared error for estimating $\beta_j$.
+\item For a fixed $\beta_j\ne0$, find the $\lambda$ minimizing this
+coordinate risk. Describe the infimum when $\beta_j=0$.
+\end{enumerate}

@@ -1,0 +1,126 @@
+\section{Random matrices and high-dimensional estimation}
+
+\subsection*{Lecture 16: Nets and singular values}
+
+\problem{Bounding a symmetric matrix on a finite net}{\lecture{16}{net discretization}}
+
+Let $B$ be a symmetric $p\times p$ matrix, and let $\mathcal N$ be an
+$\varepsilon$-net of the unit sphere in Euclidean distance, with
+$0<\varepsilon<1/2$. Show that
+\[
+\norm B_{\mathrm{op}}\le
+\frac{1}{1-2\varepsilon}\max_{u\in\mathcal N}|u^\top B u|.
+\]
+Then construct a net with at most $(1+2/\varepsilon)^p$ points
+by comparing volumes.
+
+\problem{Expected operator norm}{\homework{10}{Problem 2, Exercise 4.41(a)}{\enspace\textbullet\enspace Vershynin (2nd ed.)}}
+
+Deduce from Theorem 4.4.3 that $\E\norm A_{\mathrm{op}}\le CK(\sqrt m+\sqrt n)$,
+where $A$ is an $m	imes n$ matrix with independent, mean-zero, subgaussian entries and
+$K=\max_{i,j}\norm{A_{ij}}_{\psi_2}$.
+
+\problem{Lower bound for a random matrix norm}{\homework{10}{Problem 2, Exercise 4.42}{\enspace\textbullet\enspace Vershynin (2nd ed.)}}
+
+Let $A$ be an $m\times n$ matrix with independent, subgaussian entries
+satisfying $\E A_{ij}^2=1$. Show that, for any $t>0$,
+\[
+\P\left\{\norm A_{\mathrm{op}}\ge\tfrac12(\sqrt m+\sqrt n-t)\right\}
+\ge1-2\exp(-ct^2/K^4),\qquad K=\max_{i,j}\norm{A_{ij}}_{\psi_2}.
+\]
+
+\problem{Smallest singular value of a Gaussian matrix}{\homework{10}{Problem 3}{}}
+
+Let $A\in\R^{n\times p}$ have independent $\mathcal N(0,1)$ entries,
+$n>p$. Using the supplied bound
+$\E\sigma_{\min}(A)\ge\sqrt n-\sqrt p$ and Gaussian concentration (Vershynin, Theorem~5.2.3), show that
+\[
+\P\{\sigma_{\min}(A)\ge\sqrt n-\sqrt p-t\}\ge1-2e^{-ct^2},\quad t>0.
+\]
+
+\problem{Covariance accuracy and sample size}{\lecture{16}{sample covariance bound}}
+
+Let $Y_1,\ldots,Y_n$ be i.i.d.\ centered isotropic vectors in $\R^p$
+with $\sup_{\norm u_2=1}\norm{u^\top Y_i}_{\psi_2}\le K$.
+Put $\widehat\Sigma=n^{-1}\sum_iY_iY_i^\top$.
+For $0<\delta<1$, use a fixed-radius net and scalar Bernstein
+to bound $\norm{\widehat\Sigma-I_p}_{\mathrm{op}}$ with probability at
+least $1-\delta$. What condition on $n$ ensures error at most
+a specified $\varepsilon\in(0,1)$?
+
+\subsection*{Lecture 17: PCA and clustering}
+
+\problem{Spectral clustering of a Gaussian mixture}{\homework{10}{Problem 2, Exercise 4.51(a)--(e)}{\enspace\textbullet\enspace Vershynin (2nd ed.)\optional}}
+
+Let $X_i=\theta_i\mu+g_i$ in $\R^n$ for $i=1,\ldots,m$, where the
+$\theta_i$ are independent fair signs and the $g_i$ are independent
+$N(0,I_n)$ vectors independent of the signs. Write
+$\Sigma=\E(X_iX_i^\top)$ and $\Sigma_m=m^{-1}\sum_iX_iX_i^\top$.
+Spectral clustering assigns a point to one of two groups according to
+the sign of $\langle X_i,v\rangle$, where $v$ is a top unit
+eigenvector of $\Sigma_m$. Prove that for $m\ge Cn$ and
+$\norm{\mu}_2\ge C$, with probability at least $0.99$ the method
+misclassifies at most $1\%$ of the sample, up to swapping labels.
+\begin{enumerate}[label=(\alph*)]
+\item Compute $\Sigma$ and find a leading unit eigenvector $u$.
+\item Bound the number of classification errors using $u$.
+\item Bound $\norm{\Sigma_m-\Sigma}_{\mathrm{op}}$.
+\item Use Davis--Kahan to bound the sign-adjusted distance from $v$ to $u$.
+\item Use the preceding results to control the number of errors using $v$.
+\end{enumerate}
+
+\problem{Checking the eigengap in a spiked model}{\lecture{17}{Weyl and Davis--Kahan}}
+
+Let $\Sigma=I_p+\lambda uu^\top$, with $\lambda>0$ and
+$\norm u_2=1$. A symmetric estimator $\widehat\Sigma$ satisfies
+$\norm{\widehat\Sigma-\Sigma}_{\mathrm{op}}\le\eta<\lambda/2$.
+\begin{enumerate}[label=(\alph*)]
+\item Use Weyl's inequality to bound the first two ordered eigenvalues
+of $\widehat\Sigma$ and their gap.
+\item Use Davis--Kahan to bound the angle between the leading
+eigenvectors. Give a condition for consistency if $\lambda$ and $\eta$
+also vary with sample size.
+\end{enumerate}
+
+\subsection*{Concentration revisited in HW 10}
+
+\problem{Moment estimation by truncation}{\homework{10}{Problem 4}{\optional}}
+
+Let $X_1,\ldots,X_n$ be i.i.d.\ with $\norm{X_i}_{\psi_2}\le C$,
+using the convention of HW~9. Fix an integer $k\ge1$ and take $n\ge2$.
+Set $m_k=\E X_i^k$ and $\widehat m_k=n^{-1}\sum_i X_i^k$.
+Constants may depend on $C$ and the fixed $k$, but may not depend on $n$.
+\begin{enumerate}[label=(\arabic*)]
+\item For $k>2$, use a standard normal example to show that $X_i^k$
+may fail to be subgaussian and may fail to be subexponential.
+\item For $M_n>0$, put $Y_i=X_i\mathbf{1}_{\{|X_i|\le M_n\}}$. Show
+that an absolute constant $C_0$ satisfies
+\[
+\P\!\left(\left|\frac1n\sum_{i=1}^nY_i^k-\E Y_i^k\right|
+\ge C_0 M_n^k\sqrt{\frac{\log n}{n}}\right)\le C_0 n^{-10}.
+\]
+\item Show that with $M_n=C'\sqrt{\log n}$ and sufficiently large $C'$,
+\[
+\P\!\left(\frac1n\sum_i X_i^k\ne\frac1n\sum_i Y_i^k\right)
+\le C'n^{-10},\qquad
+|\E X_i^k-\E Y_i^k|\le C'n^{-10}.
+\]
+\item Combine (2) and (3) to bound $|\widehat m_k-m_k|$ with high probability.
+\end{enumerate}
+
+\problem{Comparing Hoeffding and Bernstein thresholds}{\homework{10}{Problem 5}{\optional}}
+
+Let $X_i$ be i.i.d.\ with $|X_i|\le M$, $M>0$, and $n\ge2$.
+Use Hoeffding and bounded-variable Bernstein to find the order of the
+smallest $t_n$ certified by each usual bound, up to constants, for
+\[
+\P\!\left(\left|\frac1n\sum_iX_i-\E X_i\right|\ge t_n\right)
+\le n^{-10}.
+\]
+\begin{enumerate}[label=(\arabic*)]
+\item If $X_i\sim\operatorname{Unif}([-M,M])$, show that both bounds
+give thresholds of order $M\sqrt{(\log n)/n}$.
+\item For each $n$, let $\P(X_i=M)=q_n$ and $\P(X_i=0)=1-q_n$,
+where $0<q_n<1$ and $q_n\to0$. Derive both thresholds and show that
+Bernstein's threshold is asymptotically smaller.
+\end{enumerate}

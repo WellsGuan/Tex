@@ -1,0 +1,67 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{enumitem,needspace}
+\usepackage{xcolor,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{sourceblue}{HTML}{254D6D}
+\definecolor{sourcegray}{HTML}{515A63}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\renewcommand{\P}{\mathbb P}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Cov}{Cov}
+\newcommand{\courseurl}{https://yiqiao-zhong.github.io/stat709-fall2026}
+\newcounter{problem}
+\newcommand{\problem}[2]{%
+  \Needspace{5\baselineskip}%
+  \refstepcounter{problem}%
+  \par\medskip\noindent\textbf{\theproblem.\enspace #1}\par
+  \nopagebreak\noindent{\small\color{sourcegray}#2}\par\nopagebreak
+  \smallskip
+}
+\newcommand{\homework}[3]{%
+  \href{\courseurl/homework/HW#1.pdf}{\textcolor{sourceblue}{HW~#1, #2}}#3%
+}
+\newcommand{\lecture}[2]{%
+  \href{\courseurl/lect-#1.html}{\textcolor{sourceblue}{Lecture~#1}}\,/\,#2%
+}
+\newcommand{\optional}{\enspace\textit{(optional)}}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{.28em}
+\setlist[enumerate]{leftmargin=*,topsep=.35em,itemsep=.28em,parsep=0pt}
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small STAT 709}
+\fancyhead[R]{\small Review Problems}
+\fancyfoot[C]{\thepage}
+\raggedbottom
+\setcounter{tocdepth}{1}
+\hypersetup{pdftitle={STAT 709 Review Problems},pdfsubject={Fall 2026, Homework 4--11 and lecture practice}}
+
+\begin{document}
+{\LARGE\bfseries STAT 709 Review Problems\par}
+\smallskip
+{\large Fall 2026\quad\textcolor{sourcegray}{Homework 4--11 and lecture practice}\par}
+\medskip
+Problems follow the course sequence. Homework labels preserve the original
+assignment and exercise numbers. Lecture labels identify practice adapted
+from course examples, exercises, and proof checkpoints.
+
+\tableofcontents
+
+\input{tex/01_conditioning_and_decisions}
+\input{tex/02_moments_and_likelihood}
+\input{tex/03_large_sample_theory}
+\input{tex/04_unbiasedness_and_information}
+\input{tex/05_concentration_and_vectors}
+\input{tex/06_random_matrices}
+\input{tex/07_tests_and_confidence_sets}
+\end{document}

@@ -1,0 +1,89 @@
+\section{Moment estimation and likelihood}
+
+\problem{Empirical CDF and order statistics}{\homework{5}{Problem 1, Exercise 2.1.6}{\enspace\textbullet\enspace Bickel--Doksum}}
+
+Let $X_{(1)}\le\cdots\le X_{(n)}$ be the order statistics of a
+sample $X_1,\ldots,X_n$ (see Problem B.2.8). There is a one-to-one
+correspondence between the empirical distribution function $\widehat F$
+and the order statistics in the sense that, given the order statistics,
+we may construct $\widehat F$, and given $\widehat F$, we know the
+order statistics. Give the details of this correspondence.
+
+\problem{Matching two moments in a location-scale model}{\lecture{8}{moment estimation example}}
+
+Suppose $X_1,\ldots,X_n$ are independent copies of $\mu+\sigma Z$,
+where $\E Z=0$, $\E Z^2=1$, and $\sigma>0$. Use the first two
+raw moments to construct estimators of $\mu$ and $\sigma$.
+State what happens if the observed sample variance is zero.
+
+\problem{Moment estimates for a normal scale}{\homework{5}{Problem 1, Exercise 2.1.9}{\enspace\textbullet\enspace Bickel--Doksum}}
+
+Suppose $\mathbf X=(X_1,\ldots,X_n)$, where the $X_i$ are independent
+$N(0,\sigma^2)$.
+\begin{enumerate}[label=(\alph*),leftmargin=*]
+\item Find an estimate of $\sigma^2$ based on the second moment.
+\item Construct an estimate of $\sigma$ using the estimate of part (a)
+and the equation $\sigma=\sqrt{\sigma^2}$.
+\item Use the empirical substitution principle to construct an estimate
+of $\sigma$ using the relation $\E|X_1|=\sigma\sqrt{2/\pi}$.
+\end{enumerate}
+
+\problem{Maximum likelihood in a shifted exponential family}{\homework{5}{Problem 2, Exercise 2.2.12}{\enspace\textbullet\enspace Bickel--Doksum, p.~144}}
+
+Let $X_1,\ldots,X_n$ be i.i.d., with $n\ge2$, from the density
+\[
+f_{\mu,\sigma^2}(x)=\frac{1}{\sigma}\exp\!\left(-\frac{x-\mu}{\sigma}\right)
+\mathbf{1}_{\{x\ge\mu\}},
+\qquad \mu\in\R,\quad \sigma>0.
+\]
+\begin{enumerate}[label=(\alph*)]
+\item Find the maximum likelihood estimates of $\mu$ and $\sigma^2$.
+\item Find the maximum likelihood estimate of $\P_{\mu,\sigma^2}(X_1\ge t)$
+for $t>\mu$.
+\end{enumerate}
+
+\problem{Nonuniqueness of the uniform location MLE}{\homework{5}{Problem 2, Exercise 2.2.13}{\enspace\textbullet\enspace Bickel--Doksum, p.~144}}
+
+Let $X_1,\ldots,X_n$ be a sample from the uniform distribution
+on $[\theta-\tfrac12,\theta+\tfrac12]$, using a density that
+equals one at both endpoints. Show that any $T$ satisfying
+\[
+X_{(n)}-\frac12\le T\le X_{(1)}+\frac12
+\]
+is a maximum likelihood estimate of $\theta$.
+
+\problem{Existence of the Bernoulli MLE}{\lecture{8}{Bernoulli boundary example}}
+
+For an i.i.d.\ Bernoulli sample, maximize the likelihood first over
+$p\in[0,1]$ and then over $p\in(0,1)$. Treat separately the samples
+containing both outcomes, all zeros, and all ones. In each case where
+an MLE does not exist, locate the likelihood supremum.
+
+\problem{Estimating two uniform endpoints}{\homework{5}{Problem 3}{}}
+
+Let
+\[
+X_1,\ldots,X_n\overset{\mathrm{i.i.d.}}{\sim}
+\operatorname{Unif}([\theta_1,\theta_2]),
+\qquad n\ge2,\quad\theta_1<\theta_2,
+\]
+where both endpoints are unknown. Write
+\[
+\overline X=\frac1n\sum_{i=1}^nX_i,
+\qquad
+S^2=\frac1{n-1}\sum_{i=1}^n(X_i-\overline X)^2.
+\]
+A method-of-moments estimator is
+\[
+\widehat\theta_1
+=\overline X-\sqrt{\frac{3(n-1)}n S^2},
+\qquad
+\widehat\theta_2
+=\overline X+\sqrt{\frac{3(n-1)}n S^2}.
+\]
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item Find the maximum likelihood estimators of $\theta_1$ and $\theta_2$.
+\item \textit{(Optional)} Compare the mean squared errors (MSEs) of the
+method-of-moments estimator and the maximum likelihood estimator.
+Which estimator is better?
+\end{enumerate}

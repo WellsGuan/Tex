@@ -1,0 +1,88 @@
+\section{Unbiased estimation and information}
+
+\problem{Unbiased estimation of a Poisson probability}{\lecture{12}{Rao--Blackwell and completeness example (study only)}}
+
+Let $X_1,\ldots,X_n$ be i.i.d.\ Poisson$(\theta)$, with $\theta>0$
+and $n\ge2$.
+\begin{enumerate}[label=(\alph*)]
+\item Show that $T=\sum_i X_i$ is complete and sufficient for $\theta$.
+\item Start with the unbiased estimator $\mathbf{1}_{\{X_1=0\}}$ of
+$e^{-\theta}$. Condition on $T$ to construct the UMVUE.
+\item Compare the variances of the two estimators.
+\end{enumerate}
+
+\problem{Fisher information after taking a statistic}{\homework{8}{Problem 1, Exercise 3.36(a)--(b)}{\enspace\textbullet\enspace Shao}}
+
+Let $X$ be a sample having a p.d.f.\ satisfying the conditions in
+Shao's Theorem~3.3 (p.~169), where $\theta$ is a $k$-vector of unknown parameters, and let
+$T(X)$ be a statistic. If $T$ has a p.d.f.\ $g_\theta$ satisfying the
+conditions in Theorem 3.3, then we define
+\[
+I_T(\theta)=E\left\{
+\frac{\partial}{\partial\theta}\log g_\theta(T)
+\left[\frac{\partial}{\partial\theta}\log g_\theta(T)\right]^\tau
+\right\}
+\]
+to be the Fisher information about $\theta$ contained in $T$, with $\tau$ denoting transpose.
+\begin{enumerate}[label=(\alph*),leftmargin=*]
+\item Show that $I_X(\theta)-I_T(\theta)$ is nonnegative definite,
+where $I_X(\theta)$ is the Fisher information about $\theta$ contained in $X$.
+\item Show that $I_X(\theta)=I_T(\theta)$ if $T$ is sufficient for $\theta$.
+\end{enumerate}
+
+\problem{Attainability for an exponential rate}{\lecture{13}{information bound and equality condition}}
+
+Let $X_i$ be i.i.d.\ with density $f_\lambda(x)=\lambda e^{-\lambda x}$
+for $x>0$, $\lambda>0$, and take $n\ge3$.
+\begin{enumerate}[label=(\alph*)]
+\item Find the sample score and Fisher information for $\lambda$.
+\item Find the Cram\'er--Rao lower bounds for unbiased estimation
+of $\lambda$ and of $1/\lambda$.
+\item Determine whether each bound can be attained by an estimator
+that is unbiased for every $\lambda>0$. Justify your answer using the
+equality condition.
+\end{enumerate}
+
+\problem{Biased Cramér--Rao inequality}{\homework{8}{Problem 2}{}}
+
+Let the sample $X$ have density $f_\theta$ with respect to a fixed
+measure, where the scalar parameter $\theta$ ranges over an open interval.
+Let $T=T(X)$ be a statistic estimating $\theta$, and write
+\[
+b_T(\theta)=\E_\theta T-\theta,\qquad
+I(\theta)=\E_\theta\left[
+\left\{\frac{\partial}{\partial\theta}\log f_\theta(X)\right\}^2
+\right].
+\]
+Assume the usual Cram\'er--Rao regularity conditions: $f_\theta$ is
+differentiable in $\theta$, its support does not depend on $\theta$,
+and differentiation may pass under the integrals of $f_\theta$ and
+$Tf_\theta$. Also assume $0<I(\theta)<\infty$ and
+$\E_\theta T^2<\infty$. Prove that
+\[
+\E_\theta[(T-\theta)^2]\ge
+\frac{[1+b'_T(\theta)]^2}{I(\theta)}+b_T(\theta)^2.
+\]
+
+\problem{Estimating the normal variance}{\homework{8}{Problem 3}{}}
+
+Let $X_1,\ldots,X_n\overset{\mathrm{i.i.d.}}{\sim}N(\mu,\sigma^2)$,
+where $n\ge 2$, $\mu\in\R$, and $\sigma^2>0$ are unknown.
+Write $\overline X=n^{-1}\sum_{i=1}^n X_i$ and define
+\[
+S_n^2=\frac{1}{n-1}\sum_{i=1}^n(X_i-\overline X)^2,\qquad
+V_n=\frac1n\sum_{i=1}^n(X_i-\overline X)^2=\frac{n-1}{n}S_n^2.
+\]
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item Derive the bias and variance of $V_n$ as an estimator of $\sigma^2$.
+Show that its mean squared error is smaller than that of $S_n^2$.
+\item Among estimators $c_nS_n^2$, where the nonrandom multiplier $c_n$
+may depend on $n$ but not on the data or unknown parameters, find the value
+that minimizes mean squared error.
+\item Derive the Fisher information matrix for $\theta=(\mu,\sigma^2)^\top$
+based on all $n$ observations. The sample mean $\overline X$ and sample
+variance $S_n^2$ are the uniformly minimum-variance unbiased estimators
+(UMVUEs) of $\mu$ and $\sigma^2$, respectively. Compare the covariance matrix
+of $\widehat\theta=(\overline X,S_n^2)^\top$ with the matrix
+Cram\'er--Rao bound. State whether each component attains its bound.
+\end{enumerate}

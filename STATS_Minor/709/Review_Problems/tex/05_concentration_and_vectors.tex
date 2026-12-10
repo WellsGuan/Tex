@@ -1,0 +1,114 @@
+\section{Concentration and random vectors}
+
+\subsection*{Lecture 14: Chernoff, Hoeffding, and Bernstein bounds}
+
+\problem{Boosting a randomized decision rule}{\homework{9}{Problem 2, Exercise 2.21}{\enspace\textbullet\enspace Vershynin (2nd ed.)}}
+
+Imagine we have an algorithm for solving some decision problem, like
+checking if $p$ is prime. Suppose the algorithm makes decisions randomly,
+giving the correct result with probability $\frac12+\epsilon$ for some
+$\epsilon>0$, only slightly better than pure guessing. To improve the
+performance, run the algorithm $N$ times independently and take the majority vote.
+Show that, for any $\delta\in(0,1)$, the answer is correct with probability
+at least $1-\delta$, as long as
+\[
+N\ge\frac{1}{2\epsilon^2}\ln\left(\frac1\delta\right).
+\]
+
+\problem{Chernoff bound for Bernoulli sums}{\homework{9}{Problem 2, Exercise 2.14}{\enspace\textbullet\enspace Vershynin (2nd ed.)}}
+
+Let $X_i$ be independent Bernoulli random variables with parameters $p_i$.
+Consider their sum $S_N=\sum_{i=1}^N X_i$ and denote its mean by
+$\mu=\E S_N>0$. Show that
+\[
+\P(|S_N-\mu|\ge\delta\mu)
+\le2\exp\left(-\frac{\delta^2\mu}{2+\delta}\right)
+\qquad\text{for every }\delta\ge0.
+\]
+
+\problem{Concentration of a Gaussian second moment}{\lecture{14}{Bernstein for squared subgaussian variables}}
+
+Let $Z_1,\ldots,Z_n$ be i.i.d.\ standard normal.
+\begin{enumerate}[label=(\alph*)]
+\item Compute the moment-generating function of $Z_1^2-1$ and bound its
+logarithm by $Cs^2$ for $|s|\le 1/4$.
+\item Use exponential Markov bounds for both tails to show that for $t>0$,
+\[
+\P\!\left(\left|\frac1n\sum_{i=1}^n Z_i^2-1\right|\ge t\right)
+\le 2\exp\{-cn\min(t^2,t)\}
+\]
+for some absolute constant $c>0$.
+\end{enumerate}
+
+\problem{Maxima of standard normal variables}{\homework{9}{Problem 2, Exercise 2.38(a)--(b)}{\enspace\textbullet\enspace Vershynin (2nd ed.)\optional}}
+
+\begin{enumerate}[label=(\alph*),leftmargin=*]
+\item Let $g_1,\ldots,g_N$ be $N(0,1)$ random variables for some $N\ge2$,
+that are not necessarily independent. Prove that
+\[
+\E\max_{i\le N}g_i\le\sqrt{2\ln N},
+\qquad
+\E\max_{i\le N}|g_i|\le\sqrt{2\ln(2N)}.
+\]
+\item Prove that if $g_1,g_2,\ldots$ are independent $N(0,1)$, then
+as $N\to\infty$,
+\[
+\E\max_{i\le N}g_i=\sqrt{2\ln N}\,(1+o(1)),
+\qquad
+\E\max_{i\le N}|g_i|=\sqrt{2\ln N}\,(1+o(1)).
+\]
+\end{enumerate}
+
+\subsection*{Lecture 15: Random vectors and simultaneous deviations}
+
+\problem{Subgaussian norms and covariance}{\homework{9}{Problem 3}{}}
+
+Use the convention
+\[
+\norm{Z}_{\psi_2}
+=\inf\{t>0:\E\exp(Z^2/t^2)\le2\},
+\qquad\inf\varnothing=\infty.
+\]
+This is equivalent, up to absolute constants, to the moment-based
+convention used in the lecture notes. Here $\norm{\cdot}_{\mathrm{op}}$
+denotes the Euclidean operator norm.
+
+\begin{enumerate}[label=(\arabic*),leftmargin=*]
+\item Let $X$ be a real-valued random variable with $\E X=0$.
+Prove that $\norm{X}_{\psi_2}\le1$ implies that $\operatorname{Var}(X)$
+is bounded by an absolute constant. Give a mean-zero example with
+$\operatorname{Var}(X)\le1$ that is not subgaussian.
+
+\item Let $X\in\R^p$ have $\E X=0$, and let
+$S^{p-1}=\{u\in\R^p:\norm{u}_2=1\}$. A random vector is called
+subgaussian when $\sup_{u\in S^{p-1}}\norm{\langle X,u\rangle}_{\psi_2}<\infty$.
+Prove that
+\[
+\sup_{u\in S^{p-1}}\norm{\langle X,u\rangle}_{\psi_2}\le1
+\]
+implies an absolute bound on $\norm{\operatorname{Cov}(X)}_{\mathrm{op}}$,
+independent of $p$. Give a mean-zero example that is not a subgaussian
+random vector but satisfies $\norm{\operatorname{Cov}(X)}_{\mathrm{op}}\le1$.
+\end{enumerate}
+
+\problem{Simultaneous concentration of graph degrees}{\lecture{15}{graph-degree example}}
+
+In $G(N,p)$ with $N\ge2$ and $0<p<1$, let $D_j$ be the degree of
+vertex $j$ and $d=(N-1)p$. For $0<\varepsilon\le1$ and
+$0<\delta<1$, find a sufficient lower bound on $d$ that ensures
+$\max_j|D_j-d|\le\varepsilon d$ with probability at least
+$1-\delta$. Justify your argument when the degrees are dependent.
+
+\problem{Estimating many covariances at once}{\lecture{15}{entrywise covariance example}}
+
+Let $Y_1,\ldots,Y_n$ be independent copies of a centered vector in
+$\R^p$. Assume $\max_j\norm{Y_{1j}}_{\psi_2}\le K$.
+Write $\Sigma=\E(Y_1Y_1^\top)$ and
+$\widehat\Sigma=n^{-1}\sum_iY_iY_i^\top$.
+\begin{enumerate}[label=(\alph*)]
+\item Bound the subexponential norm of
+$Y_{ij}Y_{ik}-\Sigma_{jk}$, allowing dependence between the two coordinates.
+\item Obtain a bound for $\max_{j,k}|\widehat\Sigma_{jk}-\Sigma_{jk}|$
+that holds with probability at least $1-\delta$.
+State when the square-root term of your bound dominates.
+\end{enumerate}

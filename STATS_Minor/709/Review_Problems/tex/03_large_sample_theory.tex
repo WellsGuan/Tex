@@ -1,0 +1,193 @@
+\section{Convergence and asymptotic distributions}
+
+\subsection*{Lecture 9: Stochastic orders and weak laws}
+
+\problem{Stochastic order calculus}{\homework{6}{Problem 1, Exercise 1.127}{\enspace\textbullet\enspace Shao}}
+
+Let $X,X_1,X_2,\ldots$, $Y_1,Y_2,\ldots$, and $Z_1,Z_2,\ldots$
+be random variables. Prove the following statements.
+\begin{enumerate}[label=(\alph*),leftmargin=*]
+\item If $X_n\xrightarrow{d}X$, then $X_n=O_p(1)$.
+\item If $X_n=O_p(Z_n)$ and $\P(Y_n=0)=0$, then
+$X_nY_n=O_p(Y_nZ_n)$.
+\item If $X_n=O_p(Z_n)$ and $Y_n=O_p(Z_n)$, then
+$X_n+Y_n=O_p(Z_n)$.
+\item If $\E|X_n|=O(a_n)$, then $X_n=O_p(a_n)$, where
+$a_n\in(0,\infty)$.
+\item If $X_n\xrightarrow{\mathrm{a.s.}}X$, then
+$\sup_n|X_n|=O_p(1)$.
+\end{enumerate}
+
+\problem{Weak law with an infinite second moment}{\lecture{9}{weak-law example (adapted)}}
+
+Let $X_i$ be i.i.d.\ with $\P(X_i>x)=x^{-\alpha}$ for $x\ge1$,
+where $1<\alpha<2$.
+\begin{enumerate}[label=(\alph*)]
+\item Compute $\E X_1$ and determine whether $X_1$ has a finite variance.
+\item Prove convergence in probability of the sample mean by first
+working with $X_i\mathbf{1}_{\{X_i\le M\}}$ and then controlling the
+discarded tail.
+\end{enumerate}
+
+\problem{Weak and strong laws for growing summands}{\homework{6}{Problem 1, Exercise 1.152}{\enspace\textbullet\enspace Shao\optional}}
+
+Let $T_n=\sum_{i=1}^nX_i$, where the $X_n$'s are independent random
+variables satisfying
+\[
+\P(X_n=n^\theta)=\P(X_n=-n^\theta)=\frac12,
+\]
+and $\theta>0$ is a constant. Show that
+\begin{enumerate}[label=(\alph*),leftmargin=*]
+\item when $\theta<0.5$, $T_n/n\xrightarrow{\mathrm{a.s.}}0$;
+\item when $\theta\ge1$, $T_n/n\xrightarrow{p}0$ does not hold.
+\end{enumerate}
+
+\subsection*{Lecture 10: Weak convergence and the CLT}
+
+\problem{Joint convergence under independence}{\homework{6}{Problem 1, Exercise 1.135}{\enspace\textbullet\enspace Shao}}
+
+Let $X,X_1,X_2,\ldots$ be random $k$-vectors and
+$Y,Y_1,Y_2,\ldots$ be random $l$-vectors. Suppose that
+$X_n\xrightarrow{d}X$, $Y_n\xrightarrow{d}Y$, and $X_n$ and $Y_n$
+are independent for each $n$. Show that $(X_n,Y_n)$ converges in
+distribution to a random $(k+l)$-vector.
+
+\problem{Weak convergence of normal laws}{\homework{6}{Problem 1, Exercise 1.140}{\enspace\textbullet\enspace Shao}}
+
+Let $X_n$ be a random variable having the $N(\mu_n,\sigma_n^2)$
+distribution, $n=1,2,\ldots$, and $X$ be a random variable having
+the $N(\mu,\sigma^2)$ distribution. Show that
+$X_n\xrightarrow{d}X$ if and only if $\mu_n\to\mu$ and
+$\sigma_n\to\sigma$.
+
+\problem{Convergence of conditional laws}{\homework{6}{Problem 1, Exercise 1.137}{\enspace\textbullet\enspace Shao\optional}}
+
+Let $\{X_n\}$ and $\{Y_n\}$ be two sequences of random variables.
+Suppose that $X_n\xrightarrow{d}X$ and that
+\[
+P_{Y_n\mid X_n=x_n}\xrightarrow{w}P_Y
+\]
+almost surely for every sequence of numbers $\{x_n\}$, where $X$
+and $Y$ are independent random variables. Show that
+$X_n+Y_n\xrightarrow{d}X+Y$.
+
+\problem{A CLT proof via characteristic functions}{\lecture{10}{characteristic-function proof of the CLT}}
+
+Let $X_i$ be i.i.d.\ with $\E X_i=0$ and $\E X_i^2=1$. Prove the
+central limit theorem for $n^{-1/2}\sum_{i=1}^n X_i$ using
+characteristic functions. Justify the expansion of the characteristic
+function at zero under the stated second-moment assumption.
+
+\subsection*{Lecture 11: Delta method and estimator asymptotics}
+
+\problem{Fisher's approximation to a chi-square law}{\homework{6}{Problem 2, Exercise 5.3.13}{\enspace\textbullet\enspace Bickel--Doksum}}
+
+Let $S_n$ have a $\chi_n^2$ distribution.
+\begin{enumerate}[label=(\alph*),leftmargin=*]
+\item Show that if $n$ is large, $\sqrt{S_n}-\sqrt n$ has
+approximately a $N\left(0,\tfrac12\right)$ distribution. This is known as
+\emph{Fisher's approximation}.
+\item From (a) deduce the approximation
+\[
+\P[S_n\le x]\approx\Phi(\sqrt{2x}-\sqrt{2n}).
+\]
+\item Compare the approximation of (b) with a central limit
+approximation
+\[
+\P[S_n\le x]\approx\Phi\!\left(\frac{x-n}{\sqrt{2n}}\right)
+\]
+and the exact values of $\P[S_n\le x]$ from the $\chi^2$ table for
+$x=x_{0.90}$, $x=x_{0.99}$, and $n=5,10,25$. Here $x_q$ denotes
+the $q$th quantile of the $\chi^2$ distribution.
+\end{enumerate}
+
+\problem{Neyman--Scott incidental parameters}{\homework{6}{Problem 2, Exercise 5.3.33}{\enspace\textbullet\enspace Bickel--Doksum}}
+
+Fix an integer $k\ge2$. Let $X_{ij}$, $i=1,\ldots,p$, $j=1,\ldots,k$,
+be independent with $X_{ij}\sim N(\mu_i,\sigma^2)$.
+\begin{enumerate}[label=(\alph*),leftmargin=*]
+\item Show that the MLEs of $\mu_i$ and $\sigma^2$ are
+\[
+\widehat\mu_i=\frac1k\sum_{j=1}^kX_{ij},
+\qquad
+\widehat\sigma^2=\frac1{kp}\sum_{i=1}^p\sum_{j=1}^k
+(X_{ij}-\widehat\mu_i)^2.
+\]
+\item Show that if $k$ is fixed and $p\to\infty$, then
+\[
+\widehat\sigma^2\xrightarrow{p}\frac{k-1}{k}\sigma^2.
+\]
+That is, the MLE $\widehat\sigma^2$ is not consistent
+(Neyman and Scott, 1948).
+\item Give a consistent estimate of $\sigma^2$.
+\end{enumerate}
+
+\problem{Transforming a sample proportion}{\lecture{11}{studentization and variance stabilization}}
+
+For $X_1,\ldots,X_n$ i.i.d.\ Bernoulli$(p)$ with $0<p<1$, set
+$\widehat p_n=n^{-1}\sum_i X_i$.
+\begin{enumerate}[label=(\alph*)]
+\item Find the limiting law of
+$\sqrt n(\widehat p_n-p)/\sqrt{\widehat p_n(1-\widehat p_n)}$,
+with the statistic defined as zero if the denominator vanishes.
+\item Find an increasing differentiable $g$ on $(0,1)$ for which
+$\sqrt n[g(\widehat p_n)-g(p)]$ has limiting variance one for every
+interior $p$. Use an extension or a convention at the sample boundaries.
+\end{enumerate}
+
+\subsection*{Convergence and asymptotics revisited in HW 7}
+
+\problem{Separating modes of convergence}{\homework{7}{Problem 1, Exercise 1.116}{\enspace\textbullet\enspace Shao}}
+
+Let $X,X_1,X_2,\ldots$ be random variables. Find an example for each of
+the following cases:
+\begin{enumerate}[label=(\alph*),leftmargin=*]
+\item $X_n\xrightarrow{p}X$, but $\{X_n\}$ does not converge to $X$ a.s.
+\item $X_n\xrightarrow{p}X$, but $\{X_n\}$ does not converge to $X$ in $L^p$
+for any $p>0$.
+\item $X_n\xrightarrow{d}X$, but $\{X_n\}$ does not converge to $X$ in
+probability (do not use Example 1.26).
+\item $X_n\xrightarrow{p}X$, but $\{g(X_n)\}$ does not converge to $g(X)$ in
+probability for some function $g$.
+\end{enumerate}
+
+\problem{Poisson limit of binomial laws}{\homework{7}{Problem 1, Exercise 1.141}{\enspace\textbullet\enspace Shao}}
+
+Suppose that $X_n$ is a random variable having the binomial distribution
+$Bi(p_n,n)$. Show that if $np_n\to\theta>0$, then $X_n\xrightarrow{d}X$,
+where $X$ has the Poisson distribution $P(\theta)$.
+
+\problem{A limit law for the ratio of two sample means}{\lecture{11}{multivariate delta method (adapted)}}
+
+Let $(U_i,V_i)$ be i.i.d.\ random vectors with finite second moments,
+mean $(a,b)$ with $b\ne0$, and covariance matrix $\Sigma$.
+Set $T_n=\bar U_n/\bar V_n$, defining it as zero if $\bar V_n=0$.
+Find the limiting law of $\sqrt n(T_n-a/b)$ and express the limiting
+variance in terms of the entries of $\Sigma$.
+
+\problem{Asymptotics for a squared mean}{\homework{7}{Problem 2, Exercise 5.3.25}{\enspace\textbullet\enspace Bickel--Doksum}}
+
+Let $X_1,\ldots,X_n$ be a sample from a population with
+$\sigma^2=\operatorname{Var}(X)<\infty$, $\mu=E(X)$ and let
+$T=\bar X^2$ be an estimate of $\mu^2$.
+\begin{enumerate}[label=(\alph*),leftmargin=*]
+\item When $\mu\neq0$, find the asymptotic distribution of
+$\sqrt n(T-\mu^2)$ using the delta method.
+\item When $\mu=0$, find the asymptotic distribution of $nT$ using
+\[
+P(nT\leq t)=P\bigl(-\sqrt t\leq\sqrt n\bar X\leq\sqrt t\bigr).
+\]
+Compare your answer to the answer in part (a).
+\item Find the limiting laws of $\sqrt n(\bar X-\mu)^2$ and
+$n(\bar X-\mu)^2$.
+\end{enumerate}
+
+\problem{Joint limit of sample mean and variance}{\homework{7}{Problem 2, Exercise 5.3.26}{\enspace\textbullet\enspace Bickel--Doksum}}
+
+Show that if $X_1,\ldots,X_n$ are i.i.d.\ $\mathcal N(\mu,\sigma^2)$, then
+\[
+\sqrt n\bigl(\bar X-\mu,\widehat\sigma^2-\sigma^2\bigr)
+\xrightarrow{\mathcal L}\mathcal N_2(0,\Sigma_0)
+\]
+where $\Sigma_0=\operatorname{diag}(\sigma^2,2\sigma^4)$.
+Here $\widehat\sigma^2=n^{-1}\sum_{i=1}^n(X_i-\bar X)^2$.

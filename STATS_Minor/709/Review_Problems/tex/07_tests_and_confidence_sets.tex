@@ -1,0 +1,97 @@
+\section{Tests and confidence sets}
+
+\subsection*{Lecture 21: Size, power, and likelihood ratios}
+
+\problem{Choosing a sample size for a target power}{\lecture{21}{Exercise 2 (adapted)}}
+
+Let $X_1,\ldots,X_n$ be i.i.d.\ $N(\mu,\sigma^2)$ with known $\sigma$.
+For the level-$\alpha$ upper-tail test of $\mu=\mu_0$ against
+$\mu>\mu_0$, find the smallest sample size that gives power at least
+$1-\beta_0$ at $\mu_0+\Delta$, where $\Delta>0$ and
+$0<\beta_0<1-\alpha$. Evaluate it for
+$\alpha=.05$, $\beta_0=.20$, $\sigma=2$, and $\Delta=1$.
+
+\problem{Likelihood-ratio test for two exponential scales}{\homework{11}{Problem 2, Exercise 8.6(a)--(c)}{\enspace\textbullet\enspace Casella--Berger}}
+
+Let $X_1,\ldots,X_n$ and $Y_1,\ldots,Y_m$ be independent random
+samples from exponential distributions with scale parameters
+$\theta$ and $\mu$, respectively.
+\begin{enumerate}[label=(\alph*)]
+\item Find the likelihood-ratio test of $H_0:\theta=\mu$ against $H_1:\theta\ne\mu$.
+\item Show that the test can be based on
+\[
+T=\frac{\sum_i X_i}{\sum_i X_i+\sum_j Y_j}.
+\]
+\item Find the null distribution of $T$.
+\end{enumerate}
+
+\problem{Likelihood-ratio test for two normal means}{\homework{11}{Problem 2, Exercise 8.41(a)--(b)}{\enspace\textbullet\enspace Casella--Berger}}
+
+Let $X_1,\ldots,X_n$ and $Y_1,\ldots,Y_m$ be independent random
+samples from $N(\mu_X,\sigma^2)$ and $N(\mu_Y,\sigma^2)$, with common
+unknown variance $\sigma^2$. Consider $H_0:\mu_X=\mu_Y$ versus
+$H_1:\mu_X\ne\mu_Y$.
+\begin{enumerate}[label=(\alph*)]
+\item Derive the likelihood-ratio test and show it can be based on
+\[
+T=\frac{\bar X-\bar Y}{S_p\sqrt{1/n+1/m}},\qquad
+S_p^2=\frac{\sum_i(X_i-\bar X)^2+\sum_j(Y_j-\bar Y)^2}{n+m-2}.
+\]
+\item Show that $T$ has a $t_{n+m-2}$ distribution under $H_0$.
+\end{enumerate}
+
+\problem{Exact size and power for a binomial test}{\lecture{21}{discrete calibration example (adapted)}}
+
+Let $S\sim\operatorname{Bin}(10,p)$ and consider testing
+$H_0:p\le0.3$ against $H_1:p>0.3$.
+\begin{enumerate}[label=(\alph*)]
+\item Find the smallest integer $c$ such that rejecting for $S\ge c$
+gives a level-$0.05$ test. Justify the location of the maximum
+rejection probability over $H_0$.
+\item Write the power function and find the Type II error probability at $p=0.6$.
+\end{enumerate}
+
+\subsection*{Lecture 22: Pivots, test inversion, and asymptotic tests}
+
+\problem{Exact intervals with parameter-dependent support}{\homework{11}{Problem 2, Exercise 9.17(a)--(b)}{\enspace\textbullet\enspace Casella--Berger}}
+
+Find a $1-\alpha$ confidence interval for $\theta$ from an i.i.d.\
+sample $X_1,\ldots,X_n$ for each density below.
+\begin{enumerate}[label=(\alph*)]
+\item $f(x;\theta)=1$ on $(\theta-1/2,\theta+1/2)$ and zero elsewhere.
+\item $f(x;\theta)=2x/\theta^2$ on $(0,\theta)$ and zero elsewhere,
+where $\theta>0$.
+\end{enumerate}
+
+\problem{Inverting a Bernoulli score test}{\lecture{22}{Exercise 5 (adapted)}}
+
+Let $S\sim\operatorname{Bin}(n,p)$, $\widehat p=S/n$,
+and $z=\Phi^{-1}(1-\alpha/2)$. Solve the score acceptance inequality
+$n(\widehat p-p)^2\le z^2p(1-p)$ for candidate $p\in(0,1)$ and give
+the endpoints of the resulting closed interval. Compare this interval
+with the Wald interval, including the case $S=0$.
+
+\problem{Cox's paradox}{\homework{11}{Problem 2, Exercise 9.49(a)--(b)}{\enspace\textbullet\enspace Casella--Berger\optional}}
+
+The observed population label gives $\sigma=10$ with probability
+$p$ and $\sigma=1$ with probability $1-p$. Conditional on this label,
+$X\sim N(\theta,\sigma^2)$. Test $H_0:\theta=\theta_0$ against
+$H_1:\theta>\theta_0$. Write $z_u=\Phi^{-1}(1-u)$.
+\begin{enumerate}[label=(\alph*)]
+\item Show that rejecting when $X>\theta_0+\sigma z_\alpha$
+gives a level-$\alpha$ test. Invert its acceptance region to obtain
+a $1-\alpha$ confidence set.
+\item Assume $0<p<\alpha<1$. Reject whenever $\sigma=10$.
+When $\sigma=1$, reject if $X>\theta_0+z_{(\alpha-p)/(1-p)}$.
+Verify the size, invert the test, and show that its confidence set
+is empty with positive probability. Write down both power functions
+and compare them over the alternatives.
+\end{enumerate}
+
+\problem{Pearson and likelihood-ratio goodness of fit}{\lecture{22}{Exercise 6 (adapted)}}
+
+A multinomial sample of size $100$ gives counts $(18,22,28,32)$.
+Test whether all four cell probabilities equal $1/4$.
+Compute Pearson's statistic and the likelihood-ratio deviance, state
+the reference degrees of freedom, and compare the approximate
+$p$-values and decisions at level $0.05$.
